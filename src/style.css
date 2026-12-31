@@ -188,19 +188,23 @@ button.remove {
 }
 button.remove:enabled:hover { background: #efcf99; }
 .room ol {
-  list-style: decimal-leading-zero;
-  padding: 0 0 0 2em;
+  list-style: none;
+  padding: 0;
   margin: 0;
   text-align: left;
   max-height: max(250px, 30svh);
   overflow: auto;
 }
 .room li {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 9px;
+  align-items: center;
   border-top: 1px solid #b5824680;
   padding: 0;
   overflow-wrap: anywhere;
 }
-.room li::marker { color: #945330; font-size: 14px; }
+.seat-number { color: #945330; font-size: 14px; font-variant-numeric: tabular-nums; }
 .room li span {
   display: inline-block;
   margin-left: 10px;

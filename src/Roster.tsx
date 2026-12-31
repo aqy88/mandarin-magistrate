@@ -31,9 +31,10 @@ export function Roster({ room, isHost, pending, error, onChange }: Props) {
         )}
       </div>
       {error && <p role="alert">{error}</p>}
-      <ol aria-label="Players">
-        {room.players.map(player => (
+      <ol role="list" aria-label="Players">
+        {room.players.map((player, index) => (
           <li key={player.id}>
+            <div className="seat-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}.</div>
             <div className="player">
               <div className="identity">
                 <i className={player.connected ? 'online' : 'offline'} aria-hidden="true" />

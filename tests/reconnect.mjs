@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { chromium } from 'playwright'
+import { chromium, webkit } from 'playwright'
 import { createServer } from 'vite'
 
 const server = await createServer({ server: { host: '127.0.0.1', port: 5188 } })
@@ -13,12 +13,14 @@ server.httpServer.on('upgrade', (request, stream) => {
 let browser
 try {
   await server.listen()
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+  browser = process.argv.includes('--webkit')
+    ? await webkit.launch()
+    : await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
   const url = server.resolvedUrls.local[0]
 
   async function phone(context) {
     const device = context ?? await browser.newContext({
-      viewport: { width: 390, height: 844 }, hasTouch: true,
+      viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
     })
     const page = await device.newPage()
     page.setDefaultTimeout(15000)
@@ -43,6 +45,10 @@ try {
     await page.getByText('3/3 seats filled').waitFor()
     assert.equal(await page.locator('.room strong').innerText(), code)
     assert.deepEqual(await page.locator('li bdi').allTextContents(), ['Andy', 'Lin', 'Mei'])
+    const gaps = await page.locator('li').evaluateAll(rows => rows.map(row =>
+      row.querySelector('.identity i').getBoundingClientRect().left -
+      row.querySelector('.seat-number').getBoundingClientRect().right))
+    assert.ok(gaps.every(gap => gap >= 8), `Seat number to status dot gaps: ${gaps}`)
   }
 
   await join(guest, 'Lin')
