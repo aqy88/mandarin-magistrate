@@ -1,9 +1,10 @@
+import { confirmDiscard } from './discard.ts'
 import { phoneView } from './phone.ts'
 import type { Server as HttpServer } from 'node:http'
 import type { Http2SecureServer } from 'node:http2'
 import { Server, type Socket } from 'socket.io'
 import { nameKey } from '../src/room.ts'
-import type { LobbyEvents, RoomEvents } from '../src/room'
+import type { LobbyEvents, RoomEvents, RoomView } from '../src/room'
 import { createRoomStore } from './rooms.ts'
 import { createSeatRegistry, type Seat } from './seats.ts'
 
@@ -29,6 +30,13 @@ export function attachRoomServer(server: HttpServer | Http2SecureServer) {
     if (!seat || seat.socketId !== target.id) return
     const game = rooms.gameFor(seat.room)
     if (game) target.emit('phoneView', phoneView(game, seat.player.id))
+  }
+
+  function sendPhones(room: RoomView) {
+    for (const id of io.sockets.adapter.rooms.get(room.code) ?? []) {
+      const peer = io.sockets.sockets.get(id)
+      if (peer?.data.seat?.room === room) sendPhone(peer)
+    }
   }
 
   io.on('connection', socket => {
@@ -92,12 +100,22 @@ export function attachRoomServer(server: HttpServer | Http2SecureServer) {
       const result = rooms.start(room)
       if ('room' in result) {
         socket.to(room.code).emit('rosterChanged', room)
-        for (const id of io.sockets.adapter.rooms.get(room.code) ?? []) {
-          const peer = io.sockets.sockets.get(id)
-          if (peer?.data.seat?.room === room) sendPhone(peer)
-        }
+        sendPhones(room)
       }
       reply(result)
+    })
+
+    socket.on('confirmDiscard', (request, reply) => {
+      if (typeof reply !== 'function') return
+      const seat = socket.data.seat
+      if (!seat || seat.socketId !== socket.id) return reply({ error: 'No active seat.' })
+      const game = rooms.gameFor(seat.room)
+      if (!game) return reply({ error: 'Start the game first.' })
+      const result = confirmDiscard(game, seat.player.id, request)
+      if (result.error) return reply({ error: result.error })
+      if (result.changed) sendPhones(seat.room)
+      else sendPhone(socket)
+      reply({})
     })
 
     socket.on('manageSeats', (change, reply) => {

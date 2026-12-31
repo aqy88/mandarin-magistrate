@@ -46,7 +46,8 @@ export function DeveloperRoom() {
   if (!view) return <p className="dev-loading" role="status">{error || 'Opening developer room…'}</p>
   const { room, seat, paused } = view
   if (preview && view.phone) {
-    return <PlayerScreen room={room} view={view.phone} onExit={() => setPreview(false)} />
+    return <PlayerScreen room={room} view={view.phone} error={error} blocked={pending || paused}
+      onDiscard={request => send({ type: 'discard', request })} onExit={() => setPreview(false)} />
   }
   return (
     <main className="developer">

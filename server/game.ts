@@ -37,6 +37,7 @@ export function createGame(room: RoomView, scheduleSeed?: number, deckSeed?: num
     id: randomUUID(),
     round: 1,
     phase: 'Discard' as const,
+    discardChoices: new Map<string, string[]>(),
     schedule,
     opening,
     ...dealOpening(opening),

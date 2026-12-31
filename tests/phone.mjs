@@ -32,6 +32,7 @@ try {
   }))
   await host.getByText('6/6 seats filled').waitFor()
   await host.locator('.start').tap()
+  const merchants = []
   const inspectors = []
   const officials = []
   for (const [i, p] of pages.entries()) {
@@ -41,7 +42,7 @@ try {
       await Promise.all([...document.images].map(image => image.decode()))
     })
     assert.equal(await p.locator('.hand-title h2').innerText(), 'Your Hand')
-    assert.equal(await p.locator('.hand-title span').innerText(), 'Tap to Enlarge')
+    await p.getByText('Hold to Enlarge', { exact: true }).waitFor()
     assert.equal(await p.locator('.phase h1').innerText(), 'Discard Phase')
     assert.equal(await p.locator('.goods-card span').count(), 0)
     assert.equal(await p.locator('.goods-card').count(), 6)
@@ -68,6 +69,7 @@ try {
       officials.push(who)
     } else {
       assert.equal(await featured.locator('b').innerText(), 'Your Inspector')
+      merchants.push(p)
       inspectors.push(who)
     }
     await p.locator('.purse').tap()
@@ -78,20 +80,63 @@ try {
     await p.getByRole('button', { name: 'Close' }).tap()
     const card = p.locator('.goods-card').last()
     const label = await card.locator('img').getAttribute('alt')
+    const merchant = who !== names[i]
+    const confirm = p.locator('.confirm-discard')
+    assert.equal(await confirm.isEnabled(), merchant)
+    assert.equal(await p.getByText('Tap to Discard').count(), Number(merchant))
+    assert.equal(await p.locator('.inactive .goods-card').count(), merchant ? 0 : 6)
     await card.tap()
-    await p.locator('dialog[open] img').waitFor()
-    assert.equal(await p.locator('dialog h2').textContent(), label)
-    assert.match(await p.locator('dialog strong').textContent(), /Value . · Penalty . silver/)
+    const marked = p.locator('.goods-card[data-selected]')
+    assert.equal(await marked.count(), Number(merchant))
+    assert.equal(await p.locator('dialog[open]').count(), 0)
+    const zoom = p.locator('dialog.zoom[open]')
+    await card.scrollIntoViewIfNeeded()
+    if (browser.browserType() === chromium) {
+      const session = await p.context().newCDPSession(p)
+      const box = await card.boundingBox()
+      const touchPoints = [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }]
+      await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints })
+      await zoom.waitFor()
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await session.detach()
+    } else {
+      await card.click({ delay: 650 })
+    }
+    await zoom.waitFor()
+    assert.equal(await zoom.getAttribute('aria-label'), label)
+    assert.equal(await zoom.locator('img').getAttribute('src'), await card.locator('img').getAttribute('src'))
+    assert.equal(await zoom.innerText(), 'Close')
     await p.getByRole('button', { name: 'Close' }).tap()
+    assert.equal(await marked.count(), Number(merchant))
+    await card.tap()
+    assert.equal(await marked.count(), 0)
+    if (merchant) assert.equal(await confirm.innerText(), 'Keep All')
   }
   assert.equal(officials.length, 2)
   assert.deepEqual(inspectors.sort(), [...officials, ...officials].sort())
-  const hand = () => host.locator('.goods-card img').evaluateAll(images => images.map(img => img.alt))
-  const prior = await hand()
-  await host.reload()
-  await host.locator('.phone').waitFor()
-  assert.deepEqual(await hand(), prior)
-  console.log('Passed: six private phones, both portraits, 2+2 inspectors, balances, zoom and reload.')
+  const hand = p => p.locator('.goods-card img').evaluateAll(images => images.map(img => img.alt))
+  const prior = await Promise.all(pages.map(hand))
+  for (const [i, p] of merchants.entries()) {
+    if (i === 0) await p.locator('.goods-card').first().tap()
+    await p.locator('.confirm-discard').tap()
+    await p.getByRole('button', { name: 'Yes' }).tap()
+    await p.getByRole('button', { name: 'Confirmed', exact: true }).waitFor()
+    assert.ok(await p.locator('.confirm-discard').isDisabled())
+  }
+  for (const p of pages) {
+    await p.getByText('All merchants confirmed.').waitFor()
+    assert.equal(await p.locator('.goods-card[data-selected]').count(), Number(p === merchants[0]))
+    assert.equal(await p.locator('.phase h1').innerText(), 'Discard Phase')
+  }
+  assert.deepEqual(await Promise.all(pages.map(hand)), prior)
+  for (const p of new Set([host, merchants[0]])) {
+    await p.reload()
+    await p.getByText('All merchants confirmed.').waitFor()
+    assert.deepEqual(await hand(p), prior[pages.indexOf(p)])
+    assert.ok(await p.locator('.confirm-discard').isDisabled())
+    assert.equal(await p.locator('.goods-card[data-selected]').count(), Number(p === merchants[0]))
+  }
+  console.log('Passed: six private phones, inspectors, balances, hold, selection, confirmations and reload.')
 } finally {
   await browser?.close()
   await server.close()

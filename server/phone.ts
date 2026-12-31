@@ -11,6 +11,8 @@ export function phoneView(game: Game, playerId: string): PhoneView {
     playerId,
     round: game.round,
     phase: game.phase,
+    confirmedIds: game.discardChoices.get(playerId)?.slice(),
+    waiting: game.players.length - assignments.length - game.discardChoices.size,
     hand: player.hand.map(({ id, good }) => ({ id, good })),
     balances: game.players.map(({ id, silver }) => ({ id, silver })),
     officials: assignments.map(({ magistrate, role }) => ({ id: magistrate, role })),

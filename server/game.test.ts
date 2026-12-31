@@ -1,4 +1,6 @@
 import { expect, it } from 'vitest'
+import { confirmDiscard } from './discard'
+import { phoneView } from './phone'
 import { tableSizes } from '../src/tableSize'
 import { activeCards, dealOpening, verifyGame } from './game'
 import { createRoomStore } from './rooms'
@@ -66,4 +68,40 @@ it.each(tableSizes)('reproduces the %i-seat developer deal after reset and retry
     })
   }
   expect(run()).toEqual(run())
+})
+
+it.each(tableSizes)('locks private choices once at %i seats without exchanging cards', capacity => {
+  const { game } = start(capacity)
+  const before = structuredClone(game)
+  const { assignments } = game.schedule[0]
+  const merchants = assignments.flatMap(a => a.merchants)
+  const id = merchants[0]
+  const hand = phoneView(game, id).hand.map(card => card.id)
+  const choice = { gameId: game.id, round: game.round, cardIds: hand.slice(0, 5) }
+  const keep = { ...choice, cardIds: [] }
+
+  for (const a of assignments) {
+    expect(confirmDiscard(game, a.magistrate, keep)).toHaveProperty('error')
+  }
+  for (const request of [
+    { ...choice, round: 2 }, { ...choice, gameId: 'stale' }, { ...choice, cardIds: hand },
+    { ...choice, cardIds: [hand[0], hand[0]] }, { ...choice, cardIds: [phoneView(game, merchants[1]).hand[0].id] },
+  ]) {
+    expect(confirmDiscard(game, id, request)).toHaveProperty('error')
+  }
+  expect(game).toEqual(before)
+  expect(confirmDiscard(game, id, choice)).toEqual({ changed: true })
+  expect(confirmDiscard(game, id, { ...choice, cardIds: [...choice.cardIds].reverse() })).toEqual({ changed: false })
+  expect(confirmDiscard(game, id, keep)).toHaveProperty('error')
+  for (const player of game.players) {
+    const view = phoneView(game, player.id)
+    expect(view.waiting).toBe(merchants.length - 1)
+    expect(view.confirmedIds).toEqual(player.id === id ? choice.cardIds : undefined)
+  }
+  for (const other of merchants.slice(1)) {
+    expect(confirmDiscard(game, other, keep)).toEqual({ changed: true })
+    expect(phoneView(game, other).confirmedIds).toEqual([])
+  }
+  expect(phoneView(game, id).waiting).toBe(0)
+  expect(game).toEqual({ ...before, discardChoices: game.discardChoices })
 })

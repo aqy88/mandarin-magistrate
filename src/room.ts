@@ -1,4 +1,4 @@
-import type { PhoneView } from './phone'
+import type { DiscardRequest, PhoneView } from './phone'
 import type { TableSize } from './tableSize'
 
 export type RoomRequest = { hostName: string; capacity: TableSize }
@@ -21,6 +21,7 @@ export type SeatResult = { room: RoomView; seat: SeatReceipt } | { error: string
 type SeatReply = (result: SeatResult) => void
 
 export interface RoomEvents {
+  confirmDiscard: (request: DiscardRequest, reply: (result: { error?: string }) => void) => void
   startGame: (reply: (result: RoomResult) => void) => void
   manageSeats: (change: SeatChange, reply: (result: RoomResult) => void) => void
   createRoom: (request: RoomRequest, reply: SeatReply) => void

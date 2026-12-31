@@ -1,3 +1,4 @@
+import { confirmDiscard } from './discard.ts'
 import { phoneView } from './phone.ts'
 import { activeCards, verifyGame } from './game.ts'
 import { buildDeck, inspectDeck } from './deck.ts'
@@ -66,6 +67,14 @@ export function createDeveloperRoom() {
         if (typeof action.paused !== 'boolean') return { error: 'Invalid pause state.' }
         view.paused = action.paused
         break
+      case 'discard': {
+        if (view.paused) return { error: 'Resume the room first.' }
+        const game = rooms.gameFor(view.room)
+        if (!game) return { error: 'Start the game first.' }
+        const result = confirmDiscard(game, view.room.players[view.seat].id, action.request)
+        if (result.error) return { error: result.error }
+        break
+      }
       case 'start': {
         if (view.paused) return { error: 'Resume the room first.' }
         if (view.seat !== 0) return { error: 'Only the host can start the game.' }

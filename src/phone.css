@@ -1,6 +1,11 @@
 main.phone {
   width: min(100vw, 500px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
   min-height: 100svh;
+  min-height: 100dvh;
   height: auto;
   padding: 16px clamp(12px, 4vw, 21px) max(16px, env(safe-area-inset-bottom));
   background-image: linear-gradient(#051c2deb, #0d2a4073 27%, #061929aa 48%, #0b1827a8 75%, #1a100fdf),
@@ -107,7 +112,7 @@ main.phone {
 .official:only-child b { justify-self: start; padding-inline: 8px; }
 .official.featured { box-shadow: 0 0 0 2px #ffcf7b, inset 0 0 0 3px #9c3621, 0 4px 10px #02132288; }
 .assignment { margin: 14px 0 0; text-shadow: 0 1px 3px black; }
-.hand-title { margin: clamp(15px, 3.3svh, 34px) 0 12px; text-shadow: 0 2px 4px #061521; }
+.hand-title { margin: 0 0 12px; text-shadow: 0 2px 4px #061521; }
 .hand-title span { font-size: 14px; flex-shrink: 0; }
 .card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 9px; }
 .phone button.goods-card {
@@ -117,16 +122,19 @@ main.phone {
   background: transparent;
   box-shadow: none;
   display: block;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 .goods-card img {
+  pointer-events: none;
   display: block;
   width: 100%;
   aspect-ratio: 5 / 7;
   border-radius: 6%;
   box-shadow: 0 3px 7px #03101b99;
 }
-.goods-card:active img { outline: 2px solid #ffda8a; }
-.phone footer { margin-top: 22px; color: #ffdeb0; font-size: 14px; letter-spacing: .05em; }
+.phone footer { margin-top: 12px; color: #ffdeb0; font-size: 14px; letter-spacing: .05em; }
 .phone footer strong { letter-spacing: .12em; }
 .phone dialog {
   width: min(92vw, 390px);
@@ -140,22 +148,48 @@ main.phone {
 }
 .phone dialog::backdrop { background: #011120e0; }
 .detail-body { padding: 14px; }
-.detail-body img { margin: 10px auto; width: min(100%, 39svh); display: block; border-radius: 6%; }
-.detail-body p { margin: 5px 0; }
 .detail-body ul { list-style: none; padding: 0; margin-bottom: 0; }
 .detail-body li { display: flex; justify-content: space-between; text-align: left; gap: 8px; padding: 12px 0; font-size: 18px; border-top: 1px solid #b5824680; }
 .detail-body strong { flex-shrink: 0; font-size: 17px; }
+.phone dialog.zoom {
+  width: min(91vw, 59svh, 460px);
+  border: none;
+  outline: none;
+  background: transparent;
+  color: white;
+}
+.zoom img { display: block; width: 100%; border-radius: 6%; }
+.zoom button { margin-top: 10px; }
+.phone > div { flex: none; }
+.gestures { display: grid; text-align: right; gap: 1px; }
+.gestures span:first-child:not(:only-child) { color: #ffe1a4; }
+.phone .goods-card:focus-visible { outline: 2px dashed white; outline-offset: 1px; }
+.phone .goods-card[data-selected] img {
+  outline: 3px solid #ffcf57;
+  outline-offset: 1px;
+  box-shadow: 0 0 12px #ffc554a6;
+}
+.inactive .goods-card img { filter: grayscale(1) brightness(.78); }
+.discard-actions p { margin: 0 0 8px; font-size: 15px; }
+.phone .confirm-discard { font-size: 18px; min-height: 50px; margin: 0; }
+.phone .confirm-discard:disabled { background: #494d50; color: #ddd; border-color: #9a9c9f; }
+.review-actions { display: flex; gap: 12px; }
+.review-actions button:first-child { background: #173446; box-shadow: none; border-color: #102937; }
+.review-cards { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.review-cards img { width: min(29%, 18svh); border-radius: 6%; }
 @media (max-width: 375px) {
   .official span, .official b { font-size: 13px; }
   .official strong { font-size: 18px; }
 }
 @media (max-height: 720px) {
-  main.phone { padding-top: 10px; }
-  .hand-title { margin: 12px 0 8px; }
+  main.phone { gap: 12px; padding-top: 10px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .hand-title { margin-bottom: 8px; }
   .hand-title h2 { font-size: 27px; }
   .card-grid { row-gap: 10px; }
   .official { padding: 6px 8px; }
-  .phone footer { margin-top: 12px; }
+  .phone footer { margin-top: 6px; }
+  .discard-actions p { margin-bottom: 4px; }
+  .phone .confirm-discard { min-height: 46px; }
   .official:only-child { grid-template-columns: 65px fit-content(60%); }
   .official span { font-size: 13px; }
   .officials { margin-top: 8px; }

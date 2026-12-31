@@ -7,9 +7,13 @@ export type PhoneView = {
   playerId: string
   round: number
   phase: 'Discard'
+  confirmedIds?: string[]
+  waiting: number
   hand: { id: string; good: GoodId }[]
   balances: { id: string; silver: number }[]
   officials: { id: string; role: Assignment['role'] }[]
   inspectorId?: string
   merchantIds: string[]
 }
+
+export type DiscardRequest = { gameId: string; round: number; cardIds: string[] }
