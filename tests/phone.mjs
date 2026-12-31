@@ -83,6 +83,7 @@ try {
     const merchant = who !== names[i]
     const confirm = p.locator('.confirm-discard')
     assert.equal(await confirm.isEnabled(), merchant)
+    if (!merchant) assert.equal(await confirm.innerText(), 'View Discards')
     assert.equal(await p.getByText('Tap to Discard').count(), Number(merchant))
     assert.equal(await p.locator('.inactive .goods-card').count(), merchant ? 0 : 6)
     await card.tap()
@@ -111,6 +112,10 @@ try {
     assert.equal(await zoom.getAttribute('aria-label'), label)
     assert.equal(await zoom.locator('img').getAttribute('src'), await card.locator('img').getAttribute('src'))
     assert.equal(await zoom.innerText(), 'Close')
+    assert.deepEqual(await zoom.locator('img').evaluate(img => {
+      const style = getComputedStyle(img)
+      return [img.draggable, style.pointerEvents, style.userSelect || style.webkitUserSelect]
+    }), [false, 'none', 'none'])
     await p.getByRole('button', { name: 'Close' }).tap()
     assert.equal(await marked.count(), Number(merchant))
     await card.tap()
@@ -122,6 +127,12 @@ try {
   const hand = p => p.locator('.goods-card img').evaluateAll(images => images.map(img => img.alt))
   const prior = await Promise.all(pages.map(hand))
   for (const [i, p] of merchants.entries()) {
+    if (i === merchants.length - 1) {
+      for (const official of pages.filter(page => !merchants.includes(page))) {
+        await official.getByText('Waiting for 1 merchant', { exact: true }).waitFor()
+        assert.ok(await official.getByRole('button', { name: 'View Discards' }).isDisabled())
+      }
+    }
     if (i === 0) await p.locator('.goods-card').first().tap()
     await p.locator('.confirm-discard').tap()
     await p.getByRole('button', { name: 'Yes' }).tap()
@@ -129,16 +140,27 @@ try {
     assert.ok(await p.locator('.confirm-discard').isDisabled())
   }
   for (const p of pages) {
-    await p.getByText('All merchants confirmed.').waitFor()
+    await p.getByText('All merchants confirmed discards.').waitFor()
     assert.equal(await p.locator('.goods-card[data-selected]').count(), Number(p === merchants[0]))
     assert.equal(await p.locator('.phase h1').innerText(), 'Discard Phase')
+  }
+  for (const p of pages.filter(page => !merchants.includes(page))) {
+    await p.getByRole('button', { name: 'View Discards' }).tap()
+    const rows = p.locator('.discard-report li')
+    assert.equal(await rows.count(), merchants.length)
+    for (const [i, merchant] of merchants.entries()) {
+      const seat = pages.indexOf(merchant)
+      const row = rows.filter({ has: p.getByText(names[seat], { exact: true }) })
+      assert.equal(await row.locator('span').innerText(), i ? 'Kept all' : prior[seat][0])
+    }
+    await p.getByRole('button', { name: 'Close' }).tap()
   }
   assert.deepEqual(await Promise.all(pages.map(hand)), prior)
   for (const p of new Set([host, merchants[0]])) {
     await p.reload()
-    await p.getByText('All merchants confirmed.').waitFor()
+    await p.getByText('All merchants confirmed discards.').waitFor()
     assert.deepEqual(await hand(p), prior[pages.indexOf(p)])
-    assert.ok(await p.locator('.confirm-discard').isDisabled())
+    assert.equal(await p.locator('.confirm-discard').isDisabled(), merchants.includes(p))
     assert.equal(await p.locator('.goods-card[data-selected]').count(), Number(p === merchants[0]))
   }
   console.log('Passed: six private phones, inspectors, balances, hold, selection, confirmations and reload.')

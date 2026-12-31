@@ -17,7 +17,7 @@ export function confirmDiscard(game: Game, playerId: string, request: DiscardReq
   }
   const previous = game.discardChoices.get(playerId)
   if (previous) {
-    if (previous.length === ids.length && previous.every(id => ids.includes(id))) {
+    if (previous.length === ids.length && previous.every(card => ids.includes(card.id))) {
       return { changed: false }
     }
     return { error: 'Your choice is already confirmed.' }
@@ -27,7 +27,7 @@ export function confirmDiscard(game: Game, playerId: string, request: DiscardReq
   if (selected.length !== ids.length) return { error: 'Choose cards from your hand.' }
 
   // Only commit the choice. The cards remain in hand until exchange resolution.
-  game.discardChoices.set(playerId, selected.map(card => card.id))
+  game.discardChoices.set(playerId, selected)
   verifyGame(game)
   return { changed: true }
 }

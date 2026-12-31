@@ -37,7 +37,8 @@ export function createGame(room: RoomView, scheduleSeed?: number, deckSeed?: num
     id: randomUUID(),
     round: 1,
     phase: 'Discard' as const,
-    discardChoices: new Map<string, string[]>(),
+    // Records reference the selected cards independently of their playable location.
+    discardChoices: new Map<string, readonly Card[]>(),
     schedule,
     opening,
     ...dealOpening(opening),

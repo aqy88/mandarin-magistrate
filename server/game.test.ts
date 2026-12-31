@@ -95,6 +95,7 @@ it.each(tableSizes)('locks private choices once at %i seats without exchanging c
   expect(confirmDiscard(game, id, keep)).toHaveProperty('error')
   for (const player of game.players) {
     const view = phoneView(game, player.id)
+    expect(view.discardReport).toBeUndefined()
     expect(view.waiting).toBe(merchants.length - 1)
     expect(view.confirmedIds).toEqual(player.id === id ? choice.cardIds : undefined)
   }
@@ -103,5 +104,11 @@ it.each(tableSizes)('locks private choices once at %i seats without exchanging c
     expect(phoneView(game, other).confirmedIds).toEqual([])
   }
   expect(phoneView(game, id).waiting).toBe(0)
+  const report = game.players.filter(p => merchants.includes(p.id)).map(p => ({
+    playerId: p.id,
+    goods: p.id === id ? p.hand.slice(0, 5).map(c => c.good) : [],
+  }))
+  for (const a of assignments) expect(phoneView(game, a.magistrate).discardReport).toEqual(report)
+  for (const merchant of merchants) expect(phoneView(game, merchant).discardReport).toBeUndefined()
   expect(game).toEqual({ ...before, discardChoices: game.discardChoices })
 })

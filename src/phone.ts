@@ -9,6 +9,7 @@ export type PhoneView = {
   phase: 'Discard'
   confirmedIds?: string[]
   waiting: number
+  discardReport?: { playerId: string; goods: GoodId[] }[]
   hand: { id: string; good: GoodId }[]
   balances: { id: string; silver: number }[]
   officials: { id: string; role: Assignment['role'] }[]

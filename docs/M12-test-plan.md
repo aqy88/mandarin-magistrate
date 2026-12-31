@@ -1,6 +1,6 @@
 # M12 test plan · Private phone views
 
-The first screen after Start shows Round 1 and **Discard Phase**. This build stops after merchants confirm their choices. Hands, piles and phase stay unchanged.
+The first screen after Start shows Round 1 and **Discard Phase**. This build stops at the officials’ discard report. Hands, piles and phase stay unchanged.
 
 ## Quick check on one phone
 
@@ -23,10 +23,11 @@ The first screen after Start shows Round 1 and **Discard Phase**. This build sto
 ## Discard choices
 
 1. Preview Andy at six seats. Tap Tea once for a gold outline and again to remove it. Try the same with a mouse. Select one Camphor and check that its two duplicates stay unmarked.
-2. Hold a selected card with a finger or mouse and release. Close the enlarged view. Its outline should remain. Try an unselected card too. Scrolling across a card should neither select nor enlarge it. With a keyboard, use Space to toggle and Enter to enlarge.
+2. Hold a selected card with a finger or mouse and release. On iPhone, check for any blue selection tint, drag preview or image menu. Close the enlarged view. Its gold outline should remain. Try an unselected card too. Scrolling across a card should neither select nor enlarge it. With a keyboard, use Space to toggle and Enter to enlarge.
 3. Mark five cards and try a sixth. Only five should have gold outlines. Tap **Confirm Discard**, verify the five thumbnails and choose **No**. The selection should still be editable. Change it, reopen the prompt and choose **Yes**. Expect **Confirmed**, a locked selection and a wait for three merchants.
-4. Return to the developer room. Check that the draw pile still has 168 cards and the discard pile has zero. Preview Alex and Sam. Both should have gray hands and disabled **Confirm Discard** buttons. Holding still shows the full-color card. Tapping cannot select it.
-5. Preview Lin, Mei and Lily in turn. With nothing selected, choose **Keep All** and confirm with **Yes**. Check for **All merchants confirmed.** Every player should still have the same six cards. Use **Reset** to test again.
+4. Return to the developer room. Check that the draw pile still has 168 cards and the discard pile has zero. Preview Alex and Sam. Both should have gray hands and disabled **View Discards** buttons. Holding still shows the full-color card. Tapping cannot select it.
+5. Preview Lin, Mei and Lily in turn. With nothing selected, choose **Keep All** and confirm with **Yes**. Before Lily confirms, both officials should still have gray buttons. After she confirms, check for **All merchants confirmed discards.**
+6. As Alex and then Sam, tap **View Discards**. Both reports should list Andy’s selected goods, with repeated goods grouped, and **Kept all** for Lin, Mei and Lily. Merchants should have no report button. Every player should still have the same six cards. Use **Reset** to test again.
 
 ## Readability and controls
 

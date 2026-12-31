@@ -122,8 +122,12 @@ main.phone {
   background: transparent;
   box-shadow: none;
   display: block;
-  user-select: none;
+}
+/* Keep a long press from targeting the enlarged image when it appears under the finger. */
+.phone .goods-card, .phone .goods-card img, .phone .zoom, .phone .zoom * {
+  -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;
+  user-select: none;
   -webkit-touch-callout: none;
 }
 .goods-card img {
@@ -158,7 +162,9 @@ main.phone {
   background: transparent;
   color: white;
 }
-.zoom img { display: block; width: 100%; border-radius: 6%; }
+.detail-body .discard-report li { display: grid; gap: 3px; font-size: 16px; }
+.discard-report strong { color: #882819; }
+.zoom img { pointer-events: none; -webkit-user-drag: none; display: block; width: 100%; border-radius: 6%; }
 .zoom button { margin-top: 10px; }
 .phone > div { flex: none; }
 .gestures { display: grid; text-align: right; gap: 1px; }

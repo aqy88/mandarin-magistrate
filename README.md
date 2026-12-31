@@ -66,7 +66,7 @@ The server keeps rooms and reservations in memory until restart. Closing the hos
 3. Restore the guest's seat and double-tap **Start Game**. Each phone shows **Round 1** and **Discard Phase** with its own six cards. The server creates one game and locks the roster and table size.
 4. Refresh the host and a guest. Both return to the same game. The size selector and removal buttons stay hidden. A new player cannot join.
 
-Tap or click up to five cards to toggle their gold outlines. Hold a card to enlarge it. Merchants choose **Confirm Discard** or **Keep All** and review the choice before locking it in. Officials can only enlarge cards. This preview stops at confirmation, with no card exchange or phase change. In the developer room, use **View as** and **Preview phone** to test this screen.
+Tap or click up to five cards to toggle their gold outlines. Hold a card to enlarge it. Merchants choose **Confirm Discard** or **Keep All** and review the choice before locking it in. Officials can enlarge their cards. Once all merchants confirm, **View Discards** opens the full report for both officials. This preview stops at the report, with no card exchange or phase change. In the developer room, use **View as** and **Preview phone** to test this screen.
 
 ### Checks
 
