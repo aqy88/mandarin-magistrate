@@ -1,68 +1,89 @@
 import type { Server as HttpServer } from 'node:http'
 import type { Http2SecureServer } from 'node:http2'
 import { Server } from 'socket.io'
-import type { LobbyEvents, Player, RoomEvents, RoomView } from '../src/room'
+import { nameKey } from '../src/room.ts'
+import type { LobbyEvents, RoomEvents } from '../src/room'
 import { createRoomStore } from './rooms.ts'
-
-type Seat = { room: RoomView; player: Player; isHost: boolean }
+import { createSeatRegistry, type Seat } from './seats.ts'
 
 export function attachRoomServer(server: HttpServer | Http2SecureServer) {
   const rooms = createRoomStore()
+  const seats = createSeatRegistry()
   const io = new Server<RoomEvents, LobbyEvents, {}, { seat?: Seat }>(
     server, { serveClient: false, destroyUpgrade: false },
   )
 
-  // The in-memory adapter limits each lookup to the current table's 3–6 seats.
-  function members(room: RoomView) {
-    const ids = io.sockets.adapter.rooms.get(room.code) ?? []
-    return Array.from(ids, id => io.sockets.sockets.get(id))
+  function detach(seat: Seat, reason: 'removed' | 'replaced') {
+    const previous = seat.socketId && io.sockets.sockets.get(seat.socketId)
+    if (previous) {
+      delete previous.data.seat
+      previous.leave(seat.room.code)
+      previous.emit(reason)
+    }
+    delete seat.socketId
   }
 
   io.on('connection', socket => {
+    function bind(seat: Seat) {
+      const { room, receipt } = seat
+      if (seat.socketId !== socket.id) {
+        // A phone may reconnect before the server detects the old connection dropping.
+        detach(seat, 'replaced')
+        seat.socketId = socket.id
+        socket.data.seat = seat
+        seat.player.connected = true
+        socket.join(room.code)
+        socket.to(room.code).emit('rosterChanged', room)
+      }
+      return { room, seat: receipt }
+    }
+
     socket.on('createRoom', (request, reply) => {
       if (typeof reply !== 'function') return
-      if (socket.data.seat) return reply({ room: socket.data.seat.room })
+      if (socket.data.seat) return reply(bind(socket.data.seat))
       const result = rooms.create(request)
-      if ('room' in result) {
-        const { room } = result
-        socket.data.seat = { room, player: room.players[0], isHost: true }
-        socket.join(room.code)
-      }
-      reply(result)
+      if ('error' in result) return reply(result)
+      reply(bind(seats.reserve(result.room, result.room.players[0], true)))
     })
 
     socket.on('joinRoom', (request, reply) => {
       if (typeof reply !== 'function') return
-      if (socket.data.seat) return reply({ room: socket.data.seat.room })
-      const result = rooms.join(request)
-      if ('room' in result) {
-        const { room } = result
-        socket.data.seat = { room, player: room.players[room.players.length - 1], isHost: false }
-        socket.join(room.code)
-        socket.to(room.code).emit('rosterChanged', room)
+      if (socket.data.seat) return reply(bind(socket.data.seat))
+      // A fresh tab can recover a closed tab's seat, but never displace a live one.
+      const saved = request?.token && seats.find(request.token)
+      if (saved && !saved.socketId && typeof request.code === 'string' &&
+          typeof request.name === 'string' && request.code.trim().toUpperCase() === saved.room.code &&
+          nameKey(request.name) === nameKey(saved.player.name)) {
+        return reply(bind(saved))
       }
-      reply(result)
+      const result = rooms.join(request)
+      if ('error' in result) return reply(result)
+      const { room } = result
+      reply(bind(seats.reserve(room, room.players[room.players.length - 1], false)))
+    })
+
+    socket.on('resumeSeat', (token, reply) => {
+      if (typeof reply !== 'function') return
+      const seat = seats.find(token)
+      if (!seat || (socket.data.seat && socket.data.seat !== seat)) {
+        return reply({ error: 'This reservation is no longer available.' })
+      }
+      reply(bind(seat))
     })
 
     socket.on('manageSeats', (change, reply) => {
       if (typeof reply !== 'function') return
       const seat = socket.data.seat
-      if (!seat?.isHost) return reply({ error: 'Only the host can manage seats.' })
+      if (!seat?.receipt.isHost) return reply({ error: 'Only the host can manage seats.' })
       const { room } = seat
       if (change?.type === 'resize') {
         const result = rooms.resize(room, change.capacity)
         if ('error' in result) return reply(result)
       } else if (change?.type === 'remove') {
-        // A stale confirmation must never remove a new guest using the same name.
-        const guest = members(room).find(client => {
-          const target = client?.data.seat
-          return target?.room === room && !target.isHost && target.player.id === change.playerId
-        })
-        if (!guest?.data.seat) return reply({ error: 'That guest is no longer at this table.' })
-        rooms.leave(room, guest.data.seat.player.name)
-        delete guest.data.seat
-        guest.leave(room.code)
-        guest.emit('removed')
+        const guest = seats.revokeGuest(room, change.playerId)
+        if (!guest) return reply({ error: 'That guest is no longer at this table.' })
+        rooms.removeGuest(room, guest.player)
+        detach(guest, 'removed')
       } else {
         return reply({ error: 'Unknown seat change.' })
       }
@@ -72,18 +93,10 @@ export function attachRoomServer(server: HttpServer | Http2SecureServer) {
 
     socket.on('disconnecting', () => {
       const seat = socket.data.seat
-      if (!seat) return
-      const { room, player, isHost } = seat
-      rooms.leave(room, player.name)
-      if (isHost) {
-        socket.to(room.code).emit('roomClosed')
-        for (const client of members(room)) {
-          if (client?.data.seat?.room === room) delete client.data.seat
-        }
-        io.in(room.code).socketsLeave(room.code)
-      } else {
-        socket.to(room.code).emit('rosterChanged', room)
-      }
+      if (!seat || seat.socketId !== socket.id) return
+      delete seat.socketId
+      seat.player.connected = false
+      socket.to(seat.room.code).emit('rosterChanged', seat.room)
     })
   })
   return io

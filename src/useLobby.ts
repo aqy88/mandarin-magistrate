@@ -1,0 +1,115 @@
+import { useEffect, useState } from 'react'
+import { io, type Socket } from 'socket.io-client'
+import type { LobbyEvents, RoomEvents, RoomView, SeatChange, SeatResult } from './room'
+import type { TableSize } from './tableSize'
+import { activeToken, forget, remember, savedToken } from './reservation'
+
+const socket: Socket<LobbyEvents, RoomEvents> = io({ autoConnect: false })
+const timeout = 5000
+
+export function useLobby() {
+  const [room, setRoom] = useState<RoomView>()
+  const [isHost, setHost] = useState(false)
+  const [pending, setPending] = useState(false)
+  const [ready, setReady] = useState(false)
+  const [error, setError] = useState('')
+
+  function accept(result: SeatResult) {
+    if ('error' in result) {
+      forget()
+      setRoom(undefined)
+      setError(result.error)
+      return
+    }
+    const { room, seat } = result
+    const player = room.players.find(p => p.id === seat.playerId)!
+    remember(room.code, player.name, seat.token)
+    setHost(seat.isHost)
+    setRoom(room)
+    setError('')
+  }
+
+  useEffect(() => {
+    function offline() {
+      setReady(false)
+      setPending(false)
+      setError('Connection lost. Reconnecting…')
+    }
+    function connected() {
+      const token = activeToken()
+      if (!token) {
+        setReady(true)
+        setError('')
+        return
+      }
+      setError('Restoring your seat…')
+      socket.timeout(timeout).emit('resumeSeat', token, (err, result) => {
+        if (err) {
+          // A timeout is not a rejection. Keep the token and retry on a new connection.
+          if (socket.connected) socket.disconnect().connect()
+          return
+        }
+        accept(result)
+        setReady(true)
+      })
+    }
+    function removed() {
+      forget()
+      setRoom(undefined)
+      setError('The host removed you from this room.')
+    }
+    function replaced() {
+      forget(true)
+      setRoom(undefined)
+      setError('Your seat is open in another tab.')
+    }
+    socket.on('connect', connected)
+    socket.on('connect_error', offline)
+    socket.on('removed', removed)
+    socket.on('rosterChanged', setRoom)
+    socket.on('replaced', replaced)
+    socket.on('disconnect', offline)
+    socket.connect()
+    return () => {
+      socket.off('connect', connected)
+      socket.off('connect_error', offline)
+      socket.off('rosterChanged', setRoom)
+      socket.off('removed', removed)
+      socket.off('replaced', replaced)
+      socket.off('disconnect', offline)
+      socket.disconnect()
+    }
+  }, [])
+
+  async function submit(action: () => Promise<void>) {
+    if (pending || !ready || !socket.connected) return
+    setPending(true)
+    setError('')
+    try {
+      await action()
+    } catch {
+      if (socket.connected) setError('No response from the room server. Please try again.')
+    } finally {
+      setPending(false)
+    }
+  }
+
+  function enterRoom(name: string, capacity: TableSize, code?: string) {
+    return submit(async () => {
+      const result = code === undefined
+        ? await socket.timeout(timeout).emitWithAck('createRoom', { hostName: name, capacity })
+        : await socket.timeout(timeout).emitWithAck('joinRoom', { name, code, token: savedToken(code, name) })
+      accept(result)
+    })
+  }
+
+  function manageSeats(change: SeatChange) {
+    return submit(async () => {
+      const result = await socket.timeout(timeout).emitWithAck('manageSeats', change)
+      if ('room' in result) setRoom(result.room)
+      else setError(result.error)
+    })
+  }
+
+  return { room, isHost, pending, ready, error, setError, enterRoom, manageSeats }
+}

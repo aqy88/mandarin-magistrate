@@ -234,3 +234,31 @@ button.switch, button.switch:enabled:hover {
   legend { padding-bottom: 7px; }
   form > label, button { margin-top: 9px; }
 }
+
+.identity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 7px;
+  min-width: 0;
+}
+.identity i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.online { background: #13614a; }
+.offline { border: 2px solid #863a22; }
+.offline-label {
+  color: #87351b;
+  font-size: 12px;
+  font-weight: 700;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

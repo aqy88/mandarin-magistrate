@@ -8,10 +8,10 @@ it('seats the host and retries a collision without replacing a room', () => {
     .mockReturnValueOnce('XYZ789')
   const rooms = createRoomStore(code)
   expect(rooms.create(request)).toEqual({
-    room: { code: 'ABC234', hostName: 'Andy', players: [{ name: 'Andy', id: expect.any(String) }], capacity: 3, occupied: 1 },
+    room: { code: 'ABC234', hostName: 'Andy', players: [{ name: 'Andy', id: expect.any(String), connected: true }], capacity: 3, occupied: 1 },
   })
   expect(rooms.create({ ...request, capacity: 6 })).toEqual({
-    room: { code: 'XYZ789', hostName: 'Andy', players: [{ name: 'Andy', id: expect.any(String) }], capacity: 6, occupied: 1 },
+    room: { code: 'XYZ789', hostName: 'Andy', players: [{ name: 'Andy', id: expect.any(String), connected: true }], capacity: 6, occupied: 1 },
   })
   expect(code).toHaveBeenCalledTimes(3)
 })

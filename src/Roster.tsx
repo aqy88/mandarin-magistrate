@@ -35,7 +35,13 @@ export function Roster({ room, isHost, pending, error, onChange }: Props) {
         {room.players.map(player => (
           <li key={player.id}>
             <div className="player">
-              <bdi>{player.name}</bdi>
+              <div className="identity">
+                <i className={player.connected ? 'online' : 'offline'} aria-hidden="true" />
+                <bdi>{player.name}</bdi>
+                <small className={player.connected ? 'visually-hidden' : 'offline-label'}>
+                  {player.connected ? 'Online' : 'Offline'}
+                </small>
+              </div>
               {player.name === room.hostName ? <span>Host</span> : isHost && (
                 <button className="remove" disabled={pending}
                   aria-label={`Remove ${player.name}`}

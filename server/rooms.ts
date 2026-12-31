@@ -1,6 +1,7 @@
 import { randomInt, randomUUID } from 'node:crypto'
 import { isTableSize } from '../src/tableSize.ts'
-import type { RoomResult, RoomView } from '../src/room'
+import { nameKey } from '../src/room.ts'
+import type { Player, RoomResult, RoomView } from '../src/room'
 
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
@@ -28,7 +29,7 @@ export function createRoomStore(nextCode = randomCode) {
       code,
       hostName: request.hostName.trim(),
       capacity: request.capacity,
-      players: [{ id: randomUUID(), name: request.hostName.trim() }],
+      players: [{ id: randomUUID(), connected: true, name: request.hostName.trim() }],
       get occupied() { return this.players.length },
     }
     rooms.set(code, room)
@@ -46,18 +47,17 @@ export function createRoomStore(nextCode = randomCode) {
       return { error: 'Enter your name.' }
     }
     const name = request.name.trim()
-    const key = (value: string) => value.normalize().toLowerCase()
-    if (room.players.some(player => key(player.name) === key(name))) {
+    if (room.players.some(player => nameKey(player.name) === nameKey(name))) {
       return { error: 'That name is taken. Choose another.' }
     }
     if (room.occupied >= room.capacity) return { error: 'This room is full.' }
-    room.players.push({ id: randomUUID(), name })
+    room.players.push({ id: randomUUID(), connected: true, name })
     return { room }
   }
 
-  function leave(room: RoomView, name: string) {
-    if (name === room.hostName) rooms.delete(room.code)
-    else room.players = room.players.filter(player => player.name !== name)
+  function removeGuest(room: RoomView, player: Player) {
+    if (player.name === room.hostName) return
+    room.players = room.players.filter(guest => guest.id !== player.id)
   }
 
   function resize(room: RoomView, capacity: unknown): RoomResult {
@@ -67,5 +67,5 @@ export function createRoomStore(nextCode = randomCode) {
     return { room }
   }
 
-  return { create, join, leave, resize }
+  return { create, join, removeGuest, resize }
 }

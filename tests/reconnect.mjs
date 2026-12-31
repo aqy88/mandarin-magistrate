@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright'
+import { createServer } from 'vite'
+
+const server = await createServer({ server: { host: '127.0.0.1', port: 5188 } })
+const connections = new Set()
+server.httpServer.on('upgrade', (request, stream) => {
+  if (!request.url.startsWith('/socket.io/')) return
+  connections.add(stream)
+  stream.once('close', () => connections.delete(stream))
+})
+
+let browser
+try {
+  await server.listen()
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+  const url = server.resolvedUrls.local[0]
+
+  async function phone(context) {
+    const device = context ?? await browser.newContext({
+      viewport: { width: 390, height: 844 }, hasTouch: true,
+    })
+    const page = await device.newPage()
+    page.setDefaultTimeout(15000)
+    await page.goto(url)
+    await page.getByLabel('Host name').waitFor()
+    return page
+  }
+
+  const [host, guest, third, outsider] = await Promise.all(Array.from({ length: 4 }, () => phone()))
+  await host.getByLabel('Host name').fill('Andy')
+  await host.getByText('Create room', { exact: true }).tap()
+  const code = await host.locator('.room strong').innerText()
+
+  async function join(page, name) {
+    await page.getByText('Join with a room code').tap()
+    await page.getByLabel('Room code').fill(code)
+    await page.getByLabel('Your name').fill(name)
+    await page.getByText('Join room', { exact: true }).tap()
+  }
+
+  async function checkRoster(page) {
+    await page.getByText('3/3 seats filled').waitFor()
+    assert.equal(await page.locator('.room strong').innerText(), code)
+    assert.deepEqual(await page.locator('li bdi').allTextContents(), ['Andy', 'Lin', 'Mei'])
+  }
+
+  await join(guest, 'Lin')
+  await host.getByText('2/3 seats filled').waitFor()
+  await join(third, 'Mei')
+  await checkRoster(host)
+
+  // Closing a tab drops its session storage but retains the phone's saved seat.
+  const device = guest.context()
+  await guest.close()
+  const offline = host.locator('li').filter({ hasText: 'Lin' }).getByText('Offline')
+  await offline.waitFor()
+  await checkRoster(host)
+  await join(outsider, 'Lin')
+  await outsider.getByText(/name is taken/).waitFor()
+  const returned = await phone(device)
+  await join(returned, 'Lin')
+  await checkRoster(returned)
+  await offline.waitFor({ state: 'hidden' })
+  assert.equal(await returned.locator('select').count(), 0)
+
+  await host.reload()
+  await checkRoster(host)
+  await host.getByLabel('Table size').selectOption('4')
+  await returned.getByText('3/4 seats filled').waitFor()
+
+  // Interrupt the real Socket.IO connections without touching Vite's reload channel.
+  await host.waitForFunction(() => !document.querySelector('select')?.disabled)
+  assert.ok(connections.size >= 3)
+  for (const stream of connections) stream.destroy()
+  await host.getByText(/Connection lost/).waitFor()
+  await host.getByLabel('Table size').selectOption('3')
+  for (const page of [host, returned, third]) {
+    await checkRoster(page)
+    await page.locator('.offline-label').first().waitFor({ state: 'hidden' })
+  }
+  console.log('Passed: reservation, name rejection, closed tab, host refresh and network recovery.')
+} finally {
+  await browser?.close()
+  await server.close()
+}

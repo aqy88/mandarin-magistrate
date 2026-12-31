@@ -35,29 +35,6 @@ it('creates distinct rooms over Socket.IO and handles a repeated request once', 
   expect(await a.timeout(2000).emitWithAck('createRoom', request)).toEqual(first)
 })
 
-it('broadcasts only to table members and releases guests when the host leaves', async () => {
-  const [host, guest, other] = await openTableServer()
-  const create = (hostName: string) => ({ hostName, capacity: 3 as const })
-  const a = await host.timeout(2000).emitWithAck('createRoom', create('Andy'))
-  const b = await other.timeout(2000).emitWithAck('createRoom', create('Sam'))
-  if ('error' in a || 'error' in b) throw new Error('Room creation failed')
-  const unrelated: RoomView[] = []
-  other.on('rosterChanged', room => unrelated.push(room))
-  const request = { code: a.room.code, name: 'Lin' }
-  const update = new Promise<RoomView>(resolve => host.once('rosterChanged', resolve))
-  const result = await guest.timeout(2000).emitWithAck('joinRoom', request)
-  expect(await update).toMatchObject({ players: [{ name: 'Andy' }, { name: 'Lin' }], occupied: 2 })
-  expect(await guest.timeout(2000).emitWithAck('joinRoom', request)).toEqual(result)
-
-  const closed = new Promise<void>(resolve => guest.once('roomClosed', resolve))
-  host.disconnect()
-  await closed
-  expect(unrelated).toEqual([])
-  expect(await guest.timeout(2000).emitWithAck('joinRoom', request)).toHaveProperty('error')
-  const joined = await guest.timeout(2000).emitWithAck('joinRoom', { ...request, code: b.room.code })
-  expect(joined).toMatchObject({ room: { players: [{ name: 'Sam' }, { name: 'Lin' }] } })
-})
-
 it('allows only the host to free a seat and shrink a full table', async () => {
   const [host, a, b, c, extra] = await openTableServer(5)
   const result = await host.timeout(2000).emitWithAck('createRoom', { hostName: 'Andy', capacity: 4 })
@@ -93,4 +70,110 @@ it('allows only the host to free a seat and shrink a full table', async () => {
   expect(await join(c, 'Sam')).toMatchObject({ room: { occupied: 4 } })
   expect(await manage(host, remove)).toHaveProperty('error')
   expect(await join(extra, 'Alex')).toHaveProperty('error')
+})
+
+type Client = Socket<LobbyEvents, RoomEvents>
+const nextRoster = (client: Client) =>
+  new Promise<RoomView>(resolve => client.once('rosterChanged', resolve))
+
+async function fillTable() {
+  const [host, guest, third, other, fresh] = await openTableServer(5)
+  const a = await host.timeout(2000).emitWithAck('createRoom', { hostName: 'Andy', capacity: 3 })
+  if ('error' in a) throw new Error(a.error)
+  const code = a.room.code
+  const b = await guest.timeout(2000).emitWithAck('joinRoom', { code, name: 'Lin' })
+  const c = await third.timeout(2000).emitWithAck('joinRoom', { code, name: 'Mei' })
+  if ('error' in b || 'error' in c) throw new Error('Join failed')
+  // Acknowledge a round trip on the host after both roster updates.
+  const snapshot = await host.timeout(2000).emitWithAck('createRoom', { hostName: 'Andy', capacity: 3 })
+  if ('error' in snapshot) throw new Error(snapshot.error)
+  return { host, guest, third, other, fresh, code, a, b, c, snapshot }
+}
+
+it('reserves the same seat in a full table, even against a matching name', async () => {
+  const { host, guest, fresh, code, b, snapshot } = await fillTable()
+  const offline = nextRoster(host)
+  guest.disconnect()
+  const room = await offline
+  expect(room.occupied).toBe(3)
+  expect(room.players[1]).toEqual({ ...snapshot.room.players[1], connected: false })
+  for (const name of ['Lin', 'New player']) {
+    expect(await fresh.timeout(2000).emitWithAck('joinRoom', { code, name })).toHaveProperty('error')
+  }
+  for (const token of [code, b.seat.playerId, 'invalid']) {
+    expect(await fresh.timeout(2000).emitWithAck('resumeSeat', token)).toHaveProperty('error')
+  }
+  const online = nextRoster(host)
+  const resumed = await fresh.timeout(2000).emitWithAck('resumeSeat', b.seat.token)
+  expect(resumed).toEqual({ room: snapshot.room, seat: b.seat })
+  expect(await online).toEqual(snapshot.room)
+  expect(await fresh.timeout(2000).emitWithAck('manageSeats', { type: 'resize', capacity: 5 }))
+    .toHaveProperty('error')
+})
+
+it('restores the host in place after the last phone disconnects', async () => {
+  const { host, guest, third, fresh, a, b, other, code } = await fillTable()
+  const update = nextRoster(guest)
+  host.disconnect()
+  expect((await update).players[0].connected).toBe(false)
+  const thirdUpdate = nextRoster(third)
+  guest.disconnect()
+  await thirdUpdate
+  third.disconnect()
+  const result = await fresh.timeout(2000).emitWithAck('joinRoom', {
+    code, name: ' andy ', token: a.seat.token,
+  })
+  expect(result).toMatchObject({ seat: a.seat, room: { code, occupied: 3 } })
+  expect(await fresh.timeout(2000).emitWithAck('manageSeats', { type: 'resize', capacity: 5 }))
+    .toMatchObject({ room: { capacity: 5 } })
+  expect(await other.timeout(2000).emitWithAck('resumeSeat', b.seat.token))
+    .toMatchObject({ seat: b.seat, room: { capacity: 5, occupied: 3 } })
+})
+
+it('revokes an offline guest and keeps a replacement with the same name separate', async () => {
+  const { host, guest, fresh, other, b, code } = await fillTable()
+  const offline = nextRoster(host)
+  guest.disconnect()
+  await offline
+  expect(await host.timeout(2000).emitWithAck('manageSeats', {
+    type: 'remove', playerId: b.seat.playerId,
+  })).toMatchObject({ room: { occupied: 2 } })
+  const replacement = await other.timeout(2000).emitWithAck('joinRoom', { code, name: 'Lin' })
+  if ('error' in replacement) throw new Error(replacement.error)
+  expect(replacement.seat.playerId).not.toBe(b.seat.playerId)
+  expect(await fresh.timeout(2000).emitWithAck('resumeSeat', b.seat.token)).toHaveProperty('error')
+})
+
+it('retires the old connection before binding a new one, even during a rapid refresh', async () => {
+  const { host, guest, fresh, a, snapshot } = await fillTable()
+  const replaced = new Promise<void>(resolve => host.once('replaced', resolve))
+  const result = await fresh.timeout(2000).emitWithAck('resumeSeat', a.seat.token)
+  await replaced
+  expect(result).toEqual(snapshot)
+  const resize = { type: 'resize', capacity: 4 } as const
+  expect(await host.timeout(2000).emitWithAck('manageSeats', resize)).toHaveProperty('error')
+  host.disconnect()
+  const update = nextRoster(guest)
+  await fresh.timeout(2000).emitWithAck('manageSeats', resize)
+  expect(await update).toMatchObject({ players: snapshot.room.players, capacity: 4 })
+})
+
+it('keeps tokens private and roster changes inside their table', async () => {
+  const { a, b, c, snapshot, guest, host, other } = await fillTable()
+  const unrelated: RoomView[] = []
+  other.on('rosterChanged', room => unrelated.push(room))
+  const request = { hostName: 'Sam', capacity: 3 } as const
+  await other.timeout(2000).emitWithAck('createRoom', request)
+  const update = nextRoster(host)
+  guest.disconnect()
+  const offline = await update
+  const tokens = [a.seat.token, b.seat.token, c.seat.token]
+  expect(new Set(tokens).size).toBe(3)
+  for (const token of tokens) {
+    expect(JSON.stringify([offline, snapshot.room])).not.toContain(token)
+  }
+  expect(JSON.stringify(b)).not.toContain(a.seat.token)
+  expect(JSON.stringify(c)).not.toContain(b.seat.token)
+  await other.timeout(2000).emitWithAck('createRoom', request)
+  expect(unrelated).toEqual([])
 })

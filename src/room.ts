@@ -1,23 +1,32 @@
 import type { TableSize } from './tableSize'
 
 export type RoomRequest = { hostName: string; capacity: TableSize }
-export type JoinRequest = { code: string; name: string }
-export type Player = { id: string; name: string }
+export type JoinRequest = { code: string; name: string; token?: string }
+export type Player = { id: string; name: string; connected: boolean }
 export type SeatChange =
   | { type: 'resize'; capacity: TableSize }
   | { type: 'remove'; playerId: string }
 export type RoomView = RoomRequest & { code: string; occupied: number; players: Player[] }
 export type RoomResult = { room: RoomView } | { error: string }
-type Reply = (result: RoomResult) => void
+
+// Only the owner receives this receipt. Never put it in a roster broadcast.
+export type SeatReceipt = { token: string; playerId: string; isHost: boolean }
+export type SeatResult = { room: RoomView; seat: SeatReceipt } | { error: string }
+type SeatReply = (result: SeatResult) => void
 
 export interface RoomEvents {
-  manageSeats: (change: SeatChange, reply: Reply) => void
-  createRoom: (request: RoomRequest, reply: Reply) => void
-  joinRoom: (request: JoinRequest, reply: Reply) => void
+  manageSeats: (change: SeatChange, reply: (result: RoomResult) => void) => void
+  createRoom: (request: RoomRequest, reply: SeatReply) => void
+  joinRoom: (request: JoinRequest, reply: SeatReply) => void
+  resumeSeat: (token: string, reply: SeatReply) => void
 }
 
 export interface LobbyEvents {
   rosterChanged: (room: RoomView) => void
   removed: () => void
-  roomClosed: () => void
+  replaced: () => void
+}
+
+export function nameKey(name: string) {
+  return name.trim().normalize().toLowerCase()
 }
