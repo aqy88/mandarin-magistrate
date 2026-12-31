@@ -6,7 +6,7 @@ type Props = {
   isHost: boolean
   pending: boolean
   error: string
-  onChange: (change: SeatChange) => void
+  onChange?: (change: SeatChange) => void
   onStart: () => void
 }
 
@@ -21,7 +21,7 @@ export function Roster({ room, isHost, pending, error, onChange, onStart }: Prop
       </div>
       <div className="seat-summary">
         <p role="status">{room.occupied}/{room.capacity} seats filled</p>
-        {canManage && (
+        {canManage && onChange && (
           <label>Size
             <select aria-label="Table size" value={room.capacity} disabled={pending}
               onChange={event => {
@@ -48,7 +48,7 @@ export function Roster({ room, isHost, pending, error, onChange, onStart }: Prop
                   {player.connected ? 'Online' : 'Offline'}
                 </small>
               </div>
-              {player.name === room.hostName ? <span>Host</span> : canManage && (
+              {player.name === room.hostName ? <span>Host</span> : canManage && onChange && (
                 <button className="remove" disabled={pending}
                   aria-label={`Remove ${player.name}`}
                   onClick={() => {

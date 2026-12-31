@@ -1,0 +1,23 @@
+.dev-loading, .developer { color: #fff3ce; font: 600 14px/1.4 system-ui, sans-serif; }
+.developer {
+  padding: 24px 5%;
+  height: auto;
+  min-height: 100svh;
+  background-image: linear-gradient(#061f30eb, #0d2d3f99 55%, #170c09aa), url('../art/plates/harbor-night.png');
+}
+.developer header { display: flex; align-items: center; justify-content: space-between; }
+.developer h2 { margin: 0; font: 700 30px "Cormorant Garamond", Georgia, serif; }
+.developer header p { color: #ffdf9e; }
+.developer fieldset {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 10px;
+  text-align: left;
+  margin-top: 10px;
+}
+.developer select { display: block; width: 100%; margin-top: 4px; min-height: 42px;
+  font: 600 16px system-ui; color: #402316; background: #fff2cd; border: 0; border-radius: 5px; padding: 6px; }
+.developer fieldset button { margin: 0; }
+.developer fieldset button:last-child { background: #123649; border: 1px solid #f4d399; box-shadow: none; }
+.developer > p { font-size: 13px; margin: 12px 0 22px; }
+.developer section { position: relative; left: auto; bottom: auto; width: 100%; max-height: none; }

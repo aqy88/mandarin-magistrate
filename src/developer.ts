@@ -1,0 +1,12 @@
+import type { RoomView } from './room'
+import type { TableSize } from './tableSize'
+
+export type DeveloperView = { room: RoomView; seat: number; paused: boolean }
+export type DeveloperAction =
+  | { type: 'reset'; capacity: TableSize }
+  | { type: 'view'; seat: number }
+  | { type: 'pause'; paused: boolean }
+  | { type: 'start' }
+export interface DeveloperEvents {
+  control: (action: DeveloperAction, reply: (result: DeveloperView | { error: string }) => void) => void
+}

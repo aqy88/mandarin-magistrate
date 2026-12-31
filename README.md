@@ -1,6 +1,6 @@
 # Mandarin Magistrate
 
-## M06 · Start a game once
+## M07 · Repeatable developer room
 
 Use Node.js 22.12 or newer and npm. From the directory containing package.json, run
 
@@ -11,6 +11,17 @@ npm run dev
 ```
 
 Open the URL printed by Vite. The same command runs the phone interface and the local Socket.IO room server. Opening index.html directly will not start the server.
+
+### Test on one laptop
+
+Append `/dev-room` to the Vite URL, usually [localhost:5173/dev-room](http://localhost:5173/dev-room). The root URL still opens the ordinary lobby.
+
+1. Choose **Seats** from 3 to 6. Each size restores a fixed set of names, IDs and seat order.
+2. Use **View as** to switch between the host and guests. Only the host sees **Start Game**.
+3. **Pause** blocks Start while leaving view switching available. **Resume** continues the same table.
+4. Start as the host. Switch to a guest and verify **Game started**. **Reset** returns to the host with the same seats, ready to start a new game.
+
+Each developer tab has a separate server-side test room. Its code cannot be used to join from the lobby. Changing size rebuilds the table. Refreshing or reconnecting opens a fresh three-seat setup. Developer controls are absent from production builds and the preview server. Scheduling and dealing come later.
 
 ### Test the roster in two tabs
 
@@ -46,6 +57,8 @@ Run `npm test` for room rules and Socket.IO integration tests, and `npm run buil
 npx playwright install chromium webkit
 npm run test:reconnect
 npm run test:reconnect -- --webkit
+npm run test:developer
+npm run test:developer -- --webkit
 ```
 
 The test starts its own local server, uses isolated browser sessions, checks the gap between seat numbers and status dots, interrupts live connections and double-taps Start. To use an existing Chromium executable, set `CHROMIUM_PATH` to its full path.

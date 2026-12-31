@@ -77,4 +77,9 @@ function LobbyScreen() {
   )
 }
 
-createRoot(document.getElementById('root')!).render(<LobbyScreen />)
+const root = createRoot(document.getElementById('root')!)
+if (import.meta.env.DEV && location.pathname === '/dev-room') {
+  void import('./DeveloperRoom').then(({ DeveloperRoom }) => root.render(<DeveloperRoom />))
+} else {
+  root.render(<LobbyScreen />)
+}

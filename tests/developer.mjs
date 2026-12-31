@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict'
+import { chromium, webkit } from 'playwright'
+import { io } from 'socket.io-client'
+import { createServer } from 'vite'
+
+const server = await createServer({ server: { host: '127.0.0.1', port: 5190 } })
+let browser, live
+try {
+  await server.listen()
+  const url = server.resolvedUrls.local[0]
+  browser = process.argv.includes('--webkit')
+    ? await webkit.launch()
+    : await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  page.setDefaultTimeout(10000)
+  await page.goto(url)
+  await page.getByLabel('Host name').waitFor()
+  assert.equal(await page.locator('.developer').count(), 0)
+  live = io(url)
+  const request = { hostName: 'Live', capacity: 4 }
+  const original = await live.timeout(3000).emitWithAck('createRoom', request)
+  assert.equal(original.room.occupied, 1)
+  await assert.rejects(live.timeout(400).emitWithAck('control', { type: 'reset', capacity: 6 }))
+  await page.goto(url + 'dev-room')
+  const button = name => page.getByRole('button', { name, exact: true })
+  const seats = page.getByLabel('Seats', { exact: true })
+  const view = page.getByLabel('View as')
+  const start = button('Start Game')
+  await start.waitFor()
+  for (const count of [3, 4, 5, 6]) {
+    await seats.selectOption(String(count))
+    await page.getByText(count + '/' + count + ' seats filled').waitFor()
+  }
+  const names = await page.locator('li bdi').allTextContents()
+  await button('Pause').tap()
+  await button('Resume').waitFor()
+  assert.ok(await start.isDisabled())
+  await view.selectOption('5')
+  await start.waitFor({ state: 'hidden' })
+  await button('Resume').tap()
+  await view.selectOption('0')
+  await start.tap()
+  await page.getByText('Game started').waitFor()
+  await view.selectOption('3')
+  await button('Reset').tap()
+  await start.waitFor()
+  assert.equal(await view.inputValue(), '0')
+  assert.deepEqual(await page.locator('li bdi').allTextContents(), names)
+  assert.deepEqual(await live.timeout(3000).emitWithAck('createRoom', request), original)
+  console.log('Passed: all sizes, perspective, pause, start, reset and live room isolation.')
+} finally {
+  live?.disconnect()
+  await browser?.close()
+  await server.close()
+}

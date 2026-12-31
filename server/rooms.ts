@@ -10,7 +10,7 @@ function randomCode() {
   return Array.from({ length: 6 }, () => alphabet[randomInt(alphabet.length)]).join('')
 }
 
-export function createRoomStore(nextCode = randomCode) {
+export function createRoomStore(nextCode = randomCode, nextPlayerId: () => string = randomUUID) {
   const rooms = new Map<string, RoomView>()
   const games = new Map<string, Game>()
 
@@ -31,7 +31,7 @@ export function createRoomStore(nextCode = randomCode) {
       code,
       hostName: request.hostName.trim(),
       capacity: request.capacity,
-      players: [{ id: randomUUID(), connected: true, name: request.hostName.trim() }],
+      players: [{ id: nextPlayerId(), connected: true, name: request.hostName.trim() }],
       get occupied() { return this.players.length },
       get gameId() { return games.get(code)?.id },
     }
@@ -55,7 +55,7 @@ export function createRoomStore(nextCode = randomCode) {
       return { error: 'That name is taken. Choose another.' }
     }
     if (room.occupied >= room.capacity) return { error: 'This room is full.' }
-    room.players.push({ id: randomUUID(), connected: true, name })
+    room.players.push({ id: nextPlayerId(), connected: true, name })
     return { room }
   }
 

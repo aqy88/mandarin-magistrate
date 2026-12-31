@@ -1,0 +1,73 @@
+import { useEffect, useState } from 'react'
+import { io, type Socket } from 'socket.io-client'
+import type { DeveloperAction, DeveloperEvents, DeveloperView } from './developer'
+import { isTableSize, tableSizes } from './tableSize'
+import { Roster } from './Roster'
+import './developer.css'
+
+const socket: Socket<{}, DeveloperEvents> = io('/developer', { autoConnect: false })
+
+export function DeveloperRoom() {
+  const [view, setView] = useState<DeveloperView>()
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState('')
+
+  function send(action: DeveloperAction) {
+    if (!socket.connected) return
+    setPending(true)
+    setError('')
+    socket.timeout(5000).emit('control', action, (err, result) => {
+      setPending(false)
+      if (err) setError('No response. Reload to reset the room.')
+      else if ('error' in result) setError(result.error)
+      else setView(result)
+    })
+  }
+
+  useEffect(() => {
+    document.title = 'Developer room · Mandarin Magistrate'
+    const reset = () => send({ type: 'reset', capacity: 3 })
+    function offline() {
+      setView(undefined)
+      setError('Disconnected. Reconnecting will reset the test table.')
+    }
+    socket.on('connect', reset).on('disconnect', offline).on('connect_error', offline).connect()
+    return () => {
+      socket.off('connect', reset).off('disconnect', offline).off('connect_error', offline).disconnect()
+    }
+  }, [])
+
+  if (!view) return <p className="dev-loading" role="status">{error || 'Opening developer room…'}</p>
+  const { room, seat, paused } = view
+  return (
+    <main className="developer">
+      <header>
+        <h2>Developer room</h2>
+        <p role="status">{paused ? 'Paused' : 'Running'}</p>
+      </header>
+      <fieldset disabled={pending}>
+        <label>Seats
+          <select aria-label="Seats" value={room.capacity} onChange={event => {
+            const capacity = Number(event.target.value)
+            if (isTableSize(capacity)) send({ type: 'reset', capacity })
+          }}>
+            {tableSizes.map(size => <option key={size}>{size}</option>)}
+          </select>
+        </label>
+        <label>View as
+          <select aria-label="View as" value={seat} onChange={event => send({ type: 'view', seat: Number(event.target.value) })}>
+            {room.players.map((player, i) =>
+              <option key={player.id} value={i}>{player.name}{i === 0 && ' · Host'}</option>)}
+          </select>
+        </label>
+        <button onClick={() => send({ type: 'pause', paused: !paused })}>{paused ? 'Resume' : 'Pause'}</button>
+        <button onClick={() => send({ type: 'reset', capacity: room.capacity })}>Reset</button>
+      </fieldset>
+      <p>Changing the seat count resets this test table.</p>
+      <section>
+        <Roster room={room} isHost={seat === 0} pending={pending || paused}
+          error={error} onStart={() => send({ type: 'start' })} />
+      </section>
+    </main>
+  )
+}
