@@ -30,9 +30,9 @@ const goodName = (id: GoodId) => goods.find(g => g.id === id)!.name
 export function Declaration({ room, view, blocked, onPhase, enlarge }: Props) {
   const [packed, setPacked] = useState<string[]>([])
   const [label, setLabel] = useState<GoodId>()
-  const { ownDeclaration, claims, discardReport, declarationsLeft } = view
+  const { ownDeclaration, claims, discardReport } = view
+  const official = view.merchantIds.length > 0
   const discarded = view.ownDiscard?.map(d => d.good) ?? []
-  const waiting = 'Waiting for ' + declarationsLeft + (declarationsLeft === 1 ? ' declaration' : ' declarations')
   const name = (id: string) => room.players.find(p => p.id === id)!.name
 
   const inspecting = view.phase === 'Inspection'
@@ -42,7 +42,7 @@ export function Declaration({ room, view, blocked, onPhase, enlarge }: Props) {
     if (confirmed) window.scrollTo(0, 0)
   }, [confirmed])
 
-  if (!ownDeclaration && !view.merchantIds.length) {
+  if (!ownDeclaration && !official) {
     return (
       <div className="packing">
         <div className="hand-title">
@@ -95,7 +95,7 @@ export function Declaration({ room, view, blocked, onPhase, enlarge }: Props) {
           ? <div className="discard-stacks"><Stock cards={discarded} /></div>
           : <p>Kept all</p>}
       </div>}
-      <p className="phase-message" role="status">{inspecting ? 'All merchants have declared their goods.' : waiting}</p>
+      {official && inspecting && <p className="phase-message" role="status">All merchants have declared their goods.</p>}
       {claims && claims.filter(c => c.playerId !== view.playerId).map(claim => {
         const batch = discardReport?.find(b => b.playerId === claim.playerId)
         return (

@@ -53,6 +53,9 @@ try {
       await Promise.all([...document.images].map(image => image.decode()))
     })
     await checkType(p, '.honors-trigger, .hand-title, .gestures span, .official, .purse, .ledger-trigger, .confirm-discard, footer')
+    const finishes = await p.locator('.honors-trigger, .ledger-trigger').evaluateAll(buttons =>
+      buttons.map(button => [getComputedStyle(button).backgroundImage, getComputedStyle(button).boxShadow]))
+    assert.deepEqual(finishes[0], finishes[1])
     assert.equal(await p.locator('.hand-title h2').innerText(), 'Your Hand')
     await p.getByText('Hold to Enlarge', { exact: true }).waitFor()
     assert.equal(await p.locator('.phase h1').innerText(), 'Discard Phase')
@@ -289,8 +292,12 @@ try {
     assert.equal(await first.locator('.manifest').count(), 0)
     await confirm.tap()
     await p.locator('.crate-notice + .personal').waitFor()
-    assert.ok(await p.locator('.crate-notice').evaluate(el =>
-      parseFloat(getComputedStyle(el).fontSize) > 20 && getComputedStyle(el).backgroundImage !== 'none'))
+    assert.equal(await p.locator('.declarations > [role=status]').count(), 0)
+    assert.ok(await p.locator('.crate-notice').evaluate(el => {
+      const style = getComputedStyle(el)
+      const size = parseFloat(style.fontSize)
+      return size > 20 && style.backgroundImage !== 'none' && el.offsetHeight >= 5.5 * size
+    }))
     assert.ok(await p.locator('.ledger-trigger').isDisabled())
     if (i < merchants.length - 1) assert.equal(await p.locator('.inspection-actions').count(), 0)
     assert.equal(await p.locator('.personal h2').first().textContent(), names[pages.indexOf(p)] + '’s Declaration')
@@ -304,8 +311,9 @@ try {
     }
   }
   for (const p of pages) {
-    await p.getByText('All merchants have declared their goods.').waitFor()
-    assert.equal(await p.locator('.phase h1').innerText(), 'Inspection Phase')
+    await p.getByRole('heading', { name: 'Inspection Phase' }).waitFor()
+    assert.equal(await p.getByText('All merchants have declared their goods.').count(),
+      merchants.includes(p) ? 0 : 1)
     await checkType(p, '.phase-message, .manifest, .stock-card b, .assignment')
     assert.equal(await p.locator('.manifest').count(), merchants.length)
     assert.equal(await p.locator('.crate-notice').count(), Number(merchants.includes(p)))
@@ -329,7 +337,8 @@ try {
   await merchants[0].getByRole('button', { name: 'Yes' }).tap()
   await merchants[0].locator('.decision-preview').waitFor()
   await merchants[0].reload()
-  await merchants[0].getByText('All merchants have declared their goods.').waitFor()
+  await merchants[0].getByRole('heading', { name: 'Inspection Phase' }).waitFor()
+  assert.equal(await merchants[0].locator('.declarations > [role=status]').count(), 0)
   assert.equal(await merchants[0].locator('.decision-preview').count(), 0)
   assert.ok(await merchants[0].locator('.ledger-trigger').isDisabled())
   assert.equal(await merchants[0].locator('.phase h1').innerText(), 'Inspection Phase')

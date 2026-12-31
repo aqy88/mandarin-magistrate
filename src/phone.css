@@ -45,7 +45,7 @@ main.phone {
   line-height: 1.05;
   text-shadow: 0 2px 3px #051522;
 }
-.phone .ledger-trigger, .ledger-list .warehouse-link {
+.phone .ledger-trigger, .phone .honors-trigger, .ledger-list .warehouse-link {
   margin: 0;
   min-height: 44px;
   border: 1px solid #ffda8c;
@@ -59,7 +59,9 @@ main.phone {
   font-size: clamp(17px, 4.9vw, 20px);
   font-weight: 700;
 }
-.phone .ledger-trigger:active, .ledger-list .warehouse-link:active { transform: translateY(1px); }
+.phone .ledger-trigger:active, .phone .honors-trigger:active, .ledger-list .warehouse-link:active {
+  transform: translateY(1px);
+}
 .phone .notice { background: #822819; color: white; padding: 8px; margin: 8px 0; }
 .officials {
   display: grid;
