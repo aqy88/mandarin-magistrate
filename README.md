@@ -1,6 +1,6 @@
 # Mandarin Magistrate
 
-## M01 · Choose a table size
+## M02 · Create a room
 
 Use Node.js 22.12 or newer and npm. From the directory containing package.json, run
 
@@ -10,10 +10,18 @@ npm test
 npm run dev
 ```
 
-Open the local URL printed by Vite. Select 3, 4, 5 and 6 in turn. Exactly one tile should be highlighted and the selected count should follow it. Try Tab and the arrow keys too. Reload to reset to 3.
+Open the URL printed by Vite. The same command runs the phone interface and the local Socket.IO room server. Opening index.html directly will not start the server.
 
-The selection lives only on this screen. M01 ends before room creation. The automated tests check the allowed sizes and reject invalid inputs, including 2 and 7.
+### Try it in two tabs
 
-Use `npm run build` for a TypeScript check and production build. Stop the development server with Ctrl+C.
+1. Choose 3 players. Leave the name blank or enter spaces. Create room should stay disabled.
+2. Enter a name and select **Create room**. Expect a six-character code, your name and **1/3 seats filled**.
+3. Keep that tab open. Open the same local URL in another tab, select 6 and create another room. Expect a different code and **1/6 seats filled**. The first room stays unchanged.
+
+Rooms exist in server memory while their host is connected. Refreshing the page or restarting the server ends the room. Joining and reconnecting come in later milestones.
+
+### Checks
+
+`npm test` runs Vitest checks for table sizes, invalid requests, code collisions and room creation over two real Socket.IO connections. Use `npm run build` for the TypeScript check and production client build. Use `npx vite preview` after building to try the built client with the local room server.
 
 [Game design](docs/Mandarin-Magistrate-Design.md)

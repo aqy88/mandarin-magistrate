@@ -37,8 +37,7 @@ section {
   position: absolute;
   width: 90%;
   left: 5%;
-  top: 76%;
-  transform: translateY(-50%);
+  bottom: 5%;
   background: linear-gradient(115deg, #ffefc9, #fae7be 65%, #efd3a2);
   border: 4px solid #482516;
   outline: 1px solid #e8bc76;
@@ -75,7 +74,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 legend { padding: 4px 0 14px; font-size: clamp(24px, 7.6vw, 32px); }
 .choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
 label { position: relative; }
-input {
+.choices input {
   position: absolute;
   inset: 0;
   margin: 0;
@@ -106,9 +105,69 @@ input:checked + span {
 
 input:focus-visible + span { outline: 3px solid #095375; outline-offset: 3px; }
 
-output {
+form > label, #host, button, .room, [role="alert"] {
+  font: 600 16px/1.4 system-ui, sans-serif;
+}
+
+form > label {
   display: block;
-  margin-top: 16px;
-  font: 600 14px/1.4 system-ui, sans-serif;
-  color: #763425;
+  text-align: left;
+  font-size: 14px;
+  margin: 15px 0 5px;
+}
+
+#host, button {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 5px;
+  padding: 9px 12px;
+}
+
+#host {
+  border: 1px solid #a47645;
+  background: #fff7df;
+  color: #402316;
+}
+
+button {
+  cursor: pointer;
+  background: #90281c;
+  color: #fff5d7;
+  margin-top: 15px;
+  border: 1px solid #692112;
+  box-shadow: inset 0 0 0 3px #922719, inset 0 0 0 4px #e2ac5b;
+}
+
+button:disabled { background: #755843; box-shadow: none; cursor: default; }
+button:enabled:hover { background: #ac3626; }
+#host:focus-visible, button:focus-visible { outline: 3px solid #095375; }
+[role="alert"] { color: #922719; font-size: 14px; margin-bottom: 0; }
+
+.room h2 { font: 700 30px "Cormorant Garamond", Georgia, serif; margin: 6px 0; }
+.room strong {
+  display: block;
+  font: bold clamp(32px, 10vw, 44px) monospace;
+  letter-spacing: .1em;
+  color: #912718;
+  user-select: all;
+}
+.room p { margin: 12px 0 20px; }
+.host {
+  border-top: 1px solid #b58246;
+  padding-top: 14px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: right;
+  overflow-wrap: anywhere;
+  max-height: 100px;
+  overflow: auto;
+}
+.host span { color: #804529; }
+
+@media (max-height: 660px) {
+  h1 { top: 16%; font-size: 39px; }
+  section { bottom: 3%; }
+  legend { padding-bottom: 7px; }
+  form > label, button { margin-top: 9px; }
 }

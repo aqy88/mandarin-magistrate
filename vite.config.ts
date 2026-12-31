@@ -1,0 +1,14 @@
+import { defineConfig } from 'vite'
+import { attachRoomServer } from './server/socket.ts'
+
+export default defineConfig({
+  plugins: [{
+    name: 'local-room-server',
+    configureServer({ httpServer }) {
+      if (httpServer) attachRoomServer(httpServer)
+    },
+    configurePreviewServer({ httpServer }) {
+      attachRoomServer(httpServer)
+    },
+  }],
+})
