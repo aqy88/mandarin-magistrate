@@ -1,6 +1,6 @@
 # Mandarin Magistrate
 
-## M03 · Join a room and see the live roster
+## M04 · Manage seats as the host
 
 Use Node.js 22.12 or newer and npm. From the directory containing package.json, run
 
@@ -26,3 +26,9 @@ Rooms exist in server memory. Refreshing or closing the host tab closes the room
 `npm test` runs Vitest checks for table sizes, invalid requests, code collisions and room creation, joining, duplicate requests and roster isolation over Socket.IO. Use `npm run build` for the TypeScript check and production client build. Use `npx vite preview` after building to try the built client with the local room server.
 
 [Game design](docs/Mandarin-Magistrate-Design.md)
+
+### Test host controls
+
+Create a four-seat table and fill it using three more tabs. Only the host sees the size selector and guest removal buttons. A fifth player cannot join and size 3 is disabled. Cancel a removal to keep the guest, then confirm it. The removed guest returns to the join form. Choose size 3 and verify that all remaining tabs show **3/3 seats filled**. Raise the size to 4 to let another guest join.
+
+Removing someone frees a seat. They can join again if space is available.

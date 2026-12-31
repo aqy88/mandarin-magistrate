@@ -3,7 +3,8 @@ import { createRoot } from 'react-dom/client'
 import { isTableSize, tableSizes, type TableSize } from './tableSize'
 import '@fontsource/cormorant-garamond/latin-700.css'
 import { io, type Socket } from 'socket.io-client'
-import type { LobbyEvents, RoomEvents, RoomView } from './room'
+import type { LobbyEvents, RoomEvents, RoomView, SeatChange } from './room'
+import { Roster } from './Roster'
 import './style.css'
 
 const socket: Socket<LobbyEvents, RoomEvents> = io({ autoConnect: false })
@@ -29,12 +30,19 @@ function LobbyScreen() {
       setCode('')
       setError('The host closed this room.')
     }
+    function removed() {
+      setRoom(undefined)
+      setCode('')
+      setError('The host removed you from this room.')
+    }
+    socket.on('removed', removed)
     socket.on('rosterChanged', setRoom)
     socket.on('roomClosed', closed)
     socket.on('disconnect', offline)
     socket.connect()
     return () => {
       socket.off('rosterChanged', setRoom)
+      socket.off('removed', removed)
       socket.off('roomClosed', closed)
       socket.off('disconnect', offline)
       socket.disconnect()
@@ -63,25 +71,29 @@ function LobbyScreen() {
     }
   }
 
+  async function manageSeats(change: SeatChange) {
+    if (pending || !socket.connected) return
+    setPending(true)
+    setError('')
+    try {
+      const result = await socket.timeout(5000).emitWithAck('manageSeats', change)
+      if ('room' in result) setRoom(result.room)
+      else setError(result.error)
+    } catch {
+      setError('Could not confirm the seat change. Check the roster and try again.')
+    } finally {
+      setPending(false)
+    }
+  }
+
   return (
     <main>
       <h1>Mandarin <span>Magistrate</span></h1>
       <section>
         <div className="ornament" aria-hidden="true">◆</div>
         {room ? (
-          <div className="room">
-            <h2>Room code</h2>
-            <strong>{room.code}</strong>
-            <p role="status">{room.occupied}/{room.capacity} seats filled</p>
-            <ol aria-label="Players">
-              {room.players.map(player => (
-                <li key={player}>
-                  <bdi>{player}</bdi>
-                  {player === room.hostName && <span>Host</span>}
-                </li>
-              ))}
-            </ol>
-          </div>
+          <Roster room={room} isHost={room.hostName === name.trim()} pending={pending} error={error}
+            onChange={manageSeats} />
         ) : (
           <form onSubmit={enterRoom}>
             {joining ? (

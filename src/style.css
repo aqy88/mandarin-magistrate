@@ -153,18 +153,51 @@ section h2 { font: 700 30px "Cormorant Garamond", Georgia, serif; margin: 6px 0;
   color: #912718;
   user-select: all;
 }
-.room p { margin: 12px 0 20px; }
+.seat-summary, .player {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.seat-summary { margin: 8px 0 12px; }
+.seat-summary p { margin: 0 auto; }
+.seat-summary:has(select) p { margin: 0; }
+.seat-summary label { font-size: 14px; }
+.seat-summary select {
+  background: #fff7df;
+  color: #402316;
+  font: 600 16px system-ui, sans-serif;
+  border: 1px solid #a47645;
+  border-radius: 4px;
+  padding: 8px;
+  margin-left: 6px;
+}
+.player { min-height: 40px; }
+button.remove {
+  margin: 0;
+  width: auto;
+  min-height: 40px;
+  font-size: 14px;
+  padding: 4px 6px;
+  background: none;
+  box-shadow: none;
+  color: #862416;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+button.remove:enabled:hover { background: #efcf99; }
 .room ol {
   list-style: decimal-leading-zero;
   padding: 0 0 0 2em;
   margin: 0;
   text-align: left;
-  max-height: max(186px, 30svh);
+  max-height: max(250px, 30svh);
   overflow: auto;
 }
 .room li {
   border-top: 1px solid #b5824680;
-  padding: clamp(3px, calc(2svh - 9px), 8px) 0;
+  padding: 0;
   overflow-wrap: anywhere;
 }
 .room li::marker { color: #945330; font-size: 14px; }
@@ -190,8 +223,11 @@ button.switch, button.switch:enabled:hover {
 }
 
 @media (max-height: 660px) {
-  .room li { padding: 3px 0; }
-  .room p { margin: 6px 0 10px; }
+  section:has(.room) .ornament { display: none; }
+  .player, button.remove { min-height: 32px; }
+  .room h2 { font-size: 26px; }
+  .seat-summary { margin: 4px 0; }
+  .room strong { font-size: 30px; }
   .room h2 { margin: 0; }
   h1 { top: 16%; font-size: 39px; }
   section { bottom: 3%; max-height: 65%; }

@@ -8,10 +8,10 @@ it('seats the host and retries a collision without replacing a room', () => {
     .mockReturnValueOnce('XYZ789')
   const rooms = createRoomStore(code)
   expect(rooms.create(request)).toEqual({
-    room: { code: 'ABC234', hostName: 'Andy', players: ['Andy'], capacity: 3, occupied: 1 },
+    room: { code: 'ABC234', hostName: 'Andy', players: [{ name: 'Andy', id: expect.any(String) }], capacity: 3, occupied: 1 },
   })
   expect(rooms.create({ ...request, capacity: 6 })).toEqual({
-    room: { code: 'XYZ789', hostName: 'Andy', players: ['Andy'], capacity: 6, occupied: 1 },
+    room: { code: 'XYZ789', hostName: 'Andy', players: [{ name: 'Andy', id: expect.any(String) }], capacity: 6, occupied: 1 },
   })
   expect(code).toHaveBeenCalledTimes(3)
 })
@@ -34,12 +34,20 @@ it('keeps the host first and rejects invalid joins without changing the list', (
   for (const invalid of [null, {}, { code, name: '  ' }, { code, name: ' andY ' },
     { code: 'XXXXXX', name: 'Lin' }]) {
     expect(rooms.join(invalid)).toHaveProperty('error')
-    expect(room.players).toEqual(['Andy'])
+    expect(room.players.map(p => p.name)).toEqual(['Andy'])
   }
   rooms.join({ code: ' abc234 ', name: ' Lin ' })
   expect(rooms.join({ code, name: 'LIN' })).toHaveProperty('error')
   rooms.join({ code, name: 'Mei' })
   expect(rooms.join({ code, name: 'Alex' })).toHaveProperty('error')
-  expect(room.players).toEqual(['Andy', 'Lin', 'Mei'])
+  expect(room.players.map(p => p.name)).toEqual(['Andy', 'Lin', 'Mei'])
   expect(room.occupied).toBe(3)
+})
+
+it.each([2, 7, 4.5, '6', null])('rejects invalid resize to %j', capacity => {
+  const rooms = createRoomStore()
+  const result = rooms.create(request)
+  if ('error' in result) throw new Error(result.error)
+  expect(rooms.resize(result.room, capacity)).toHaveProperty('error')
+  expect(result.room.capacity).toBe(3)
 })
