@@ -486,3 +486,45 @@ it('restores an unpaid fine and settles it once from the debtor’s new socket',
   expect(final.warehouses[payer].faceUp).toEqual([])
   expect(final.balances).toEqual(debt.balances)
 })
+
+it('restores an accepted bribe and handles simultaneous confirmations once from the resumed seat', async () => {
+  const { host, guest, third, fresh, a, b, c } = await fillTable()
+  const clients = [host, guest, third]
+  const next = (client: Client) => new Promise<PhoneView>(resolve => client.once('phoneView', resolve))
+  const opening = clients.map(next)
+  await start(host)
+  const seats = await Promise.all(opening)
+  const official = seats.findIndex(p => p.merchantIds.length)
+  const merchants = [0, 1, 2].filter(i => i !== official)
+  const [payer, sibling] = merchants
+  const round = { gameId: seats[0].gameId, round: 1 }
+  for (const i of merchants) await clients[i].timeout(2000).emitWithAck('confirmDiscard', { ...round, cardIds: [] })
+  for (const i of merchants) {
+    await clients[i].timeout(2000).emitWithAck('advanceDeclarations', {
+      ...round, type: 'declare', good: 'tea', cardIds: [seats[i].hand[0].id],
+    })
+  }
+  const crate = { ...round, merchantId: seats[payer].playerId, inspectorId: seats[official].playerId }
+  await clients[payer].timeout(2000).emitWithAck('decideInspection', { ...crate, type: 'decide', decision: 'bribe' })
+  const restored = next(fresh)
+  await fresh.timeout(2000).emitWithAck('resumeSeat', [a, b, c][payer].seat.token)
+  expect((await restored).inspection).toEqual({ state: 'bribe' })
+  const pay = (client: Client) => client.timeout(2000).emitWithAck('settleBribe', {
+    ...crate, type: 'bribe', amount: '50', goods: [seats[payer].hand[0].good], noPayment: false,
+  })
+  for (const client of clients) expect(await pay(client)).toHaveProperty('error')
+  const received = next(clients[official])
+  const released = next(clients[sibling])
+  expect(await Promise.all([pay(fresh), pay(fresh)])).toEqual([{}, {}])
+  const result = await received
+  expect((await released).inspection).toEqual({ state: 'available' })
+  expect(result.balances[official].silver).toBe(100)
+  expect(result.balances[payer].silver).toBe(0)
+  const stock = result.warehouses[official]
+  expect([...stock.faceUp, ...stock.ownHidden!]).toEqual([seats[payer].hand[0].good])
+  const summary = next(clients[payer])
+  await clients[payer].timeout(2000).emitWithAck('resumeSeat', [a, b, c][payer].seat.token)
+  const after = await summary
+  expect(after.inspection).toEqual({ state: 'returned', remaining: 1, highlights: { faceUp: [], faceDown: [] } })
+  expect(after.balances).toEqual(result.balances)
+})

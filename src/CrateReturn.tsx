@@ -31,11 +31,11 @@ function PaymentLine({ payment }: { payment: NonNullable<WarehouseSummary['payme
   const parts: string[] = []
   if (silver) parts.push(sign + silver + ' silver')
   if (goodsValue) parts.push(sign + goodsValue + ' in goods')
-  if (forgiven) parts.push(forgiven + ' silver forgiven')
   return <p className="payment-line" data-kind={kind}>
     <span className="payment-kind">{fine ? 'Fine' : 'Compensation'}</span>
-    <span>{parts[0]}</span>
-    {parts.length > 1 && <span className="payment-details">{parts.slice(1).join(' · ')}</span>}
+    <span>{parts[0] ?? '0 silver'}</span>
+    {parts[1] && <span className="payment-details">{parts[1]}</span>}
+    {forgiven > 0 && <span className="payment-details payment-forgiven">({forgiven} silver forgiven)</span>}
   </p>
 }
 

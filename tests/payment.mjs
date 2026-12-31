@@ -25,8 +25,8 @@ try {
   for (const [sample, line] of [
     ['cleared', 'Fine · −4 in goods'],
     ['mixed', 'Fine · −2 silver · −10 in goods'],
-    ['short', 'Fine · −2 silver · −4 in goods · 6 silver forgiven'],
-    ['empty', 'Fine · 12 silver forgiven'],
+    ['short', 'Fine · −2 silver · −4 in goods · (6 silver forgiven)'],
+    ['empty', 'Fine · 0 silver · (12 silver forgiven)'],
     ['official', 'Compensation · +1 silver · +9 in goods'],
   ]) {
     await tap('Reset')
@@ -105,7 +105,7 @@ try {
     assert.ok(await summary.locator('.payment-line').evaluate(line => {
       const css = getComputedStyle(line)
       return line.offsetHeight >= 30 && css.marginTop === '30px' &&
-        css.borderBottomStyle === 'solid' && css.borderBottomColor === 'rgb(0, 0, 0)'
+        css.marginBottom === '30px' && css.borderBottomStyle === 'none'
     }))
     assert.equal((await summary.locator('.ledger-page .payment-line span').allTextContents()).join(' · '), line)
     assert.deepEqual(await summary.locator('.stock-new').allTextContents(), official ? ['3 NEW', '1 NEW', '1 NEW'] : [])

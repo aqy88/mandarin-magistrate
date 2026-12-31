@@ -141,6 +141,8 @@ If Gunboats triggered this round or everyone has served three times, score once 
 | Take a Look-see | Open Andy's crate for inspection? |
 | Bribe | Accept Andy's bribe and allow their goods through customs? |
 
+For **Bribe**, remind the official to agree on the terms before confirming. Acceptance passes the crate and rules out inspection.
+
 **No** cancels. **Yes** requests an irreversible decision. Only server acceptance unlocks the ledger. The server associates the merchant seat with its assigned official. Physical custody relies on the players. One unresolved decision per official is allowed, and the two officials can work concurrently. Disable a busy official’s other merchants’ actions. Talking never reserves a crate.
 
 **Pass** admits every card and empties the crate. For every deposit, including transfers and undeclared goods, legal goods go face up and contraband face down. Go directly to phone return.
@@ -171,15 +173,15 @@ Admit matching cards and discard every mismatch. The merchant owes penalties on 
 
 Pass the whole crate first. Prompt the official to return the phone before the merchant opens **Settle Bribe**. Keep the ledger locked until then. Reloading restores this prompt and clears the private draft. Identify the assigned official as recipient. Use the shared settlement layout with a numeric keypad, available balance and quantity selectors for legal goods and contraband. Goods just admitted are eligible. A blank amount means zero. Entered amounts must be positive whole numbers within the balance. Reject invalid quantities or holdings on the server.
 
-Update **Total Bribe Value** as silver plus printed goods values. Tap it for an itemized breakdown. Three silver, two Tea, one Silk and one Salt total 17. **Confirm Payment** transfers once. An empty transfer requires a separate **No Payment** confirmation. For disputed promises, **Show Goods** temporarily reveals the combined inventory on that phone. Players resolve disputes aloud. No second approval, notification or bribe record.
+Update **Total Bribe Value** as silver plus printed goods values. Tap it or **Pay Bribe** for an itemized breakdown. Three silver, two Tea, one Silk and one Salt total 17. **Confirm Payment** transfers once. An empty transfer requires a separate **No Payment** confirmation. For disputed promises, **Show Goods** temporarily reveals the entire combined inventory on that phone until **Hide Goods** closes the view. It leaves the selection intact. Players resolve disputes aloud. No second approval, notification or bribe record.
 
 ### Return and completion
 
-When the merchant confirms payment of their own fine, the phone is already back. **Confirm Payment** completes the crate, releases its official and opens the warehouse immediately.
+When the merchant confirms their own fine, bribe or **No Payment**, the phone is already back. Confirmation completes the crate, releases its official and opens the warehouse immediately.
 
 Otherwise, after Pass or final settlement, dim the background and show “Please hand the crate (phone) back to Andy!” with the actual merchant’s name. **Confirm** marks the crate complete, releases its official and displays the merchant’s warehouse with silver, Trade Ledger and the remaining inspection count.
 
-On the warehouse summary, show the fine or compensation on the second ruled line above the goods. Leave the first line blank and draw a black rule below the payment entry. Show actual silver paid or received, goods value and any amount forgiven. Omit the entry from Trade Ledger. Keep each total count above the card. Below it, mark only the arrivals, including incoming payments, in white on shimmering gold for the full summary. Four Tea plus two more shows **×6** and **2 NEW**. Respect Reduce Motion. Advance automatically once every crate, payment and return is complete.
+On the warehouse summary, show the fine or compensation on the second ruled line above the goods. Leave the first line and one line below the entry blank. Show actual silver paid or received and goods value. Put any forgiven amount on its own line in parentheses. Omit the entry from Trade Ledger. Keep each total count above the card. Below it, mark only the arrivals, including incoming payments, in white on shimmering gold for the full summary. Four Tea plus two more shows **×6** and **2 NEW**. Respect Reduce Motion. Advance automatically once every crate, payment and return is complete.
 
 ## 6. Gunboats and final scoring
 
@@ -233,7 +235,7 @@ The lobby gives the group one place to gather and start. Once play starts, one s
 
 ### One decision at a time per official
 
-For each crate, store the assigned official, the accepted decision if any, its result, any outstanding settlement and the return confirmation. The overview uses the recorded return as its completion signal. Record it either on handoff confirmation or as part of the merchant’s own fine payment. Derive official availability from unresolved decisions. Opening a dialog, negotiating and watching an animation leave game state unchanged.
+For each crate, store the assigned official, the accepted decision if any, its result, any outstanding settlement and the return confirmation. The overview uses the recorded return as its completion signal. Record it on handoff confirmation or when the merchant confirms their own fine, bribe or **No Payment**. Derive official availability from unresolved decisions. Opening a dialog, negotiating and watching an animation leave game state unchanged.
 
 Process decisions in order within each game. Check the seat, round, phase and affected crate before accepting an action. Reject stale decisions. If the same confirmation arrives twice, return the already recorded result. Resolve a payment and its card movements together before publishing updated views.
 

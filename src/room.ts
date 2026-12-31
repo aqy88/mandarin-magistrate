@@ -1,4 +1,4 @@
-import type { DeclarationRequest, DiscardRequest, InspectionRequest, PaymentRequest, PhoneView, ReturnRequest, RoundRequest, SettlementRequest } from './phone'
+import type { BribeRequest, DeclarationRequest, DiscardRequest, InspectionRequest, PaymentRequest, PhoneView, ReturnRequest, RoundRequest, SettlementRequest } from './phone'
 import type { TableSize } from './tableSize'
 
 export type RoomRequest = { hostName: string; capacity: TableSize }
@@ -22,6 +22,7 @@ type SeatReply = (result: SeatResult) => void
 
 export interface RoomEvents {
   redrawLanded: (request: RoundRequest) => void
+  settleBribe: (request: BribeRequest, reply: (result: { error?: string }) => void) => void
   confirmPayment: (request: PaymentRequest, reply: (result: { error?: string }) => void) => void
   settleInspection: (request: SettlementRequest, reply: (result: { error?: string }) => void) => void
   confirmReturn: (request: ReturnRequest, reply: (result: { error?: string }) => void) => void

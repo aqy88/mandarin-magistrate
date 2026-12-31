@@ -33,9 +33,13 @@ export function InspectionActions({ name, inspector, inspection, blocked, onConf
       {decisions.map(choice => <button key={choice} disabled={blocked || busy} aria-haspopup="dialog"
         onClick={() => setAction(choice)}>{labels[choice]}</button>)}
     </div>
-    <dialog ref={dialog} aria-labelledby="inspection-question" onClose={() => setAction(undefined)}>
+    <dialog ref={dialog} aria-labelledby="inspection-question"
+      aria-describedby={action === 'bribe' ? 'bribe-terms' : undefined} onClose={() => setAction(undefined)}>
       <div className="detail-body">
         <h2 id="inspection-question">{action && question[action]}</h2>
+        {action === 'bribe' && <p id="bribe-terms">
+          Agree on the terms before confirming. Once you accept, the crate passes and cannot be inspected.
+        </p>}
         <div className="review-actions">
           <button onClick={() => dialog.current?.close()}>No</button>
           <button disabled={!action || blocked || busy} onClick={() => {

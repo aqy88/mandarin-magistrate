@@ -86,6 +86,7 @@
   text-wrap: balance;
   color: white;
 }
+#bribe-terms { color: #8a2818; margin: 14px 0 0; text-wrap: balance; }
 .personal .inspection-busy { grid-column: 1 / -1; margin: 0; }
 .inspection-actions button:disabled { filter: grayscale(1); opacity: .75; }
 .claim-line { align-items: center; }

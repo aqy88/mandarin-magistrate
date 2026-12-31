@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { quoteBribe } from './bribe'
 import type { GoodId } from './goods'
 import type { WarehouseView } from './phone'
+import { Stock } from './StockCards'
 import { PaymentGoods } from './PaymentGoods'
 import './bribe.css'
 
@@ -13,12 +14,17 @@ type Props = {
   blocked: boolean
   ready: boolean
   onReady: () => void
+  onSettle: (amount: string, goods: GoodId[], noPayment: boolean) => void
 }
 
-export function BribeSettlement({ merchant, recipient, warehouse, balance, blocked, ready, onReady }: Props) {
+export function BribeSettlement({ merchant, recipient, warehouse, balance, blocked, ready, onReady, onSettle }: Props) {
   const [amount, setAmount] = useState('')
   const [selected, setSelected] = useState<GoodId[]>([])
+  const [panel, setPanel] = useState<'review' | 'empty' | 'goods'>()
   const dialog = useRef<HTMLDialogElement>(null)
+  useLayoutEffect(() => {
+    if (panel) dialog.current?.showModal()
+  }, [panel])
   useLayoutEffect(() => { window.scrollTo(0, 0) }, [ready])
 
   // Keep the merchant's private holdings off screen during the handoff and on reload.
@@ -30,6 +36,11 @@ export function BribeSettlement({ merchant, recipient, warehouse, balance, block
 
   const stock = [...warehouse.faceUp, ...(warehouse.ownHidden ?? [])]
   const quote = quoteBribe(balance, amount, stock, selected)
+  function submit(noPayment: boolean) {
+    dialog.current?.close()
+    onSettle(amount, selected, noPayment)
+  }
+
   return (
     <article className="payment-panel payment-form ledger bribe-form">
       <h2>Settle Bribe</h2>
@@ -45,11 +56,32 @@ export function BribeSettlement({ merchant, recipient, warehouse, balance, block
         onAdd={id => setSelected([...selected, id])}
         onRemove={id => setSelected(selected.filter((_, i) => i !== selected.lastIndexOf(id)))} />
       <button className="bribe-total" aria-haspopup="dialog" disabled={blocked || !!quote.error}
-        onClick={() => dialog.current?.showModal()}>
+        onClick={() => setPanel('review')}>
         Total Bribe Value <span aria-live="polite">{quote.error ? '—' : quote.total + ' silver'}</span>
       </button>
-      {quote.items && <dialog ref={dialog} className="ledger-dialog" aria-labelledby="bribe-title">
-        <div className="ledger bribe-details">
+      <div className="ledger-actions bribe-actions">
+        <button aria-haspopup="dialog" onClick={() => setPanel('goods')}>Show Goods</button>
+        <button aria-haspopup="dialog" disabled={blocked || !!quote.error}
+          onClick={() => setPanel(quote.total === 0 ? 'empty' : 'review')}>
+          {quote.total === 0 ? 'No Payment' : 'Pay Bribe'}
+        </button>
+      </div>
+      {panel && <dialog ref={dialog} className="ledger-dialog" aria-labelledby="bribe-title"
+        onClose={() => setPanel(undefined)}>
+        {panel === 'goods' ? <div className="ledger bribe-stock">
+          <h2 id="bribe-title"><bdi>{merchant}</bdi>’s Goods</h2>
+          <div className="ledger-page">
+            <div className="stock-grid"><Stock cards={stock} /></div>
+          </div>
+          <button onClick={() => dialog.current?.close()}>Hide Goods</button>
+        </div> : panel === 'empty' ? <div className="ledger bribe-empty">
+          <h2 id="bribe-title">No Payment</h2>
+          <p>Finish without giving <bdi>{recipient}</bdi> any silver or goods?</p>
+          <div className="ledger-actions">
+            <button onClick={() => dialog.current?.close()}>Back</button>
+            <button disabled={blocked || quote.total !== 0} onClick={() => submit(true)}>No Payment</button>
+          </div>
+        </div> : quote.items && <div className="ledger bribe-details">
           <h2 id="bribe-title">Total Bribe Value</h2>
           <p>To <bdi>{recipient}</bdi></p>
           <div className="ledger-page">
@@ -60,9 +92,9 @@ export function BribeSettlement({ merchant, recipient, warehouse, balance, block
             </p>)}
             <p><span>Total</span><span>{quote.total} silver</span></p>
           </div>
-          <p>Preview only. No payment sent.</p>
           <button onClick={() => dialog.current?.close()}>Back</button>
-        </div>
+          {quote.total > 0 && <button disabled={blocked} onClick={() => submit(false)}>Confirm Payment</button>}
+        </div>}
       </dialog>}
     </article>
   )

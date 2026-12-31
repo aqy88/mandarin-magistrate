@@ -2,10 +2,13 @@ import { goods, type GoodId } from './goods.ts'
 
 export function quoteBribe(balance: number, amount: string, stock: GoodId[], selected: GoodId[]) {
   // Blank omits coins. Never round, clamp or silently strip a pasted sign or fraction.
-  const silver = Number(amount)
-  if (typeof amount !== 'string' || (amount !== '' && (!/^[0-9]+$/.test(amount) || silver < 1))) {
+  if (!Array.isArray(selected) || selected.length > stock.length) {
+    return { error: 'Check your warehouse quantities.' } as const
+  }
+  if (typeof amount !== 'string' || (amount !== '' && (!/^[0-9]+$/.test(amount) || Number(amount) < 1))) {
     return { error: 'Enter a positive whole number or leave blank.' } as const
   }
+  const silver = Number(amount)
   if (!Number.isSafeInteger(silver) || silver > balance) {
     return { error: 'You have only ' + balance + ' silver.' } as const
   }

@@ -1,6 +1,7 @@
 import { goods, type GoodId } from '../src/goods.ts'
+import { quoteBribe } from '../src/bribe.ts'
 import { quotePayment } from '../src/payment.ts'
-import { decisions, type PaymentRequest, type InspectionRequest, type InspectionResult, type ReturnRequest, type SettlementRequest } from '../src/phone.ts'
+import { decisions, type BribeRequest, type PaymentRequest, type InspectionRequest, type InspectionResult, type ReturnRequest, type SettlementRequest } from '../src/phone.ts'
 import type { Card } from './deck'
 import type { Game } from './game'
 
@@ -22,7 +23,7 @@ export function inspectorBusy(game: Game, inspectorId: string) {
     record.inspectorId === inspectorId && record.returnedAt === undefined)
 }
 
-function validateCrate(game: Game, seatId: string, request: InspectionRequest | SettlementRequest | PaymentRequest | ReturnRequest) {
+function validateCrate(game: Game, seatId: string, request: InspectionRequest | BribeRequest | SettlementRequest | PaymentRequest | ReturnRequest) {
   if (request?.gameId !== game.id || request.round !== game.round) {
     return { error: 'This decision belongs to a different round.' }
   }
@@ -136,19 +137,53 @@ export function confirmPayment(game: Game, seatId: string, request: PaymentReque
   const payer = game.players.find(p => p.id === seatId)!
   const recipientId = seatId === record.inspectorId ? request.merchantId : record.inspectorId
   const recipient = game.players.find(p => p.id === recipientId)!
-  const { faceUp, faceDown } = payer.warehouse
-  const stock = [...faceUp, ...faceDown]
+  const stock = [...payer.warehouse.faceUp, ...payer.warehouse.faceDown]
   const quote = quotePayment(stock.map(c => c.good), request.goods, record.result.amount - payment.silver)
   if (!quote?.canPay) return { error: 'Choose legal goods first and cover the balance or surrender all goods.' }
 
-  // Remove real copies in stock order. Already-cleared crate cards are in stock.
-  const moved = request.goods.map(id => stock.splice(stock.findIndex(c => c.good === id), 1)[0])
-  payer.warehouse.faceUp = faceUp.filter(c => !moved.includes(c))
-  payer.warehouse.faceDown = faceDown.filter(c => !moved.includes(c))
-  deposit(recipient, moved)
+  const moved = transferGoods(payer, recipient, stock, request.goods)
   record.payment = { ...payment, state: 'paid', goodsValue: quote.value, cardIds: moved.map(c => c.id) }
   // A merchant confirming their own payment has already taken the phone back.
   if (seatId === request.merchantId) record.returnedAt = Date.now()
+  return { changed: true }
+}
+
+// Both quotes validate every quantity before we move any cards. Stock is a
+// working copy in warehouse order, including any goods just admitted.
+function transferGoods(payer: Game['players'][number], recipient: Game['players'][number],
+  stock: Card[], selected: GoodId[]) {
+  const moved = selected.map(id => stock.splice(stock.findIndex(c => c.good === id), 1)[0])
+  const { faceUp, faceDown } = payer.warehouse
+  payer.warehouse.faceUp = faceUp.filter(c => !moved.includes(c))
+  payer.warehouse.faceDown = faceDown.filter(c => !moved.includes(c))
+  deposit(recipient, moved)
+  return moved
+}
+
+export function settleBribe(game: Game, seatId: string, request: BribeRequest) {
+  const assignment = validateCrate(game, seatId, request)
+  if (assignment.error !== undefined) return { error: assignment.error }
+  const record = game.inspections.get(seatId)
+  if (request.type !== 'bribe' || record?.decision !== 'bribe' || record.inspectorId !== assignment.inspectorId) {
+    return { error: 'There is no accepted bribe for this crate.' }
+  }
+  if (record.returnedAt !== undefined) return { changed: false }
+
+  const payer = game.players.find(p => p.id === seatId)!
+  const recipient = game.players.find(p => p.id === record.inspectorId)!
+  const stock = [...payer.warehouse.faceUp, ...payer.warehouse.faceDown]
+  const quote = quoteBribe(payer.silver, request.amount, stock.map(c => c.good), request.goods)
+  if (quote.error !== undefined) return { error: quote.error }
+  if (request.noPayment !== (quote.total === 0)) {
+    return { error: 'Confirm No Payment only for an empty bribe.' }
+  }
+
+  transferGoods(payer, recipient, stock, request.goods)
+  payer.silver -= quote.silver
+  recipient.silver += quote.silver
+  // The merchant already holds the phone. A return stamp is enough for
+  // retries and releases the inspector without saving any negotiated terms.
+  record.returnedAt = Date.now()
   return { changed: true }
 }
 

@@ -7,9 +7,9 @@ Run `git pull` and `npm run dev -- --host` on your Mac. Open the Network URL wit
 3. **Limits** — Try a third Tea or a second Salt. The plus buttons should stop at the stock limits. Try **0**, **51**, and, by pasting if needed, **−1** or **1.5**. Each should show an error and disable the breakdown. Clear the field to count goods alone. **50** should work.
 4. **Privacy** — Open Trade Ledger. Andy still has 50 coins. Switch via **Back to developer room → View as → Sam → Preview phone**. Sam should see an empty box for Andy and only a card back for the Salt in Andy’s warehouse. Lily must wait for Sam. Lin can still act with Alex.
 
-M20 stops at the breakdown. Leaving the phone preview clears the private selection. The admitted cards stay in Andy’s warehouse exactly once. **Reset** between samples. M21 adds transfers, explicit No Payment and Show Goods.
+For this preview check, stop at the breakdown. Leaving the phone preview clears the private selection. The admitted cards stay in Andy’s warehouse exactly once. **Reset** between samples. See [M21](M21-test-plan.md) for transfers, explicit No Payment and Show Goods.
 
 ## Two quick fine checks
 
 - **Fine · Silk and Salt** — After **Take a Look-see → Yes → Next**, verify **Return phone (crate) to Andy** and the bold **10 silver**. Tap **Review Payment** and check **Owed 12**, **Paid 2**, **Due 10**. Select Silk and Salt. Confirm once to go straight to the warehouse.
-- **Two Tea + Salt** — Inspect, tap **Next** and confirm the handoff. Check for a blank first line, **Fine** and **−4 silver** on the second, then a black rule. Open Andy’s warehouse through Trade Ledger. The fine should be absent there.
+- **Two Tea + Salt** — Inspect, tap **Next** and confirm the handoff. Check for a blank first line, **Fine** and **−4 silver** on the second, then another blank line. Open Andy’s warehouse through Trade Ledger. The fine should be absent there.

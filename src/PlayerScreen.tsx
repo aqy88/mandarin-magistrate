@@ -115,7 +115,11 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
       {bribe && inspectorId ? (
         <BribeSettlement merchant={name(view.playerId)} recipient={name(inspectorId)}
           balance={silver(view.playerId)} warehouse={view.warehouses.find(w => w.playerId === view.playerId)!}
-          blocked={blocked} ready={reviewingBribe} onReady={() => setReviewingBribe(true)} />
+          blocked={blocked} ready={reviewingBribe} onReady={() => setReviewingBribe(true)}
+          onSettle={(amount, goods, noPayment) => onPhase({
+            type: 'bribe', gameId: view.gameId, round: view.round,
+            merchantId: view.playerId, inspectorId, amount, goods, noPayment,
+          })} />
       ) : debt ? (
         <DebtSettlement key={debt.merchantId} debt={debt} view={view} name={name} blocked={blocked} onPhase={onPhase} />
       ) : returned ? (

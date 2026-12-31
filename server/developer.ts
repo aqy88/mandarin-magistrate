@@ -1,4 +1,4 @@
-import { confirmPayment, confirmReturn, decideInspection, settleInspection } from './inspection.ts'
+import { confirmPayment, confirmReturn, decideInspection, settleBribe, settleInspection } from './inspection.ts'
 import { advanceDeclarations } from './declaration.ts'
 import { confirmDiscard, redrawLanded } from './discard.ts'
 import { phoneView } from './phone.ts'
@@ -182,6 +182,7 @@ export function createDeveloperRoom() {
         let result
         if (action.type === 'discard') result = confirmDiscard(game, seatId, action.request)
         else if (action.request?.type === 'decide') result = decideInspection(game, seatId, action.request)
+        else if (action.request?.type === 'bribe') result = settleBribe(game, seatId, action.request)
         else if (action.request?.type === 'pay') result = confirmPayment(game, seatId, action.request)
         else if (action.request?.type === 'settle') result = settleInspection(game, seatId, action.request)
         else if (action.request?.type === 'return') result = confirmReturn(game, seatId, action.request)
