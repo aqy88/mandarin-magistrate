@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { decisions, type Decision, type PhoneView } from './phone'
+import { decisions, type Decision, type InspectionChoice } from './phone'
 
 const labels = { pass: 'Pass', inspect: 'Take a Look-see', bribe: 'Bribe' }
 
 type Props = {
   name: string
   inspector: string
-  inspection: NonNullable<PhoneView['inspection']>
+  inspection: InspectionChoice
   blocked: boolean
   onConfirm: (choice: Decision) => void
 }

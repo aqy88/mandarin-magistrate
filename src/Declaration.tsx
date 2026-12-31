@@ -36,6 +36,7 @@ export function Declaration({ room, view, blocked, onPhase, enlarge }: Props) {
   const name = (id: string) => room.players.find(p => p.id === id)!.name
 
   const inspecting = view.phase === 'Inspection'
+  const choice = inspection?.state === 'returning' || inspection?.state === 'returned' ? undefined : inspection
   const confirmed = !!ownDeclaration
   useLayoutEffect(() => {
     // On a short phone the packing controls can be a full screen below the claim.
@@ -78,18 +79,18 @@ export function Declaration({ room, view, blocked, onPhase, enlarge }: Props) {
 
   return (
     <div className="declarations">
-      {ownDeclaration && inspection?.state !== 'decided' && <p className="crate-notice">
+      {ownDeclaration && (!inspection || inspection.state === 'available' || inspection.state === 'busy') && <p className="crate-notice">
         Place your crate (phone) down <span>for potential inspection!</span>
       </p>}
       {ownDeclaration && <div className="manifest personal">
         <h2><bdi>{name(view.playerId)}</bdi>’s Declaration</h2>
-        <div className={inspecting ? 'inspection-choice' : undefined}>
+        <div className={choice ? 'inspection-choice' : undefined}>
           <div className="declared-good">
             <Stack good={ownDeclaration.good} label={goodName(ownDeclaration.good)}
               count={ownDeclaration.cardIds.length} />
           </div>
-          {inspection && inspectorId && <InspectionActions
-            name={name(view.playerId)} inspector={name(inspectorId)} inspection={inspection} blocked={blocked}
+          {choice && inspectorId && <InspectionActions
+            name={name(view.playerId)} inspector={name(inspectorId)} inspection={choice} blocked={blocked}
             onConfirm={decision => onPhase({
               type: 'decide', gameId: view.gameId, round: view.round,
               merchantId: view.playerId, inspectorId, decision,

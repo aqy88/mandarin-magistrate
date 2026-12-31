@@ -1,8 +1,8 @@
 # Mandarin Magistrate • Milestone roadmap
 
-[Design v1.1](Mandarin-Magistrate-Design.md) · [PDF](Mandarin-Magistrate-Design.pdf) · [M14 test plan](M14-test-plan.md)
+[Design v1.1](Mandarin-Magistrate-Design.md) · [PDF](Mandarin-Magistrate-Design.pdf) · [M15 test plan](M15-test-plan.md)
 
-M01–M14 are complete. M15 is next. Exchanges, recycling, private warehouses, packing, declarations and automatic phase changes also shipped before M13. This list replaces the earlier numbering. The server decides outcomes and the phone presents them. For each milestone include a repeatable developer scenario, automated coverage and manual checks. Test reconnects, retries, card conservation and total silver whenever state changes.
+M01–M15 are complete. M16 is next. Exchanges, recycling, private warehouses, packing, declarations and automatic phase changes also shipped before M13. This list replaces the earlier numbering. The server decides outcomes and the phone presents them. For each milestone include a repeatable developer scenario, automated coverage and manual checks. Test reconnects, retries, card conservation and total silver whenever state changes.
 
 ## A. A working lobby · M01–M06
 

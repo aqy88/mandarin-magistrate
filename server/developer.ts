@@ -1,4 +1,4 @@
-import { decideInspection } from './inspection.ts'
+import { confirmReturn, decideInspection } from './inspection.ts'
 import { advanceDeclarations } from './declaration.ts'
 import { confirmDiscard, redrawLanded } from './discard.ts'
 import { phoneView } from './phone.ts'
@@ -130,11 +130,11 @@ export function createDeveloperRoom() {
         const game = rooms.gameFor(view.room)
         if (!game) return { error: 'Start the game first.' }
         const seatId = view.room.players[view.seat].id
-        const result = action.type === 'discard'
-          ? confirmDiscard(game, seatId, action.request)
-          : action.request?.type === 'decide'
-            ? decideInspection(game, seatId, action.request)
-            : advanceDeclarations(game, seatId, action.request)
+        let result
+        if (action.type === 'discard') result = confirmDiscard(game, seatId, action.request)
+        else if (action.request?.type === 'decide') result = decideInspection(game, seatId, action.request)
+        else if (action.request?.type === 'return') result = confirmReturn(game, seatId, action.request)
+        else result = advanceDeclarations(game, seatId, action.request)
         if (result.error) return { error: result.error }
         // One preview at a time. There are no remote phones to acknowledge a redraw.
         if (action.type === 'discard') {

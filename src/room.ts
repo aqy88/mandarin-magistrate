@@ -1,4 +1,4 @@
-import type { DeclarationRequest, DiscardRequest, InspectionRequest, PhoneView, RoundRequest } from './phone'
+import type { DeclarationRequest, DiscardRequest, InspectionRequest, PhoneView, ReturnRequest, RoundRequest } from './phone'
 import type { TableSize } from './tableSize'
 
 export type RoomRequest = { hostName: string; capacity: TableSize }
@@ -22,6 +22,7 @@ type SeatReply = (result: SeatResult) => void
 
 export interface RoomEvents {
   redrawLanded: (request: RoundRequest) => void
+  confirmReturn: (request: ReturnRequest, reply: (result: { error?: string }) => void) => void
   decideInspection: (request: InspectionRequest, reply: (result: { error?: string }) => void) => void
   advanceDeclarations: (request: DeclarationRequest, reply: (result: { error?: string }) => void) => void
   confirmDiscard: (request: DiscardRequest, reply: (result: { error?: string }) => void) => void

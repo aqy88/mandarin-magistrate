@@ -2,9 +2,9 @@
 
 [Design v1.1](docs/Mandarin-Magistrate-Design.md) · [PDF](docs/Mandarin-Magistrate-Design.pdf) · [Milestone roadmap](docs/Mandarin-Magistrate-Roadmap.md)
 
-## Inspection decisions
+## Pass and phone return
 
-[Run the M14 test plan](docs/M14-test-plan.md). In `/dev-room`, choose six seats and tap **Load inspection sample** before starting. Confirm a choice as Andy, check that Lily is blocked and confirm a second choice as Lin. Reset to try again. Test refresh and reconnection in a live room.
+[Run the M15 test plan](docs/M15-test-plan.md). In `/dev-room`, choose six seats and tap **Load inspection sample** → **Preview phone**. Pass Andy’s crate and confirm the phone return. Andy sees the whole shipment. Sam sees a completion stamp, three legal stacks and one card back in Andy’s warehouse.
 
 Tap **Bonuses** beside the round number for **Canton Trade Honors**. The panel lists silver awards and tie rules for the goods in play. It stays available while the handoff scroll is visible and Trade Ledger is locked.
 
@@ -86,7 +86,9 @@ After **Yes**, discarded cards fly off to the right and leave empty slots. The l
 
 The server opens **Declaration Phase** automatically when all replacement hands have landed, or immediately if everyone keeps all six cards. A suspended or disconnected phone can delay this transition by at most three seconds after the deal. Officials see **Awaiting merchant declarations...** beneath their hand.
 
-Merchants select one to six cards from their refreshed hand and choose a legal label. The count is automatic. **Confirm Declaration** locks the choice. The merchant’s phone shows their name, the declared card with its count, and their discards grouped by good. The packed cards stay private. When everyone confirms, the server opens **Inspection Phase** and sends all claims to the officials. Merchants see only their own claim and discards. On the merchant’s phone, Trade Ledger locks at confirmation. Pass, Take a Look-see and Bribe appear after all claims are in. The first decision accepted for each official locks that crate, unlocks its merchant’s ledger and disables other crates assigned to that official. The other official can work independently. Live reconnects restore the same decisions. M14 stops at **Decision Recorded**. Returns, transfers and reveals follow in later milestones.
+Merchants select one to six cards from their refreshed hand and choose a legal label. The count is automatic. **Confirm Declaration** locks the choice. The merchant’s phone shows their name, the declared card with its count, and their discards grouped by good. The packed cards stay private. When everyone confirms, the server opens **Inspection Phase** and sends all claims to the officials. Merchants see only their own claim and discards. On the merchant’s phone, Trade Ledger locks at confirmation. Pass, Take a Look-see and Bribe appear after all claims are in. Each official can handle one crate at a time. Live reconnects restore the same decisions.
+
+**Pass** deposits every packed card once. Legal goods go face up even when declared as a different type. Contraband stays face down. **Confirm** on the return prompt frees the official, stamps the declaration and opens the merchant’s warehouse with Trade Ledger available. New and increased stacks carry **NEW** for about four seconds. **Take a Look-see** and **Bribe** still stop at **Decision Recorded**. Round transitions come in M22.
 
 Tap **Trade Ledger** below your silver balance. Each row shows the player’s name, balance and a red crate button that opens their warehouse. For populated examples in `/dev-room`, start the game, tap **Load sample warehouses**, then **Preview phone**. Compare Andy, Lin and Mei. This moves undealt cards into the test warehouses, preserving the opening hands. **Reset** clears the samples. Ordinary rooms start empty.
 

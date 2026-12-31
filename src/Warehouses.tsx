@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Stack, Stock } from './StockCards'
-import type { PhoneView } from './phone'
+import type { PhoneView, WarehouseView, WarehouseSummary } from './phone'
 import type { RoomView } from './room'
 import { image } from './cardArt'
 import './warehouses.css'
@@ -37,25 +37,34 @@ export function Warehouses({ room, view, close }: { room: RoomView; view: PhoneV
           </div>
           <button aria-label="Next warehouse" onClick={() => setSeat((seat + 1) % players.length)}>›</button>
         </div>
-        <div key={player.id} className="ledger-page" role="region" aria-label="Warehouse inventory" tabIndex={0}>
-          {!stock.faceUp.length && !stock.hiddenCount && <p className="ledger-empty">No goods stored yet.</p>}
-          {stock.faceUp.length > 0 && <>
-            <h3>Face up</h3>
-            <div className="stock-grid"><Stock cards={stock.faceUp} /></div>
-          </>}
-          {stock.hiddenCount > 0 && <>
-            <h3>Face down</h3>
-            <div className="stock-grid">
-              {stock.ownHidden ? <Stock cards={stock.ownHidden} /> :
-                <Stack good="back" label="Face-down cards" count={stock.hiddenCount} />}
-            </div>
-          </>}
-        </div>
+        <WarehouseInventory key={player.id} stock={stock} />
       </>}
       <div className="ledger-actions">
         {player && <button onClick={() => setSeat(undefined)}>All players</button>}
         <button onClick={close}>Close</button>
       </div>
+    </div>
+  )
+}
+
+export function WarehouseInventory({ stock, highlights }: {
+  stock: WarehouseView
+  highlights?: WarehouseSummary['highlights']
+}) {
+  return (
+    <div className="ledger-page" role="region" aria-label="Warehouse inventory" tabIndex={0}>
+      {!stock.faceUp.length && !stock.hiddenCount && <p className="ledger-empty">No goods stored yet.</p>}
+      {stock.faceUp.length > 0 && <>
+        <h3>Face up</h3>
+        <div className="stock-grid"><Stock cards={stock.faceUp} recent={highlights?.faceUp} /></div>
+      </>}
+      {stock.hiddenCount > 0 && <>
+        <h3>Face down</h3>
+        <div className="stock-grid">
+          {stock.ownHidden ? <Stock cards={stock.ownHidden} recent={highlights?.faceDown} /> :
+            <Stack good="back" label="Face-down cards" count={stock.hiddenCount} />}
+        </div>
+      </>}
     </div>
   )
 }

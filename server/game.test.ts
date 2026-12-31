@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { decideInspection } from './inspection'
+import { confirmReturn, decideInspection } from './inspection'
 import { advanceDeclarations } from './declaration'
 import { confirmDiscard, redrawLanded, watchRedraws } from './discard'
 import { phoneView } from './phone'
@@ -284,7 +284,7 @@ it.each(tableSizes)('binds irreversible decisions to the assigned inspector and 
   const [first, second] = game.schedule[0].assignments
   const [merchantId, peer] = first.merchants
   const base = { gameId: game.id, round: game.round }
-  const choice = { ...base, type: 'decide', inspectorId: first.magistrate, merchantId, decision: 'pass' } as const
+  const choice = { ...base, type: 'decide', inspectorId: first.magistrate, merchantId, decision: 'inspect' } as const
   const merchants = game.schedule[0].assignments.flatMap(a => a.merchants)
   expect(decideInspection(game, merchantId, choice)).toHaveProperty('error')
   for (const id of merchants) confirmDiscard(game, id, { ...base, cardIds: [] })
@@ -309,11 +309,12 @@ it.each(tableSizes)('binds irreversible decisions to the assigned inspector and 
   expect(game).toEqual(before)
   expect(decideInspection(game, merchantId, choice)).toEqual({ changed: true })
   const locked = structuredClone(game)
+  expect(confirmReturn(game, merchantId, { ...choice, type: 'return' })).toHaveProperty('error')
   expect(decideInspection(game, merchantId, choice)).toEqual({ changed: false })
   expect(decideInspection(game, merchantId, { ...choice, decision: 'bribe' })).toHaveProperty('error')
   expect(decideInspection(game, peer, { ...choice, merchantId: peer })).toHaveProperty('error')
   expect(game).toEqual(locked)
-  expect(phoneView(game, merchantId).inspection).toEqual({ state: 'decided', decision: 'pass' })
+  expect(phoneView(game, merchantId).inspection).toEqual({ state: 'decided', decision: 'inspect' })
   expect(phoneView(game, peer).inspection).toEqual({ state: 'busy' })
   expect(phoneView(game, first.magistrate).inspection).toBeUndefined()
   if (second) {
@@ -327,4 +328,100 @@ it.each(tableSizes)('binds irreversible decisions to the assigned inspector and 
   expect(game.inspections.size).toBe(second ? 2 : 1)
   expect({ ...game, inspections: before.inspections }).toEqual(before)
   verifyGame(game)
+})
+
+it.each(tableSizes)('admits packed goods once and releases the inspector only on return at %i seats', capacity => {
+  const { game } = start(capacity)
+  const { assignments } = game.schedule[0]
+  const [first, second] = assignments
+  const [merchantId, peer] = first.merchants
+  const player = game.players.find(p => p.id === merchantId)!
+  const base = { gameId: game.id, round: game.round }
+  const crate = { ...base, merchantId, inspectorId: first.magistrate }
+  const pass = { ...crate, type: 'decide', decision: 'pass' } as const
+  const handBack = { ...crate, type: 'return' } as const
+  expect(confirmReturn(game, merchantId, handBack)).toHaveProperty('error')
+  // Fix the physical cards, retaining one unpacked and two already warehoused.
+  game.drawPile.push(...player.hand.splice(0))
+  const take = (good: string) => {
+    const i = game.drawPile.findIndex(c => c.good === good)
+    expect(i).toBeGreaterThanOrEqual(0)
+    return game.drawPile.splice(i, 1)[0]
+  }
+  const cargo = ['tea', 'silk', 'salt', 'tea', 'opium'].map(take)
+  const kept = take('camphor')
+  player.hand.push(...cargo, kept)
+  const existing = [take('tea'), take('camphor')]
+  player.warehouse.faceUp.push(...existing)
+  const merchants = assignments.flatMap(a => a.merchants)
+  for (const id of merchants) confirmDiscard(game, id, { ...base, cardIds: [] })
+  for (const id of merchants) {
+    const cardIds = id === merchantId ? cargo.map(c => c.id) : [phoneView(game, id).hand[0].id]
+    advanceDeclarations(game, id, { ...base, type: 'declare', good: 'tea', cardIds })
+  }
+  expect(confirmReturn(game, merchantId, handBack)).toHaveProperty('error')
+  expect(decideInspection(game, merchantId, pass)).toEqual({ changed: true })
+  expect(player.hand).toEqual([kept])
+  expect(player.warehouse.faceUp).toEqual([...existing, cargo[0], cargo[1], cargo[3]])
+  expect(player.warehouse.faceDown).toEqual([cargo[2], cargo[4]])
+  expect(game.discardPile).toEqual([])
+  expect(phoneView(game, merchantId).inspection).toEqual({ state: 'returning' })
+  expect(phoneView(game, peer).inspection).toEqual({ state: 'busy' })
+  const checkOverview = (complete: boolean) => {
+    for (const { magistrate } of assignments) {
+      expect(phoneView(game, magistrate).claims?.find(c => c.playerId === merchantId))
+        .toEqual({ playerId: merchantId, good: 'tea', count: 5, complete })
+    }
+  }
+  checkOverview(false)
+  const pending = structuredClone(game)
+  expect(decideInspection(game, merchantId, pass)).toEqual({ changed: false })
+  expect(confirmReturn(game, peer, handBack)).toHaveProperty('error')
+  expect(confirmReturn(game, first.magistrate, handBack)).toHaveProperty('error')
+  for (const bad of [{ round: 2 }, { gameId: 'stale' }, { merchantId: peer },
+    { inspectorId: second?.magistrate ?? peer }, { type: 'decide' as never }]) {
+    expect(confirmReturn(game, merchantId, { ...handBack, ...bad })).toHaveProperty('error')
+  }
+  expect(game).toEqual(pending)
+  for (const { id } of game.players) {
+    const stock = phoneView(game, id).warehouses.find(w => w.playerId === merchantId)!
+    expect(stock.hiddenCount).toBe(2)
+    expect(stock.ownHidden).toBeUndefined()
+  }
+  if (second) {
+    const other = second.merchants[0]
+    expect(decideInspection(game, other, { ...pass, merchantId: other, inspectorId: second.magistrate })).toEqual({ changed: true })
+  }
+  vi.useFakeTimers()
+  try {
+    expect(confirmReturn(game, merchantId, handBack)).toEqual({ changed: true })
+    const returned = structuredClone(game)
+    checkOverview(true)
+    const owner = phoneView(game, merchantId)
+    expect(owner.ownDeclaration).toBeUndefined()
+    expect(owner.warehouses.find(w => w.playerId === merchantId)?.ownHidden).toEqual(['salt', 'opium'])
+    expect(owner.inspection).toEqual({ state: 'returned', remaining: merchants.length - 1,
+      highlights: { faceUp: ['tea', 'silk', 'tea'], faceDown: ['salt', 'opium'], durationMs: 4000 } })
+    for (const { id } of game.players.filter(p => p.id !== merchantId)) {
+      const other = phoneView(game, id)
+      expect(other.warehouses.find(w => w.playerId === merchantId)?.ownHidden).toBeUndefined()
+      expect(other.inspection ?? {}).not.toHaveProperty('highlights')
+    }
+    expect(phoneView(game, peer).inspection).toEqual({ state: 'available' })
+    if (second) expect(phoneView(game, second.merchants[1]).inspection).toEqual({ state: 'busy' })
+    vi.advanceTimersByTime(2000)
+    expect(confirmReturn(game, merchantId, handBack)).toEqual({ changed: false })
+    expect(decideInspection(game, merchantId, pass)).toEqual({ changed: false })
+    expect(phoneView(game, merchantId).inspection).toHaveProperty('highlights.durationMs', 2000)
+    vi.advanceTimersByTime(2000)
+    expect(phoneView(game, merchantId).inspection).not.toHaveProperty('highlights')
+    expect(game).toEqual(returned)
+    expect(decideInspection(game, peer, { ...pass, merchantId: peer })).toEqual({ changed: true })
+    expect(confirmReturn(game, merchantId, handBack)).toEqual({ changed: false })
+    expect(phoneView(game, peer).inspection).toEqual({ state: 'returning' })
+    expect(game.players.every(p => p.silver === 50)).toBe(true)
+    verifyGame(game)
+  } finally {
+    vi.useRealTimers()
+  }
 })

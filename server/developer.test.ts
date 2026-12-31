@@ -59,3 +59,42 @@ it.each(tableSizes)('stocks repeatable warehouses without leaking hidden identit
   control({ type: 'reset', capacity })
   expect(control({ type: 'start' })).toHaveProperty('deal.draw', draw)
 })
+
+it.each(tableSizes)('passes every sample crate and updates all summaries at %i seats', capacity => {
+  const control = createDeveloperRoom()
+  control({ type: 'reset', capacity })
+  const sample = control({ type: 'sampleInspection' })
+  if ('error' in sample) throw new Error(sample.error)
+  const phone = (seat: number) => {
+    const view = control({ type: 'view', seat })
+    if ('error' in view) throw new Error(view.error)
+    return view.phone!
+  }
+  const seats = sample.room.players.map((_, i) => i)
+  const merchants = seats.filter(i => phone(i).inspectorId)
+  control({ type: 'sampleWarehouses' })
+  for (const [index, seat] of merchants.entries()) {
+    const { gameId, round, playerId, inspectorId } = phone(seat)
+    const crate = { gameId, round, merchantId: playerId, inspectorId: inspectorId! }
+    expect(control({ type: 'phase', request: { ...crate, type: 'decide', decision: 'pass' } }))
+      .toHaveProperty('phone.inspection.state', 'returning')
+    expect(control({ type: 'phase', request: { ...crate, type: 'return' } }))
+      .toHaveProperty('phone.inspection.remaining', merchants.length - index - 1)
+    expect(sample.deck.unique).toBe(capacity === 3 ? 156 : 204)
+  }
+  for (const i of seats) {
+    const view = phone(i)
+    if (merchants.includes(i)) {
+      expect(view.inspection).toMatchObject({ state: 'returned', remaining: 0 })
+    } else {
+      expect(view.claims?.filter(c => c.complete)).toHaveLength(merchants.length)
+    }
+  }
+  if (capacity === 6) {
+    const andy = phone(0)
+    const stock = andy.warehouses[0]
+    expect(stock.faceUp.filter(g => g === 'tea')).toHaveLength(14)
+    expect(stock.ownHidden?.filter(g => g === 'opium')).toHaveLength(3)
+    expect(andy.inspection).toHaveProperty('highlights.faceDown', ['opium'])
+  }
+})

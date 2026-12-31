@@ -132,9 +132,11 @@ export function useLobby() {
 
   function playPhase(request: PhaseRequest) {
     return submit(async () => {
-      const result = request.type === 'decide'
-        ? await socket.timeout(timeout).emitWithAck('decideInspection', request)
-        : await socket.timeout(timeout).emitWithAck('advanceDeclarations', request)
+      const channel = socket.timeout(timeout)
+      let result
+      if (request.type === 'decide') result = await channel.emitWithAck('decideInspection', request)
+      else if (request.type === 'return') result = await channel.emitWithAck('confirmReturn', request)
+      else result = await channel.emitWithAck('advanceDeclarations', request)
       if (result.error) setError(result.error)
     })
   }

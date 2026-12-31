@@ -1,5 +1,6 @@
 import { inspectorBusy } from './inspection.ts'
 import type { Game } from './game'
+import type { Card } from './deck'
 import type { PhoneView } from '../src/phone'
 
 // Construct the payload explicitly. No game, replay or player object crosses the wire.
@@ -14,16 +15,31 @@ export function phoneView(game: Game, playerId: string): PhoneView {
   let inspection: PhoneView['inspection']
   if (game.phase === 'Inspection' && inspectorId && ownDeclaration) {
     const record = game.inspections.get(playerId)
-    inspection = record
-      ? { state: 'decided', decision: record.decision }
-      : { state: inspectorBusy(game, inspectorId) ? 'busy' : 'available' }
+    if (!record) {
+      inspection = { state: inspectorBusy(game, inspectorId) ? 'busy' : 'available' }
+    } else if (record.returnedAt !== undefined) {
+      const completed = [...game.inspections.values()].filter(i => i.returnedAt !== undefined).length
+      inspection = { state: 'returned', remaining: game.declarations.size - completed }
+      // Only this seat receives highlights. A reconnect cannot restart the timer.
+      const durationMs = record.returnedAt + 4000 - Date.now()
+      if (durationMs > 0) {
+        const added = (cards: Card[]) => cards.filter(c => ownDeclaration.cardIds.includes(c.id)).map(c => c.good)
+        inspection.highlights = {
+          faceUp: added(player.warehouse.faceUp), faceDown: added(player.warehouse.faceDown), durationMs,
+        }
+      }
+    } else if (record.decision === 'pass') {
+      inspection = { state: 'returning' }
+    } else {
+      inspection = { state: 'decided', decision: record.decision }
+    }
   }
   // Only officials get the table's claims. Decisions stay on the individual crate.
   const claims = official && game.phase === 'Inspection' ? game.players.flatMap(({ id }) => {
     const claim = game.declarations.get(id)
     return claim ? [{
       playerId: id, count: claim.cardIds.length, good: claim.good,
-      complete: game.inspections.get(id)?.returned ?? false,
+      complete: game.inspections.get(id)?.returnedAt !== undefined,
     }] : []
   }) : undefined
   // Both officials see every merchant in seat order, including Keep All.
@@ -38,7 +54,7 @@ export function phoneView(game: Game, playerId: string): PhoneView {
     playerId,
     round: game.round,
     phase: game.phase,
-    ownDeclaration: ownDeclaration && { good: ownDeclaration.good, cardIds: [...ownDeclaration.cardIds] },
+    ownDeclaration: inspection?.state === 'returned' ? undefined : ownDeclaration && { good: ownDeclaration.good, cardIds: [...ownDeclaration.cardIds] },
     inspection,
     claims,
     ownDiscard: game.discardChoices.get(playerId)?.map(({ card, slot }) => ({ good: card.good, slot })),
@@ -50,7 +66,7 @@ export function phoneView(game: Game, playerId: string): PhoneView {
       playerId: id,
       faceUp: warehouse.faceUp.map(card => card.good),
       hiddenCount: warehouse.faceDown.length,
-      ...(id === playerId && { ownHidden: warehouse.faceDown.map(card => card.good) }),
+      ...(id === playerId && inspection?.state !== 'returning' && { ownHidden: warehouse.faceDown.map(card => card.good) }),
     })),
     balances: game.players.map(({ id, silver }) => ({ id, silver })),
     officials: assignments.map(({ magistrate, role }) => ({ id: magistrate, role })),

@@ -47,7 +47,7 @@ export function DeveloperRoom() {
 
   if (!view) return <p className="dev-loading" role="status">{error || 'Opening developer room…'}</p>
   const { room, seat, paused } = view
-  const stocked = view.phone?.warehouses.some(w => w.faceUp.length > 0)
+  const stocked = view.phone?.warehouses.some(w => w.faceUp.length > 0 || w.hiddenCount > 0)
   if (preview && view.phone) {
     // Show arrivals once when returning to a merchant who was offscreen during the deal.
     const deal = [view.phone.gameId, view.phone.round, seat].join('/')

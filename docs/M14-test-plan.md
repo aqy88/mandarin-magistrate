@@ -1,5 +1,7 @@
 # M14 · Inspection decisions
 
+> This plan describes M14. Use the [M15 test plan](M15-test-plan.md) for the current Pass and return flow.
+
 A confirmed decision now survives a live reconnect. Each official can handle one crate at a time. **Decision Recorded** is the stopping point for this build. Crate return starts in M15, so no one gets a completion stamp, cards and silver stay put, and the next round does not start.
 
 ## One phone · about two minutes

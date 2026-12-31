@@ -1,0 +1,52 @@
+.phone dialog.crate-return {
+  padding: 30px 26px 26px;
+  text-align: center;
+  text-wrap: balance;
+}
+.phone .crate-return::backdrop { background: #151515bc; backdrop-filter: grayscale(1); }
+.crate-return h2 bdi { color: #8b2514; }
+.phone .crate-return h2 { font-size: clamp(25px, 7vw, 32px); }
+.phone .crate-return .return-exit {
+  background: transparent;
+  color: #643727;
+  box-shadow: none;
+  font-size: var(--label-size);
+  border: 0;
+  margin-top: 4px;
+}
+.phone.after-return { gap: 12px; }
+.phone .warehouse-summary {
+  width: 100%;
+  color: #402316;
+  border-radius: 8px;
+  flex: 1;
+  max-height: min(70svh, 740px);
+}
+.warehouse-summary .ledger-page { flex: 1; }
+.phone .warehouse-summary h2 { font-size: clamp(26px, 7.4vw, 34px); }
+.warehouse-summary [role=status] { color: #862318; }
+.stock-new {
+  white-space: nowrap;
+  position: absolute;
+  left: 50%;
+  bottom: 7%;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: 3px;
+  border: 1px solid #ffe295;
+  background: linear-gradient(110deg, #925407 34%, #f3c357 50%, #97580a 66%) 100% / 300% 100%;
+  box-shadow: 0 2px 5px #2c1609ab;
+  color: white;
+  text-shadow: 0 1px 3px #3d1e00;
+  font-size: var(--label-size);
+  line-height: 1;
+  letter-spacing: .04em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stock-new { animation: shimmer 1.6s ease-in-out infinite; }
+}
+@keyframes shimmer { to { background-position: 0%; } }
+@media (max-height: 640px) {
+  .phone .warehouse-summary { padding-block: 16px; gap: 6px; }
+  .warehouse-summary h3 { margin: 6px 0 14px; }
+}

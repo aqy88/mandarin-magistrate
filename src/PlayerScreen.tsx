@@ -6,6 +6,7 @@ import { useRedraw } from './useRedraw'
 import { HandCard } from './HandCard'
 import './phone.css'
 import { TradeHonors } from './TradeHonors'
+import { ReturnCrate, ReturnedWarehouse } from './CrateReturn'
 import { Warehouses } from './Warehouses'
 import { Declaration } from './Declaration'
 import { image } from './cardArt'
@@ -26,6 +27,9 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
   const [detail, setDetail] = useState<GoodId | 'balances' | 'honors' | 'confirm'>()
   const [draft, setDraft] = useState<string[]>([])
   const official = view.merchantIds.length > 0
+  const { inspection, inspectorId } = view
+  const returned = inspection?.state === 'returned'
+  const returning = inspection?.state === 'returning'
   const ledgerLocked = !!view.ownDeclaration && view.inspection?.state !== 'decided'
   const locked = view.ownDiscard !== undefined
   const selected = locked ? [] : draft
@@ -56,7 +60,7 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
   }, [detail, ledgerLocked])
 
   return (
-    <main className="phone">
+    <main className={returned ? 'phone after-return' : 'phone'}>
       <div className="round-info">
         <header className="phase">
           <div>
@@ -79,7 +83,7 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
         {!error && offline.length > 0 && <p className="notice" role="status">
           Offline · {offline.map(p => p.name).join(', ')}
         </p>}
-        <div className="officials">
+        {!returned && <div className="officials">
           {view.officials.map(official => {
             const self = official.id === view.playerId
             const assigned = view.inspectorId === official.id
@@ -92,11 +96,20 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
               </div>
             )
           })}
-        </div>
+        </div>}
         {view.merchantIds.length > 0 &&
           <p className="assignment phase-message">You are to inspect {new Intl.ListFormat('en').format(view.merchantIds.map(name))}.</p>}
       </div>
-      {phase !== 'Discard' && !awaiting ? (
+      {returning && inspectorId && <ReturnCrate name={name(view.playerId)}
+        blocked={blocked} error={error} onExit={onExit}
+        confirm={() => onPhase({
+          type: 'return', gameId: view.gameId, round: view.round,
+          merchantId: view.playerId, inspectorId,
+        })} />}
+      {returned ? (
+        <ReturnedWarehouse name={name(view.playerId)} summary={inspection}
+          stock={view.warehouses.find(w => w.playerId === view.playerId)!} />
+      ) : phase !== 'Discard' && !awaiting ? (
         <Declaration room={room} view={view} onPhase={onPhase} blocked={blocked} enlarge={setDetail} />
       ) : <>
         <div className="hand-area">
@@ -142,7 +155,7 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
       </>}
       <div className="phone-footer">
         <footer>Room <strong>{room.code}</strong></footer>
-        {onExit && <button onClick={onExit}>Back to developer room</button>}
+        {onExit && !returning && <button onClick={onExit}>Back to developer room</button>}
       </div>
       <dialog ref={dialog} className={card ? 'zoom' : dialogClass}
         aria-label={detail === 'balances' ? 'Trade Ledger' : card?.name}
