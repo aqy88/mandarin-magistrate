@@ -35,7 +35,7 @@ To see both flights in one preview, reset, start and have Lin, Mei and Lily keep
 ## Warehouse samples
 
 1. At six seats after Start, tap **Load sample warehouses** in the developer room. You can do this independently of discards. The samples move 37 cards out of the draw pile, leaving 131 before exchanges or 127 after the four-card example above. The deck inspector should still count 204 unique cards.
-2. Preview Andy. Make a selection, then tap **Trade Ledger** and the crate button beside your balance. The parchment should show ruled lines with no background writing. Verify 21 face-up cards, including Tea ×12, and eight face-down cards. Scroll inside the ledger. You should see Tea ×1, Salt ×3, Opium ×2, Guns ×1 and Christian Literature ×1 in the face-down group. Check that two-digit badges fit on one line.
+2. Preview Andy. Make a selection, then tap **Trade Ledger** and the crate button beside your balance. Check for plain parchment with no background writing. The header should show Andy **(You)** and **50 silver**. **Face up** and **Face down** should have no totals. Confirm Tea ×12 in the face-up section. Scroll inside the ledger. You should see Tea ×1, Salt ×3, Opium ×2, Guns ×1 and Christian Literature ×1 in the face-down group. Check that two-digit badges fit on one line.
 3. Tap the right arrow to Lin. Expect five visible cards and one ship back marked ×3. Advance to Mei for the empty state. Use **All players** to return to the list. Closing should preserve your selection.
 4. Preview Lin, then open Andy's warehouse. Only the face-up goods and a single ship back marked ×8 should appear. Both officials get this same view. Reset clears all sample goods.
 

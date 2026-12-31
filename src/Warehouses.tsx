@@ -22,7 +22,6 @@ export function Warehouses({ room, view, close }: { room: RoomView; view: PhoneV
   const silver = (id: string) => view.balances.find(b => b.id === id)!.silver
   const player = seat === undefined ? undefined : players[seat]
   const stock = view.warehouses.find(w => w.playerId === player?.id)
-  const total = stock ? stock.faceUp.length + stock.hiddenCount : 0
 
   return (
     <div className="ledger">
@@ -40,23 +39,22 @@ export function Warehouses({ room, view, close }: { room: RoomView; view: PhoneV
           ))}
         </ul>
       ) : <>
-        <div className="ledger-brand">Canton <i aria-hidden="true">◆</i> Customs</div>
         <div className="ledger-nav">
           <button aria-label="Previous warehouse" onClick={() => setSeat((seat + players.length - 1) % players.length)}>‹</button>
           <div aria-live="polite">
             <h2><bdi>{player.name}</bdi>{player.id === view.playerId && ' (You)'}</h2>
-            <p>{silver(player.id)} silver · {total} {total === 1 ? 'card' : 'cards'}</p>
+            <p>{silver(player.id)} silver</p>
           </div>
           <button aria-label="Next warehouse" onClick={() => setSeat((seat + 1) % players.length)}>›</button>
         </div>
         <div key={player.id} className="ledger-page" role="region" aria-label="Warehouse inventory" tabIndex={0}>
-          {total === 0 && <p className="ledger-empty">No goods stored yet.</p>}
+          {!stock.faceUp.length && !stock.hiddenCount && <p className="ledger-empty">No goods stored yet.</p>}
           {stock.faceUp.length > 0 && <>
-            <h3>Face up · {stock.faceUp.length}</h3>
+            <h3>Face up</h3>
             <div className="stock-grid"><Stock cards={stock.faceUp} /></div>
           </>}
           {stock.hiddenCount > 0 && <>
-            <h3>Face down · {stock.hiddenCount}</h3>
+            <h3>Face down</h3>
             <div className="stock-grid">
               {stock.ownHidden ? <Stock cards={stock.ownHidden} /> :
                 <Stack good="back" label="Face-down cards" count={stock.hiddenCount} />}
