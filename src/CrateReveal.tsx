@@ -1,20 +1,24 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { image } from './cardArt'
 import { goods, type GoodId } from './goods'
+import type { InspectionResult } from './phone'
+import { InspectionVerdict } from './InspectionVerdict'
 import './reveal.css'
 
 type Props = {
   name: string
   declared: string
   cards: GoodId[]
+  result: InspectionResult
   animate: boolean
   enlarge: (good: GoodId) => void
 }
 
-export function CrateReveal({ name, declared, cards, animate, enlarge }: Props) {
+export function CrateReveal({ name, declared, cards, result, animate, enlarge }: Props) {
   const grid = useRef<HTMLDivElement>(null)
   const [stage, setStage] = useState(() =>
     animate && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'loading' : 'complete')
+  const [review, setReview] = useState(false)
   const complete = stage === 'complete'
   const columns = cards.length === 4 ? 2 : Math.min(cards.length, 3)
 
@@ -43,7 +47,7 @@ export function CrateReveal({ name, declared, cards, animate, enlarge }: Props) 
     }
   }, [complete])
 
-  return (
+  return <>
     <article className="crate-reveal" data-stage={stage} aria-labelledby="crate-title"
       style={{ '--count': cards.length, '--columns': columns } as CSSProperties}>
       <h2 id="crate-title"><span><bdi>{name}</bdi>’s Crate</span></h2>
@@ -62,9 +66,11 @@ export function CrateReveal({ name, declared, cards, animate, enlarge }: Props) 
           )
         })}
       </div>
-      <p className="reveal-claim" onAnimationEnd={() => setStage('complete')}>
+      <p className="reveal-claim" onAnimationStart={() => setStage('complete')}>
         Declared <strong>{cards.length} {declared}</strong>
       </p>
+      {review && <button className="review-verdict" onClick={() => setReview(false)}>View Result</button>}
     </article>
-  )
+    {complete && !review && <InspectionVerdict result={result} onReview={() => setReview(true)} />}
+  </>
 }

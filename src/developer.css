@@ -47,4 +47,5 @@
 .schedule .inspector-label { color: #912718; font-weight: 800; }
 .deal .hand { font-size: 15px; color: #822213; }
 .deal button { margin-top: 4px; }
+.sample-selection { grid-column: 1 / -1; }
 .developer .preview { margin: 0 0 16px; }

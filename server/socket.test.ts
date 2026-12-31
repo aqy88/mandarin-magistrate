@@ -388,7 +388,10 @@ it('accepts one of two racing crates, resends the decision on retry and restores
   const retry = nextPhone(clients[winner])
   expect(await send(clients[winner], winner)).toEqual({})
   const accepted = await retry
-  expect(accepted.inspection).toEqual({ state: 'revealed', cards: [views[winner].hand[0].good] })
+  expect(accepted.inspection).toMatchObject({
+    state: 'revealed', cards: [views[winner].hand[0].good],
+    result: { kind: views[winner].hand[0].good === 'tea' ? 'compensation' : 'fine' },
+  })
   expect(accepted.claims).toBeUndefined()
   const restored = nextPhone(fresh)
   await fresh.timeout(2000).emitWithAck('resumeSeat', [a, b, c][winner].seat.token)

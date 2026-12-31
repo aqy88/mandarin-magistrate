@@ -6,7 +6,7 @@ import type { GoodId } from '../src/goods'
 import { activeCards, verifyGame, type Game } from './game.ts'
 import { buildDeck, inspectDeck } from './deck.ts'
 import type { Server } from 'socket.io'
-import type { DeveloperAction, DeveloperEvents, DeveloperView } from '../src/developer'
+import type { DeveloperAction, DeveloperEvents, DeveloperView, InspectionSample } from '../src/developer'
 import { isTableSize, type TableSize } from '../src/tableSize.ts'
 import { createRoomStore } from './rooms.ts'
 
@@ -31,6 +31,14 @@ function stockSamples(game: Game) {
   stock(0, 'faceDown', { tea: 1, salt: 3, opium: 2, guns: 1, 'christian-literature': 1 })
   stock(1, 'faceUp', { tea: 3, silk: 2 })
   stock(1, 'faceDown', { camphor: 1, opium: 2 })
+}
+
+// Swap real undealt cards into the first three slots after the exchange.
+// Every sample declares Tea, so the same label exercises all three outcomes.
+const samples: Record<Exclude<InspectionSample, 'dealt'>, GoodId[]> = {
+  honest: ['tea', 'tea', 'tea'],
+  salt: ['tea', 'tea', 'salt'],
+  none: ['silk', 'salt', 'opium'],
 }
 
 function setup(capacity: TableSize) {
@@ -68,7 +76,8 @@ function setup(capacity: TableSize) {
       return game ? inspectDeck(activeCards(game)) : preview
     },
   }
-  function sampleInspection(crateSize = 6) {
+  function sampleInspection(crateSize = 6, sample: InspectionSample = 'dealt') {
+    if (sample !== 'dealt' && !Object.hasOwn(samples, sample)) return { error: 'Unknown inspection sample.' }
     if (!Number.isInteger(crateSize) || crateSize < 1 || crateSize > 6) {
       return { error: 'Choose a crate size from 1 to 6.' }
     }
@@ -84,6 +93,15 @@ function setup(capacity: TableSize) {
       if (result.error) return result
     }
     for (const id of game.pendingRedraws) redrawLanded(game, id, round)
+    if (sample !== 'dealt') {
+      const { hand } = merchants[0]
+      crateSize = samples[sample].length
+      for (const [slot, good] of samples[sample].entries()) {
+        const index = game.drawPile.findIndex(card => card.good === good)
+        if (index < 0) throw new Error('Missing sample card: ' + good)
+        hand[slot] = game.drawPile.splice(index, 1, hand[slot])[0]
+      }
+    }
     for (const [i, player] of merchants.entries()) {
       const cardIds = player.hand.slice(0, i ? 1 : crateSize).map(c => c.id)
       const result = advanceDeclarations(game, player.id, {
@@ -117,7 +135,7 @@ export function createDeveloperRoom() {
         break
       case 'sampleInspection': {
         if (view.paused || view.room.gameId) return { error: 'Reset the test table first.' }
-        const result = table.sampleInspection(action.crateSize)
+        const result = table.sampleInspection(action.crateSize, action.sample)
         if (result?.error) return { error: result.error }
         break
       }

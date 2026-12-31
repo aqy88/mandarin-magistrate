@@ -6,10 +6,17 @@ import type { TableSize } from './tableSize'
 
 export type DeckSummary = { total: number; unique: number; counts: { good: GoodId; count: number }[] }
 export type DeveloperView = { room: RoomView; seat: number; paused: boolean; deck: DeckSummary; schedule?: ScheduledRound[]; scheduleSeed: number; deal?: DealSummary; phone?: PhoneView }
+export const inspectionSamples = {
+  dealt: 'Dealt cards',
+  honest: 'Three Tea',
+  salt: 'Two Tea + Salt',
+  none: 'No matches',
+} as const
+export type InspectionSample = keyof typeof inspectionSamples
 export type DeveloperAction =
   | { type: 'phase'; request: PhaseRequest }
   | { type: 'discard'; request: DiscardRequest }
-  | { type: 'sampleInspection'; crateSize?: number }
+  | { type: 'sampleInspection'; crateSize?: number; sample?: InspectionSample }
   | { type: 'reset'; capacity: TableSize }
   | { type: 'view'; seat: number }
   | { type: 'pause'; paused: boolean }

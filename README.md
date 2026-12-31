@@ -2,6 +2,10 @@
 
 [Design v1.1](docs/Mandarin-Magistrate-Design.md) · [PDF](docs/Mandarin-Magistrate-Design.pdf) · [Milestone roadmap](docs/Mandarin-Magistrate-Roadmap.md)
 
+## Inspection results
+
+[Check M17 on one phone](docs/M17-test-plan.md). In `/dev-room`, choose **Three Tea** under **Inspection sample**, then **Load inspection sample → Preview phone → Take a Look-see → Yes**. Expect 6 silver in compensation. Reset and try **Two Tea + Salt** for a 4-silver fine.
+
 ## Pass and inspection reveal
 
 [Check M15 and M16 on one phone](docs/M16-test-plan.md). In `/dev-room`, choose six seats and tap **Load inspection sample** → **Preview phone**. Try **Pass** with Andy’s six Tea claim, then reset and try **Take a Look-see** on the same shipment. Change **Crate size** before loading to try one to six cards.
@@ -90,7 +94,9 @@ Merchants select one to six cards from their refreshed hand and choose a legal l
 
 **Pass** deposits every packed card once. Legal goods go face up even when declared as a different type. Contraband stays face down. **Confirm** on the return prompt frees the official, stamps the declaration and opens the merchant’s warehouse with Trade Ledger available. The black count shows the full stack. A gold badge below the card shows how many arrived this round. Four Tea plus two more shows **×6** and **2 NEW** for the entire return summary.
 
-**Take a Look-see** reveals the packed cards on that merchant’s phone. Ship backs fly in and turn over individually. Tap any face to enlarge it after the reveal. Reduce Motion, a live refresh or reopening a preview goes straight to the open crate. The declaration remains visible underneath. M17 adds the verdict. Until settlement, that official stays busy and the box remains empty. **Bribe** still stops at **Decision Recorded**. Round transitions come in M22.
+**Take a Look-see** reveals the packed cards on that merchant’s phone. Ship backs fly in and turn over individually. The parchment verdict shows the amount owed. An honest crate earns compensation for every card. Otherwise the merchant owes a fine for mismatches alone. Matching cards enter the warehouse face up and every mismatch goes to the discard pile. **View Crate** lets you enlarge any original card and check the ledger. **View Result** reopens the verdict. Reduce Motion, a live refresh or reopening a preview skips straight to the result.
+
+M18 adds silver transfers. Until settlement, balances stay unchanged, the official stays busy and the box remains empty. **Bribe** still stops at **Decision Recorded**. Round transitions come in M22.
 
 Tap **Trade Ledger** below your silver balance. Each row lists coins above goods value. You see the full printed value of your stored cards. For others you see only the face-up subtotal, followed by **+** if they have hidden cards. Open a warehouse with its red crate button to see subtotals for the cards you can inspect. For populated examples in `/dev-room`, start the game, tap **Load sample warehouses**, then **Preview phone**. Compare Andy, Lin and Mei. This moves undealt cards into the test warehouses, preserving the opening hands. **Reset** clears the samples. Ordinary rooms start empty.
 

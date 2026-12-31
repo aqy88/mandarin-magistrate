@@ -31,7 +31,7 @@ const goodName = (id: GoodId) => goods.find(g => g.id === id)!.name
 
 export function Declaration({ room, view, blocked, onPhase, enlarge }: Props) {
   // Only a local confirmation can start the animation. Restoring an inspected
-  // seat (including a developer preview) goes straight to its open crate.
+  // seat (including a developer preview) goes straight to its verdict.
   const [revealRequested, setRevealRequested] = useState(false)
   const [packed, setPacked] = useState<string[]>([])
   const [label, setLabel] = useState<GoodId>()
@@ -48,7 +48,7 @@ export function Declaration({ room, view, blocked, onPhase, enlarge }: Props) {
   }, [confirmed])
 
   if (inspection?.state === 'revealed' && ownDeclaration) {
-    return <CrateReveal cards={inspection.cards} declared={goodName(ownDeclaration.good)}
+    return <CrateReveal cards={inspection.cards} result={inspection.result} declared={goodName(ownDeclaration.good)}
       name={name(view.playerId)} animate={revealRequested} enlarge={enlarge} />
   }
 

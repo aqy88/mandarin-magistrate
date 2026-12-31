@@ -118,3 +118,32 @@ it.each(tableSizes)('passes every sample crate and updates all summaries at %i s
     expect(andy.inspection).toHaveProperty('highlights.faceDown', ['opium'])
   }
 })
+
+it.each(tableSizes)('settles cards exactly once and leaves silver pending at %i seats', capacity => {
+  for (const [sample, kind, amount, admitted, confiscated] of [
+    ['honest', 'compensation', 6, ['tea', 'tea', 'tea'], []],
+    ['salt', 'fine', 4, ['tea', 'tea'], ['salt']],
+    ['none', 'fine', 10, [], ['silk', 'salt', 'opium']],
+  ] as const) {
+    const control = createDeveloperRoom()
+    control({ type: 'reset', capacity })
+    const view = control({ type: 'sampleInspection', sample })
+    if ('error' in view) throw new Error(view.error)
+    const { gameId, round, playerId, inspectorId, hand } = view.phone!
+    const discard = view.deal!.discard
+    const request = { gameId, round, merchantId: playerId, inspectorId: inspectorId!,
+      type: 'decide', decision: 'inspect' } as const
+    const expected = { state: 'revealed', cards: [...admitted, ...confiscated],
+      result: { kind, amount, admitted, confiscated } }
+    for (let attempt = 0; attempt < 2; attempt++) {
+      expect(control({ type: 'phase', request })).toHaveProperty('phone.inspection', expected)
+      const phone = view.phone!
+      expect(phone.hand).toEqual(hand.slice(3))
+      expect(phone.warehouses[view.seat]).toEqual({ playerId, faceUp: admitted, hiddenCount: 0, ownHidden: [] })
+      expect(view.deal!.discard).toBe(discard + confiscated.length)
+      expect(phone.balances.every(b => b.silver === 50)).toBe(true)
+      expect(view.deck.unique).toEqual(capacity === 3 ? 156 : 204)
+    }
+    expect(control({ type: 'phase', request: { ...request, type: 'return' } })).toHaveProperty('error')
+  }
+})

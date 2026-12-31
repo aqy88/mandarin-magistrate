@@ -314,7 +314,7 @@ it.each(tableSizes)('binds irreversible decisions to the assigned inspector and 
   expect(decideInspection(game, merchantId, { ...choice, decision: 'bribe' })).toHaveProperty('error')
   expect(decideInspection(game, peer, { ...choice, merchantId: peer })).toHaveProperty('error')
   expect(game).toEqual(locked)
-  expect(phoneView(game, merchantId).inspection).toEqual({
+  expect(phoneView(game, merchantId).inspection).toMatchObject({
     state: 'revealed', cards: [phoneView(before, merchantId).hand[0].good],
   })
   expect(phoneView(game, peer).inspection).toEqual({ state: 'busy' })
@@ -328,7 +328,7 @@ it.each(tableSizes)('binds irreversible decisions to the assigned inspector and 
     expect(phoneView(game, sibling).inspection).toEqual({ state: 'busy' })
   }
   expect(game.inspections.size).toBe(second ? 2 : 1)
-  expect({ ...game, inspections: before.inspections }).toEqual(before)
+  expect({ ...game, inspections: locked.inspections }).toEqual(locked)
   verifyGame(game)
 })
 
@@ -350,11 +350,25 @@ it.each([1, 2, 3, 4, 5, 6])('reveals only the %i locked cards on the inspected m
   expect(decideInspection(game, merchantId, request)).toEqual({ changed: true })
   const reveal = phoneView(game, merchantId).inspection
   // The server stores the declaration in hand order irrespective of tap order.
-  const expected = { state: 'revealed', cards: cargo.map(c => c.good) }
-  expect(reveal).toEqual(expected)
-  if (reveal?.state === 'revealed') reveal.cards.pop()
+  const admitted = cargo.filter(c => c.good === 'tea')
+  const confiscated = cargo.filter(c => c.good !== 'tea')
+  const expected = structuredClone(reveal)
+  expect(reveal).toMatchObject({
+    state: 'revealed', cards: cargo.map(c => c.good),
+    result: { admitted: admitted.map(c => c.good), confiscated: confiscated.map(c => c.good) },
+  })
+  if (reveal?.state === 'revealed') {
+    reveal.cards.pop()
+    reveal.result.admitted.pop()
+    reveal.result.confiscated.pop()
+  }
   expect(decideInspection(game, merchantId, request)).toEqual({ changed: false })
   expect(phoneView(game, merchantId).inspection).toEqual(expected)
+  const original = before.players.find(p => p.id === merchantId)!
+  const packed = original.hand.splice(-count)
+  original.warehouse.faceUp.push(...packed.filter(c => c.good === 'tea'))
+  before.discardPile.push(...packed.filter(c => c.good !== 'tea'))
+  // Other seats can see admitted goods in the ledger, never the verdict or confiscations.
   for (const { id } of game.players) {
     if (id === merchantId) continue
     const oldView = phoneView(before, id)

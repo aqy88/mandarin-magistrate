@@ -4,7 +4,7 @@ import { ScheduleInspector } from './ScheduleInspector'
 import { DeckInspector } from './DeckInspector'
 import { useEffect, useState } from 'react'
 import { io, type Socket } from 'socket.io-client'
-import type { DeveloperAction, DeveloperEvents, DeveloperView } from './developer'
+import { inspectionSamples, type DeveloperAction, type DeveloperEvents, type DeveloperView, type InspectionSample } from './developer'
 import { isTableSize, tableSizes } from './tableSize'
 import { Roster } from './Roster'
 import './developer.css'
@@ -16,6 +16,7 @@ export function DeveloperRoom() {
   const [pending, setPending] = useState(false)
   const [viewedDeals, setViewedDeals] = useState<string[]>([])
   const [preview, setPreview] = useState(false)
+  const [sample, setSample] = useState<InspectionSample>('dealt')
   const [crateSize, setCrateSize] = useState(6)
   const [error, setError] = useState('')
 
@@ -24,6 +25,7 @@ export function DeveloperRoom() {
     if (action.type === 'reset') {
       setViewedDeals([])
       setCrateSize(6)
+      setSample('dealt')
     }
     setPending(true)
     setError('')
@@ -89,13 +91,18 @@ export function DeveloperRoom() {
       </fieldset>
       <p>Changing the seat count resets this test table.</p>
       {!view.phone && <fieldset className="preview" disabled={pending || paused}>
+        <label className="sample-selection">Inspection sample
+          <select aria-label="Inspection sample" value={sample} onChange={event => setSample(event.target.value as InspectionSample)}>
+            {Object.entries(inspectionSamples).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+          </select>
+        </label>
         <label>Crate size
-          <select aria-label="Crate size" value={crateSize} onChange={event => setCrateSize(Number(event.target.value))}>
+          <select aria-label="Crate size" disabled={sample !== 'dealt'} value={sample === 'dealt' ? crateSize : 3} onChange={event => setCrateSize(Number(event.target.value))}>
             {[1, 2, 3, 4, 5, 6].map(size =>
               <option key={size} value={size}>{size} {size === 1 ? 'card' : 'cards'}</option>)}
           </select>
         </label>
-        <button onClick={() => send({ type: 'sampleInspection', crateSize })}>Load inspection sample</button>
+        <button onClick={() => send({ type: 'sampleInspection', sample, crateSize })}>Load inspection sample</button>
       </fieldset>}
       {view.phone && <button className="preview" disabled={pending} onClick={() => setPreview(true)}>Preview phone</button>}
       {view.phone && <button className="preview" disabled={pending || stocked}

@@ -14,6 +14,10 @@ try {
   await page.goto(server.resolvedUrls.local[0] + 'dev-room')
   const tap = name => page.getByRole('button', { name, exact: true }).tap()
   const open = page.locator('.crate-reveal[data-stage=complete]')
+  const verdict = page.locator('.verdict[open]')
+  const groups = () => verdict.locator('.verdict-group').evaluateAll(sections => sections.map(group =>
+    [group.querySelector('h3').textContent, ...Array.from(group.querySelectorAll('.stock-card'),
+      stack => stack.querySelector('img').alt + stack.querySelector('b').textContent)]))
   const sample = ['Tea', 'Tea', 'Silk', 'Silk', 'Camphor', 'Opium']
   await page.getByLabel('Seats', { exact: true }).selectOption('6')
   await page.getByText('6/6 seats filled').waitFor()
@@ -66,6 +70,15 @@ try {
     }
 
     await open.waitFor()
+    await verdict.waitFor()
+    assert.equal(await verdict.locator('h2').textContent(), count <= 2 ? 'Honestly!' : 'Caught!')
+    assert.equal(await verdict.locator('strong').textContent(), [0, 2, 4, 2, 4, 6, 10][count] + ' silver')
+    if (count === 6) {
+      assert.deepEqual(await groups(), [['Admitted Goods', 'Tea×2'], ['Confiscated Goods', 'Camphor×1', 'Silk×2', 'Opium×1']])
+      const fade = await verdict.evaluate(el => getComputedStyle(el).animationDuration)
+      assert.equal(fade, '0.3s')
+    }
+    await tap('View Crate')
     assert.equal(await open.locator('.reveal-back').count(), 0)
     assert.equal(await open.locator('.reveal-claim strong').textContent(), count + ' Tea')
     assert.deepEqual(await open.locator('.reveal-face').evaluateAll(imgs => imgs.map(img => img.alt)), sample.slice(0, count))
@@ -86,11 +99,53 @@ try {
       await tap('Close')
       await tap('Back to developer room')
       await tap('Preview phone')
+      await verdict.waitFor()
       assert.equal(await page.locator('.crate-reveal').getAttribute('data-stage'), 'complete')
+      await tap('View Crate')
     }
     await tap('Back to developer room')
   }
-  console.log('Passed: private reveal timing, face switches, 1–6 card layouts, enlargement, revisit and Reduce Motion.')
+  for (const [id, amount, admitted, seized] of [
+    ['honest', 6, ['Tea×3'], []],
+    ['salt', 4, ['Tea×2'], ['Salt×1']],
+    ['none', 10, [], ['Silk×1', 'Salt×1', 'Opium×1']],
+  ]) {
+    await tap('Reset')
+    await page.getByLabel('Inspection sample', { exact: true }).selectOption(id)
+    assert.ok(await page.getByLabel('Crate size').isDisabled())
+    await tap('Load inspection sample')
+    await tap('Preview phone')
+    await tap('Take a Look-see')
+    await tap('Yes')
+    await verdict.waitFor()
+    assert.equal(await verdict.locator('#verdict-demand').textContent(), id === 'honest'
+      ? 'You demand 6 silver from the impudent magistrate.'
+      : 'The magistrate demands ' + amount + ' silver for your transgressions.')
+    const expected = [['Admitted Goods', ...admitted]]
+    if (seized.length) expected.push(['Confiscated Goods', ...seized])
+    assert.deepEqual(await groups(), expected)
+    if (!admitted.length) assert.equal(await verdict.locator('.verdict-group p').textContent(), 'None')
+    await page.setViewportSize({ width: 320, height: 480 })
+    assert.ok(await verdict.evaluate(dialog => {
+      const box = dialog.getBoundingClientRect()
+      const button = dialog.querySelector('button').getBoundingClientRect()
+      return box.width <= innerWidth && box.height <= innerHeight && button.bottom <= innerHeight
+    }))
+    if (id === 'salt') {
+      assert.ok(await verdict.locator('.verdict-goods').evaluate(el => el.scrollHeight > el.clientHeight))
+    }
+    await tap('View Crate')
+    await tap('View Result')
+    assert.deepEqual(await groups(), expected)
+    await tap('View Crate')
+    await tap('Trade Ledger')
+    assert.equal(await page.locator('.ledger-list strong span:first-child').first().textContent(), '50 silver (coins)')
+    assert.equal(await page.locator('.ledger-list strong span:last-child').first().textContent(),
+      ({ honest: 6, salt: 4, none: 0 })[id] + ' silver (goods)')
+    await tap('Close')
+    await tap('Back to developer room')
+  }
+  console.log('Passed: reveal timing, 1–6 card layouts, verdicts, counts, scrolling, ledger, revisit and Reduce Motion.')
 } finally {
   await browser?.close()
   await server.close()

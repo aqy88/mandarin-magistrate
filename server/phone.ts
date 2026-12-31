@@ -29,7 +29,7 @@ export function phoneView(game: Game, playerId: string): PhoneView {
     } else if (record.decision === 'pass') {
       inspection = { state: 'returning' }
     } else if (record.decision === 'inspect') {
-      inspection = { state: 'revealed', cards: [...record.cards] }
+      inspection = { state: 'revealed', cards: [...record.cards], result: structuredClone(record.result) }
     } else {
       inspection = { state: 'decided', decision: record.decision }
     }
