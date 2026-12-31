@@ -20,6 +20,12 @@ npm run dev
 
 Open the URL printed by Vite. The same command runs the phone interface and the local Socket.IO room server. Opening index.html directly will not start the server.
 
+### Typography for new screens
+
+Use the shared Cormorant Garamond family in `src/style.css` for all player-facing text. Controls inherit it. Use `--label-size` for compact instructions, `--text-size` for ordinary messages and `--action-size` for buttons. Keep the equal-height, fixed-width digits for balances, card counts and room codes. The developer diagnostics use a separate system font.
+
+Check new screens at 320 and 390 pixels wide with six players, long names and two-digit card counts. The phone tests compare player-facing controls with the title typeface.
+
 ### Test on one laptop
 
 Append `/dev-room` to the Vite URL, usually [localhost:5173/dev-room](http://localhost:5173/dev-room). The root URL still opens the ordinary lobby.

@@ -20,6 +20,13 @@ try {
     return p
   }))
   const host = pages[0]
+  const gameFont = await host.locator('.game-title').evaluate(el => getComputedStyle(el).fontFamily)
+  async function checkType(page, selector) {
+    const fonts = await page.locator(selector).evaluateAll(nodes =>
+      nodes.map(el => getComputedStyle(el).fontFamily))
+    assert.deepEqual([...new Set(fonts)], [gameFont], selector)
+  }
+  await checkType(host, 'legend, .choices span, form input, form button, form > label')
   await host.getByRole('radio', { name: '6' }).tap()
   await host.getByLabel('Host name').fill(names[0])
   await host.getByText('Create room', { exact: true }).tap()
@@ -31,6 +38,7 @@ try {
     await p.getByText('Join room', { exact: true }).tap()
   }))
   await host.getByText('6/6 seats filled').waitFor()
+  await checkType(host, '.room strong, .identity, .seat-summary select, .room button')
   await host.locator('.start').tap()
   const merchants = []
   const inspectors = []
@@ -41,6 +49,7 @@ try {
       await document.fonts.ready
       await Promise.all([...document.images].map(image => image.decode()))
     })
+    await checkType(p, '.hand-title, .gestures span, .official, .purse, .ledger-trigger, .confirm-discard, footer')
     assert.equal(await p.locator('.hand-title h2').innerText(), 'Your Hand')
     await p.getByText('Hold to Enlarge', { exact: true }).waitFor()
     assert.equal(await p.locator('.phase h1').innerText(), 'Discard Phase')
@@ -250,6 +259,7 @@ try {
   }
   for (const [i, p] of merchants.entries()) {
     const confirm = p.getByRole('button', { name: 'Confirm Declaration' })
+    await checkType(p, '.crate-label button, .packed-discards p, .packed-discards h3, .confirm-discard')
     assert.equal(await p.locator('.packing .goods-card').count(), 6)
     assert.deepEqual(await hand(p), after[pages.indexOf(p)])
     assert.equal(await p.locator('.packing [data-redrawn]').count(), Number(exchanges.includes(p)))
@@ -282,6 +292,7 @@ try {
   }
   for (const p of pages) {
     await p.getByText('All merchants have declared their goods.').waitFor()
+    await checkType(p, '.phase-message, .manifest, .stock-card b, .assignment')
     assert.equal(await p.locator('.manifest').count(), merchants.length)
     assert.equal(await p.locator('.claim-line + p').count(), merchants.includes(p) ? 0 : merchants.length)
     if (!merchants.includes(p)) {

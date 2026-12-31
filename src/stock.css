@@ -17,7 +17,7 @@
   border-radius: 20px;
   box-shadow: 0 1px 3px #160b07a6;
   color: white;
-  font-size: clamp(16px, 4.6vw, 20px);
-  line-height: 1.25;
+  font-size: clamp(19px, 5.4vw, 22px);
+  line-height: 1.1;
   padding: 0 7px 1px;
 }

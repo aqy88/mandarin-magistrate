@@ -1,12 +1,20 @@
 * { box-sizing: border-box; }
 
+:root {
+  --display-font: "Cormorant Garamond", Georgia, serif;
+  --label-size: 17px;
+  --text-size: 20px;
+  --action-size: 22px;
+}
+
 body {
   margin: 0;
   background: radial-gradient(ellipse at top, #213f50, #08151e 80%);
   min-height: 100svh;
   display: grid;
   place-items: center;
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font: 700 var(--text-size)/1.2 var(--display-font);
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 main {
@@ -126,22 +134,26 @@ input:checked + span {
 
 input:focus-visible + span { outline: 3px solid #095375; outline-offset: 3px; }
 
-form > label, form > input, button, .room, [role="alert"] {
-  font: 600 16px/1.4 system-ui, sans-serif;
+button, input, select, textarea {
+  font: inherit;
+  font-variant-numeric: inherit;
 }
+
+button { font-size: var(--action-size); }
+.room { font: 700 var(--text-size)/1.2 var(--display-font); font-variant-numeric: lining-nums tabular-nums; }
 
 form > label {
   display: block;
   text-align: left;
-  font-size: 14px;
-  margin: 15px 0 5px;
+  font-size: var(--label-size);
+  margin: 12px 0 4px;
 }
 
 form > input, button {
   width: 100%;
   min-height: 46px;
   border-radius: 5px;
-  padding: 9px 12px;
+  padding: 8px 12px;
 }
 
 form > input {
@@ -162,13 +174,14 @@ button {
 button:disabled { background: #755843; box-shadow: none; cursor: default; }
 button:enabled:hover { background: #ac3626; }
 form > input:focus-visible, button:focus-visible { outline: 3px solid #095375; }
-[role="alert"] { color: #922719; font-size: 14px; margin-bottom: 0; }
+[role="alert"] { color: #922719; font-size: var(--label-size); margin-bottom: 0; }
 
-section h2 { font: 700 30px "Cormorant Garamond", Georgia, serif; margin: 6px 0; }
+section h2 { font-size: 30px; margin: 6px 0; }
 .room strong {
   display: block;
-  font: bold clamp(32px, 10vw, 44px) monospace;
+  font-size: clamp(32px, 10vw, 44px);
   letter-spacing: .1em;
+  white-space: nowrap;
   color: #912718;
   user-select: all;
 }
@@ -181,11 +194,11 @@ section h2 { font: 700 30px "Cormorant Garamond", Georgia, serif; margin: 6px 0;
 .seat-summary { margin: 8px 0 12px; }
 .seat-summary p { margin: 0 auto; }
 .seat-summary:has(select) p { margin: 0; }
-.seat-summary label { font-size: 14px; }
+.seat-summary label { font-size: var(--label-size); }
 .seat-summary select {
   background: #fff7df;
   color: #402316;
-  font: 600 16px system-ui, sans-serif;
+  font-size: 18px;
   border: 1px solid #a47645;
   border-radius: 4px;
   padding: 8px;
@@ -197,13 +210,13 @@ section h2 { font: 700 30px "Cormorant Garamond", Georgia, serif; margin: 6px 0;
   margin: 0;
   padding-top: 10px;
   color: #135843;
-  font: 700 27px "Cormorant Garamond", Georgia, serif;
+  font-size: 27px;
 }
 button.remove {
   margin: 0;
   width: auto;
   min-height: 40px;
-  font-size: 14px;
+  font-size: var(--label-size);
   padding: 4px 6px;
   background: none;
   box-shadow: none;
@@ -230,13 +243,13 @@ button.remove:enabled:hover { background: #efcf99; }
   padding: 0;
   overflow-wrap: anywhere;
 }
-.seat-number { color: #945330; font-size: 14px; font-variant-numeric: tabular-nums; }
+.seat-number { color: #945330; font-size: var(--label-size); font-variant-numeric: lining-nums tabular-nums; }
 .room li span {
   display: inline-block;
   margin-left: 10px;
   color: #fff5d7;
   background: #872718;
-  font-size: 12px;
+  font-size: 16px;
   border-radius: 4px;
   padding: 2px 7px;
 }
@@ -245,7 +258,7 @@ button.switch, button.switch:enabled:hover {
   border: none;
   box-shadow: none;
   color: #773220;
-  font-size: 14px;
+  font-size: 19px;
   text-decoration: underline;
   text-underline-offset: 3px;
   margin: 3px 0 -8px;
@@ -296,7 +309,7 @@ button.switch, button.switch:enabled:hover {
 .offline { border: 2px solid #863a22; }
 .offline-label {
   color: #87351b;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 700;
 }
 .visually-hidden {

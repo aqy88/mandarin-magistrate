@@ -13,7 +13,8 @@
   padding: 22px clamp(18px, 5vw, 24px);
 }
 .ledger-brand, .ledger h3, .ledger-list, .ledger-nav p, .ledger .ledger-empty {
-  font: 700 20px/1.1 var(--display-font);
+  font-size: var(--text-size);
+  line-height: 1.1;
 }
 .ledger-brand, .ledger h3 {
   color: #8a291b;
@@ -62,7 +63,7 @@
 }
 .ledger-nav button:enabled:hover { background: #bd894332; }
 .ledger-nav { display: grid; grid-template-columns: 44px minmax(0,1fr) 44px; align-items: center; }
-.ledger-nav button { font: bold 36px/1 Georgia, serif; padding: 0; }
+.ledger-nav button { font-size: 36px; line-height: 1; padding: 0; }
 .ledger-nav p { margin-top: 5px; font-variant-numeric: lining-nums; }
 .ledger-page {
   border-block: 1px solid #aa7048;
