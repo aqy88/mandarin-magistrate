@@ -1,3 +1,5 @@
+import type { PhoneView } from '../src/phone'
+import { tableSizes } from '../src/tableSize'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
 import { io, type Socket } from 'socket.io-client'
@@ -227,4 +229,87 @@ it('double Start publishes a single game and locks the roster without revoking s
   expect(await fresh.timeout(2000).emitWithAck('resumeSeat', a.seat.token)).toEqual({ room, seat: a.seat })
   expect(await start(host)).toHaveProperty('error')
   expect(await start(fresh)).toEqual(first)
+})
+
+it.each(tableSizes)('sends only the bound hand on each of %i connections, including the host', async capacity => {
+  const [outsider, ...clients] = await openTableServer(capacity + 1)
+  const [host] = clients
+  const created = await host.timeout(2000).emitWithAck('createRoom', { hostName: 'A', capacity })
+  if ('error' in created) throw new Error(created.error)
+  const { code } = created.room
+  const receipts = [created.seat]
+  for (const [i, guest] of clients.slice(1).entries()) {
+    const result = await guest.timeout(2000).emitWithAck('joinRoom', { code, name: 'Guest ' + i })
+    if ('error' in result) throw new Error(result.error)
+    receipts.push(result.seat)
+  }
+  const messages = clients.map(() => [] as unknown[])
+  const views: PhoneView[][] = clients.map(() => [])
+  const unrelated: PhoneView[] = []
+  outsider.on('phoneView', data => unrelated.push(data))
+  clients.forEach((client, i) => {
+    client.onAny((event, ...args) => messages[i].push([event, ...args]))
+    client.on('phoneView', data => views[i].push(data))
+  })
+  const result = await start(host)
+  if ('error' in result) throw new Error(result.error)
+  // Acknowledgements follow the push events on each connection.
+  const replies = await Promise.all(clients.map((c, i) =>
+    c.timeout(2000).emitWithAck('resumeSeat', receipts[i].token)))
+  expect(await start(outsider)).toHaveProperty('error')
+  expect(unrelated).toEqual([])
+  const players = receipts.map(s => s.playerId)
+  const cards = new Set<string>()
+  for (const [i, pair] of views.entries()) {
+    const [first, resumed] = pair
+    expect(pair).toHaveLength(2)
+    expect(first).toEqual(resumed)
+    expect(first.playerId).toBe(players[i])
+    expect(first.gameId).toBe(result.room.gameId)
+    expect(first.round).toBe(1)
+    expect(first.phase).toBe('Discard')
+    expect(first.hand).toHaveLength(6)
+    first.hand.forEach(card => cards.add(card.id))
+    expect(first.balances).toEqual(players.map(id => ({ id, silver: 50 })))
+    expect(first.officials).toEqual(views[0][0].officials)
+    expect(first.officials.map(o => o.role)).toEqual(capacity === 6 ? ['Magistrate', 'Sub-Magistrate'] : ['Magistrate'])
+    expect(replies[i]).toEqual({ room: result.room, seat: receipts[i] })
+    const official = first.officials.some(o => o.id === first.playerId)
+    if (official) {
+      expect(first.inspectorId).toBeUndefined()
+      expect(first.merchantIds).toHaveLength(capacity === 6 ? 2 : capacity - 1)
+    } else {
+      expect(first.merchantIds).toEqual([])
+      const inspectors = views.filter(([v]) => v.merchantIds.includes(first.playerId))
+      expect(inspectors).toHaveLength(1)
+      expect(first.inspectorId).toBe(inspectors[0][0].playerId)
+    }
+  }
+  expect(cards.size).toBe(6 * capacity)
+  for (const [i, [own]] of views.entries()) {
+    const wire = JSON.stringify([messages[i], replies[i], result])
+    for (const id of cards) {
+      expect(wire.includes(id)).toBe(own.hand.some(c => c.id === id))
+    }
+    for (const privateKey of ['drawPile', 'discardPile', 'opening', 'schedule', 'selectedHand']) {
+      expect(wire).not.toContain('"' + privateKey + '"')
+    }
+  }
+})
+
+it('restores the same hand to the replacement socket and retires the old one', async () => {
+  const { host, guest, fresh, other, b } = await fillTable()
+  const received: PhoneView[] = []
+  guest.on('phoneView', data => received.push(data))
+  const first = new Promise<PhoneView>(resolve => guest.once('phoneView', resolve))
+  await start(host)
+  const hand = await first
+  const restored = new Promise<PhoneView>(resolve => fresh.once('phoneView', resolve))
+  await fresh.timeout(2000).emitWithAck('resumeSeat', b.seat.token)
+  expect(await restored).toEqual(hand)
+  const replaced = new Promise<PhoneView>(resolve => other.once('phoneView', resolve))
+  await other.timeout(2000).emitWithAck('resumeSeat', b.seat.token)
+  expect(await replaced).toEqual(hand)
+  expect(await start(guest)).toHaveProperty('error')
+  expect(received).toEqual([hand])
 })

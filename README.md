@@ -1,6 +1,8 @@
 # Mandarin Magistrate
 
-## M11 · Opening deal
+## M12 · Private phone views
+
+[Run the M12 phone test plan](docs/M12-test-plan.md) to check private hands, inspector assignments, card enlargement and silver balances.
 
 [Run the M11 test plan](docs/M11-test-plan.md) to verify every starting hand, balance, pile and retry.
 
@@ -61,10 +63,10 @@ The server keeps rooms and reservations in memory until restart. Closing the hos
 
 1. Create a three-seat room. Only the host sees **Start Game**. It stays disabled until all three seats are occupied and connected.
 2. Fill the room and close a guest tab. The host still sees **3/3 seats filled**, the guest goes offline and Start becomes disabled.
-3. Restore the guest's seat and double-tap **Start Game**. All screens show **Game started**. The server creates one game and locks the roster and table size.
+3. Restore the guest's seat and double-tap **Start Game**. Each phone shows **Round 1** and **Discard** with its own six cards. The server creates one game and locks the roster and table size.
 4. Refresh the host and a guest. Both return to the same game. The size selector and removal buttons stay hidden. A new player cannot join.
 
-The server schedules officials and deals privately. The developer room can inspect hands. Live phone views follow in M12.
+Tap a card to enlarge it or **All balances** to check the table. M12 is read-only. In the developer room, use **View as** and **Preview phone** to test this screen.
 
 ### Checks
 
@@ -72,6 +74,8 @@ Run `npm test` for room rules and Socket.IO integration tests, and `npm run buil
 
 ```sh
 npx playwright install chromium webkit
+npm run test:phone
+npm run test:phone -- --webkit
 npm run test:reconnect
 npm run test:reconnect -- --webkit
 npm run test:developer

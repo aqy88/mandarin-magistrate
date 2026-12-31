@@ -1,3 +1,4 @@
+import type { PhoneView } from './phone'
 import type { TableSize } from './tableSize'
 
 export type RoomRequest = { hostName: string; capacity: TableSize }
@@ -28,6 +29,7 @@ export interface RoomEvents {
 }
 
 export interface LobbyEvents {
+  phoneView: (view: PhoneView) => void
   rosterChanged: (room: RoomView) => void
   removed: () => void
   replaced: () => void

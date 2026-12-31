@@ -69,6 +69,19 @@ try {
   await start.tap()
   await page.getByText('Game started').waitFor()
   await checkOpening(6, 'Camphor · Tea · Camphor · Silk · Camphor · Opium')
+  for (const [seat, player, featured] of [[0, 'Andy', 'Sam'], [1, 'Lin', 'Alex'], [5, 'Alex', 'Alex']]) {
+    await view.selectOption(String(seat))
+    await button('Preview phone').tap()
+    await page.locator('.phone').waitFor()
+    assert.equal(await page.locator('.hand-title bdi').innerText(), player)
+    assert.equal(await page.locator('.official.featured bdi').innerText(), featured)
+    if (seat === 0) {
+      assert.deepEqual(await page.locator('.goods-card span').allTextContents(),
+        ['Camphor', 'Tea', 'Camphor', 'Silk', 'Camphor', 'Opium'])
+    }
+    await button('Back to developer room').tap()
+  }
+  await view.selectOption('0')
   await page.locator('.schedule summary').tap()
   await page.getByText(/Andy serves in rounds 3, 6, 9/).waitFor()
   assert.equal(await page.locator('.schedule tbody td:first-child').count(), 18)

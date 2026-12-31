@@ -1,3 +1,4 @@
+import { PlayerScreen } from './PlayerScreen'
 import { DealInspector } from './DealInspector'
 import { ScheduleInspector } from './ScheduleInspector'
 import { DeckInspector } from './DeckInspector'
@@ -13,6 +14,7 @@ const socket: Socket<{}, DeveloperEvents> = io('/developer', { autoConnect: fals
 export function DeveloperRoom() {
   const [view, setView] = useState<DeveloperView>()
   const [pending, setPending] = useState(false)
+  const [preview, setPreview] = useState(false)
   const [error, setError] = useState('')
 
   function send(action: DeveloperAction) {
@@ -32,6 +34,7 @@ export function DeveloperRoom() {
     const reset = () => send({ type: 'reset', capacity: 3 })
     function offline() {
       setView(undefined)
+      setPreview(false)
       setError('Disconnected. Reconnecting will reset the test table.')
     }
     socket.on('connect', reset).on('disconnect', offline).on('connect_error', offline).connect()
@@ -42,6 +45,9 @@ export function DeveloperRoom() {
 
   if (!view) return <p className="dev-loading" role="status">{error || 'Opening developer room…'}</p>
   const { room, seat, paused } = view
+  if (preview && view.phone) {
+    return <PlayerScreen room={room} view={view.phone} onExit={() => setPreview(false)} />
+  }
   return (
     <main className="developer">
       <header>
@@ -67,6 +73,7 @@ export function DeveloperRoom() {
         <button onClick={() => send({ type: 'reset', capacity: room.capacity })}>Reset</button>
       </fieldset>
       <p>Changing the seat count resets this test table.</p>
+      {view.phone && <button className="preview" disabled={pending} onClick={() => setPreview(true)}>Preview phone</button>}
       <DealInspector view={view} pending={pending} retry={() => send({ type: 'start' })} />
       <DeckInspector room={room} deck={view.deck} />
       <ScheduleInspector view={view} />

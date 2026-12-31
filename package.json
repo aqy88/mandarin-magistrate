@@ -10,7 +10,8 @@
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
     "test:reconnect": "node tests/reconnect.mjs",
-    "test:developer": "node tests/developer.mjs"
+    "test:developer": "node tests/developer.mjs",
+    "test:phone": "node tests/phone.mjs"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^6.0.2",

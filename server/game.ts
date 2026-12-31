@@ -35,6 +35,8 @@ export function createGame(room: RoomView, scheduleSeed?: number, deckSeed?: num
   }
   const game = {
     id: randomUUID(),
+    round: 1,
+    phase: 'Discard' as const,
     schedule,
     opening,
     ...dealOpening(opening),

@@ -1,3 +1,4 @@
+import { phoneView } from './phone.ts'
 import { activeCards, verifyGame } from './game.ts'
 import { buildDeck, inspectDeck } from './deck.ts'
 import type { Server } from 'socket.io'
@@ -25,6 +26,10 @@ function setup(capacity: TableSize) {
     room, seat: 0, paused: false,
     scheduleSeed,
     get schedule() { return rooms.gameFor(room)?.schedule },
+    get phone() {
+      const game = rooms.gameFor(room)
+      return game ? phoneView(game, room.players[view.seat].id) : undefined
+    },
     get deal() {
       const game = rooms.gameFor(room)
       if (!game) return undefined

@@ -19,7 +19,7 @@ From the repository root, run `npm ci` and `npm run dev`. Open [the developer ro
 4. Switch **View as** through every player. Check their cards in order. Only the host has the retry button. Return to Andy and confirm the hand is unchanged.
 5. Open **Deck composition**. It must report a match across all locations. The draw pile plus hands plus discards must equal the unique card count.
 6. Reset and start again. The same goods return in the same order with fresh card IDs and zero retries. Repeat for 4, 5 and 6 seats. At six seats check both first-round officials, Alex and Sam.
-7. Start a regular lobby with three connected tabs. It should still show **Game started** with no developer controls. Live phone hands follow in M12.
+7. Start a regular lobby with three connected tabs. Check the private hands using the [M12 phone test plan](M12-test-plan.md).
 
 ## Expected developer hands
 

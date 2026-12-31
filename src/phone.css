@@ -1,0 +1,148 @@
+main.phone {
+  width: min(100vw, 500px);
+  min-height: 100svh;
+  height: auto;
+  padding: 16px clamp(12px, 4vw, 21px) max(16px, env(safe-area-inset-bottom));
+  background-image: linear-gradient(#051c2deb, #0d2a4073 27%, #061929aa 48%, #0b1827a8 75%, #1a100fdf),
+    url('../art/plates/harbor-night.png');
+  color: #fff3d7;
+  font: 600 16px/1.3 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.phone .phase, .hand-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+}
+.phone .round {
+  color: #f5ce89;
+  text-transform: uppercase;
+  letter-spacing: .15em;
+  font-size: 14px;
+  font-weight: 750;
+}
+.phone h1, .phone h2 {
+  font: 700 32px/1.05 "Cormorant Garamond", Georgia, serif;
+  margin: 0;
+}
+.phone h1 { position: static; width: auto; font-size: 44px; }
+.phone button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.phone button:focus-visible { outline: 3px solid #efbf62; outline-offset: 2px; }
+.phone button.purse {
+  background: #0a2236cc;
+  border: 1px solid #daba7d;
+  box-shadow: inset 0 0 0 3px #0a2236, inset 0 0 0 4px #ae905980;
+  margin: 0;
+  width: auto;
+  padding: 8px 16px;
+}
+.purse strong { display: block; font-size: 19px; line-height: 1.2; }
+.purse span { color: #ffdb9a; font-size: 14px; }
+.phone .notice { background: #822819; color: white; padding: 8px; margin: 8px 0; }
+.officials {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 16px;
+}
+.official {
+  color: #3c2014;
+  background: linear-gradient(120deg, #fff1cc, #ecc68d);
+  border: 2px solid #492413;
+  box-shadow: 0 0 0 1px #ecc178, inset 0 0 0 3px #f8deb1, inset 0 0 0 4px #bd8748, 0 3px 9px #02132266;
+  border-radius: 7px;
+  display: grid;
+  grid-template-columns: 40% minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  align-items: center;
+  padding: 8px;
+  gap: 0 3px;
+}
+.official span { grid-column: 1 / -1; font-size: 15px; }
+.official img { width: 100%; }
+.official:not(:only-child) img { grid-area: 2 / 1; }
+.official:not(:only-child) span { grid-row: 1; }
+.official:not(:only-child) strong { grid-area: 2 / 2; }
+.official:not(:only-child) b { grid-row: 3; }
+.official strong { font-size: 21px; }
+.official b {
+  grid-column: 1 / -1;
+  padding: 3px;
+  color: #fff6e0;
+  background: #8e2418;
+  border-radius: 3px;
+  font-size: 14px;
+}
+.official:only-child {
+  grid-template-columns: 86px fit-content(60%);
+  justify-content: center;
+  text-align: left;
+  column-gap: 16px;
+}
+.official:only-child img { grid-row: 1 / 4; }
+.official:only-child span, .official:only-child b { grid-column: 2; }
+.official:only-child b { justify-self: start; padding-inline: 8px; }
+.official.featured { box-shadow: 0 0 0 2px #ffcf7b, inset 0 0 0 3px #9c3621, 0 4px 10px #02132288; }
+.assignment { margin: 14px 0 0; text-shadow: 0 1px 3px black; }
+.hand-title { margin: clamp(15px, 3.3svh, 34px) 0 12px; text-shadow: 0 2px 4px #061521; }
+.hand-title span { font-size: 14px; flex-shrink: 0; }
+.card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 9px; }
+.phone button.goods-card {
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-shadow: 0 1px 4px #000;
+  line-height: 1.15;
+  font-size: clamp(15px, 4.2vw, 18px);
+}
+.goods-card img {
+  width: 100%;
+  aspect-ratio: 5 / 7;
+  border-radius: 6%;
+  box-shadow: 0 3px 7px #03101b99;
+}
+.goods-card:active img { outline: 2px solid #ffda8a; }
+.phone footer { margin-top: 22px; color: #ffdeb0; font-size: 14px; letter-spacing: .05em; }
+.phone footer strong { letter-spacing: .12em; }
+.phone dialog {
+  width: min(92vw, 390px);
+  max-height: 96svh;
+  padding: 0;
+  color: #402316;
+  border: 3px solid #66391f;
+  outline: 1px solid #e8bc76;
+  border-radius: 8px;
+  background: linear-gradient(115deg, #ffefc9, #fae7be 65%, #efd3a2);
+}
+.phone dialog::backdrop { background: #011120e0; }
+.detail-body { padding: 14px; }
+.detail-body img { margin: 10px auto; width: min(100%, 39svh); display: block; border-radius: 6%; }
+.detail-body p { margin: 5px 0; }
+.detail-body ul { list-style: none; padding: 0; margin-bottom: 0; }
+.detail-body li { display: flex; justify-content: space-between; text-align: left; gap: 8px; padding: 12px 0; font-size: 18px; border-top: 1px solid #b5824680; }
+.detail-body strong { flex-shrink: 0; font-size: 17px; }
+@media (max-width: 375px) {
+  .official span, .official b { font-size: 13px; }
+  .official strong { font-size: 18px; }
+}
+@media (max-height: 720px) {
+  main.phone { padding-top: 10px; }
+  .phone h1 { font-size: 36px; }
+  .hand-title { margin: 12px 0 8px; }
+  .hand-title h2 { font-size: 27px; }
+  .card-grid { row-gap: 10px; }
+  .official { padding: 6px 8px; }
+  .phone footer { margin-top: 12px; }
+  .official:only-child { grid-template-columns: 65px fit-content(60%); }
+  .official span { font-size: 13px; }
+  .officials { margin-top: 8px; }
+}

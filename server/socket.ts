@@ -1,6 +1,7 @@
+import { phoneView } from './phone.ts'
 import type { Server as HttpServer } from 'node:http'
 import type { Http2SecureServer } from 'node:http2'
-import { Server } from 'socket.io'
+import { Server, type Socket } from 'socket.io'
 import { nameKey } from '../src/room.ts'
 import type { LobbyEvents, RoomEvents } from '../src/room'
 import { createRoomStore } from './rooms.ts'
@@ -23,6 +24,13 @@ export function attachRoomServer(server: HttpServer | Http2SecureServer) {
     delete seat.socketId
   }
 
+  function sendPhone(target: Socket<RoomEvents, LobbyEvents, {}, { seat?: Seat }>) {
+    const seat = target.data.seat
+    if (!seat || seat.socketId !== target.id) return
+    const game = rooms.gameFor(seat.room)
+    if (game) target.emit('phoneView', phoneView(game, seat.player.id))
+  }
+
   io.on('connection', socket => {
     function bind(seat: Seat) {
       const { room, receipt } = seat
@@ -35,6 +43,7 @@ export function attachRoomServer(server: HttpServer | Http2SecureServer) {
         socket.join(room.code)
         socket.to(room.code).emit('rosterChanged', room)
       }
+      sendPhone(socket)
       return { room, seat: receipt }
     }
 
@@ -76,9 +85,18 @@ export function attachRoomServer(server: HttpServer | Http2SecureServer) {
       const seat = socket.data.seat
       if (!seat?.receipt.isHost) return reply({ error: 'Only the host can start the game.' })
       const { room } = seat
-      if (room.gameId) return reply({ room })
+      if (room.gameId) {
+        sendPhone(socket)
+        return reply({ room })
+      }
       const result = rooms.start(room)
-      if ('room' in result) socket.to(room.code).emit('rosterChanged', room)
+      if ('room' in result) {
+        socket.to(room.code).emit('rosterChanged', room)
+        for (const id of io.sockets.adapter.rooms.get(room.code) ?? []) {
+          const peer = io.sockets.sockets.get(id)
+          if (peer?.data.seat?.room === room) sendPhone(peer)
+        }
+      }
       reply(result)
     })
 

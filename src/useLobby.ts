@@ -1,3 +1,4 @@
+import type { PhoneView } from './phone'
 import { useEffect, useState } from 'react'
 import { io, type Socket } from 'socket.io-client'
 import type { LobbyEvents, RoomEvents, RoomResult, RoomView, SeatChange, SeatResult } from './room'
@@ -9,6 +10,7 @@ const timeout = 5000
 
 export function useLobby() {
   const [room, setRoom] = useState<RoomView>()
+  const [phone, setPhone] = useState<PhoneView>()
   const [isHost, setHost] = useState(false)
   const [pending, setPending] = useState(false)
   const [ready, setReady] = useState(false)
@@ -18,6 +20,7 @@ export function useLobby() {
     if ('error' in result) {
       forget()
       setRoom(undefined)
+      setPhone(undefined)
       setError(result.error)
       return
     }
@@ -56,17 +59,20 @@ export function useLobby() {
     function removed() {
       forget()
       setRoom(undefined)
+      setPhone(undefined)
       setError('The host removed you from this room.')
     }
     function replaced() {
       forget(true)
       setRoom(undefined)
+      setPhone(undefined)
       setError('Your seat is open in another tab.')
     }
     socket.on('connect', connected)
     socket.on('connect_error', offline)
     socket.on('removed', removed)
     socket.on('rosterChanged', setRoom)
+    socket.on('phoneView', setPhone)
     socket.on('replaced', replaced)
     socket.on('disconnect', offline)
     socket.connect()
@@ -74,6 +80,7 @@ export function useLobby() {
       socket.off('connect', connected)
       socket.off('connect_error', offline)
       socket.off('rosterChanged', setRoom)
+      socket.off('phoneView', setPhone)
       socket.off('removed', removed)
       socket.off('replaced', replaced)
       socket.off('disconnect', offline)
@@ -116,5 +123,5 @@ export function useLobby() {
     return submit(async () => updateRoom(await socket.timeout(timeout).emitWithAck('startGame')))
   }
 
-  return { room, isHost, pending, ready, error, setError, enterRoom, manageSeats, startGame }
+  return { room, phone, isHost, pending, ready, error, setError, enterRoom, manageSeats, startGame }
 }

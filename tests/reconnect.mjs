@@ -100,15 +100,23 @@ try {
     await host.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
   }
   async function checkStarted(page) {
-    await page.getByText('Game started', { exact: true }).waitFor()
-    await checkRoster(page)
+    await page.locator('.phone').waitFor()
+    assert.equal(await page.locator('.phase h1').innerText(), 'Discard')
+    assert.equal(await page.locator('.phone footer strong').innerText(), code)
+    assert.equal(await page.locator('.goods-card').count(), 6)
+    assert.equal(await page.locator('.official').count(), 1)
     assert.equal(await page.locator('select, button.remove, button.start').count(), 0)
   }
   for (const page of [host, returned, third]) await checkStarted(page)
+  const hand = p => p.locator('.goods-card').allTextContents()
+  const before = await hand(host)
+  const thirdHand = await hand(third)
   await host.reload()
   await checkStarted(host)
+  assert.deepEqual(await hand(host), before)
   await third.reload()
   await checkStarted(third)
+  assert.deepEqual(await hand(third), thirdHand)
   console.log('Passed: status spacing, reconnect, Start eligibility, double tap and locked roster.')
 } finally {
   await browser?.close()
