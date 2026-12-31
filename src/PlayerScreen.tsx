@@ -22,8 +22,8 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
   const [detail, setDetail] = useState<GoodId | 'balances' | 'confirm'>()
   const [draft, setDraft] = useState<string[]>([])
   const official = view.merchantIds.length > 0
-  const locked = view.confirmedIds !== undefined
-  const selected = view.confirmedIds ?? draft
+  const locked = view.ownDiscard !== undefined
+  const selected = view.waiting ? view.ownDiscard?.map(({ slot }) => view.hand[slot].id) ?? draft : []
   const canChoose = !official && !locked && !blocked
   const ready = view.readyOfficials.includes(view.playerId)
   const partner = view.officials.find(o => !view.readyOfficials.includes(o.id))
@@ -95,6 +95,7 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
               const label = goods.find(g => g.id === good)!.name
               return (
                 <HandCard key={id} src={image(good)} label={label} position={i + 1}
+                  redrawn={!view.waiting && view.ownDiscard?.some(d => d.slot === i)}
                   selected={selected.includes(id)} onTap={canChoose ? () => toggle(id) : undefined} onEnlarge={() => setDetail(good)} />
               )
             })}

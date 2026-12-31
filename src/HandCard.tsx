@@ -5,11 +5,12 @@ type Props = {
   label: string
   position: number
   selected: boolean
+  redrawn?: boolean
   onTap?: () => void
   onEnlarge: () => void
 }
 
-export function HandCard({ src, label, position, selected, onTap, onEnlarge }: Props) {
+export function HandCard({ src, label, position, selected, redrawn, onTap, onEnlarge }: Props) {
   const press = useRef<{ x: number; y: number; timer: number } | null>(null)
   const skipClick = useRef(false)
 
@@ -33,7 +34,8 @@ export function HandCard({ src, label, position, selected, onTap, onEnlarge }: P
 
   return (
     <button type="button" className="goods-card"
-      aria-label={label + ', card ' + position}
+      aria-label={label + ', card ' + position + (redrawn ? ', newly drawn' : '')}
+      data-redrawn={redrawn || undefined}
       aria-description={onTap ? 'Space to select, Enter to enlarge' : 'Enter to enlarge'}
       aria-pressed={onTap ? selected : undefined}
       data-selected={selected || undefined}

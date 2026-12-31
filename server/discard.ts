@@ -1,5 +1,27 @@
 import type { DiscardRequest } from '../src/phone.ts'
 import { verifyGame, type Game } from './game.ts'
+import { shuffled } from './shuffle.ts'
+
+function recycleIfEmpty(game: Game) {
+  if (!game.drawPile.length && game.discardPile.length) {
+    game.drawPile = shuffled(game.discardPile)
+    game.discardPile = []
+  }
+}
+
+// Resolve once in roster order, never in the order confirmations arrived.
+// All batches enter the pile first, so even an empty deck can cover the exchange.
+function exchangeCards(game: Game) {
+  const swaps = game.players.flatMap(player =>
+    (game.discardChoices.get(player.id) ?? []).map(({ card, slot }) => ({ player, card, slot })))
+
+  game.discardPile.push(...swaps.map(swap => swap.card))
+  recycleIfEmpty(game)
+  for (const { player, slot } of swaps) {
+    player.hand[slot] = game.drawPile.pop()!
+    recycleIfEmpty(game)
+  }
+}
 
 // Only the authenticated seat can commit. A retry can acknowledge, never revise.
 export function confirmDiscard(game: Game, playerId: string, request: DiscardRequest) {
@@ -17,17 +39,17 @@ export function confirmDiscard(game: Game, playerId: string, request: DiscardReq
   }
   const previous = game.discardChoices.get(playerId)
   if (previous) {
-    if (previous.length === ids.length && previous.every(card => ids.includes(card.id))) {
+    if (previous.length === ids.length && previous.every(({ card }) => ids.includes(card.id))) {
       return { changed: false }
     }
     return { error: 'Your choice is already confirmed.' }
   }
   if (game.phase !== 'Discard') return { error: 'The discard phase has ended.' }
-  const selected = player.hand.filter(card => ids.includes(card.id))
+  const selected = player.hand.flatMap((card, slot) => ids.includes(card.id) ? [{ card, slot }] : [])
   if (selected.length !== ids.length) return { error: 'Choose cards from your hand.' }
 
-  // Only commit the choice. The cards remain in hand until exchange resolution.
   game.discardChoices.set(playerId, selected)
+  if (game.discardChoices.size === game.players.length - officials.length) exchangeCards(game)
   verifyGame(game)
   return { changed: true }
 }

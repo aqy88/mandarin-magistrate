@@ -19,7 +19,7 @@ export function phoneView(game: Game, playerId: string): PhoneView {
   const discardReport = official && waiting === 0
     ? game.players.flatMap(({ id }) => {
         const batch = game.discardChoices.get(id)
-        return batch ? [{ playerId: id, goods: batch.map(card => card.good) }] : []
+        return batch ? [{ playerId: id, goods: batch.map(({ card }) => card.good) }] : []
       })
     : undefined
   return {
@@ -31,7 +31,7 @@ export function phoneView(game: Game, playerId: string): PhoneView {
     ownDeclaration: ownDeclaration && { good: ownDeclaration.good, cardIds: [...ownDeclaration.cardIds] },
     declarationsLeft,
     claims,
-    confirmedIds: game.discardChoices.get(playerId)?.map(card => card.id),
+    ownDiscard: game.discardChoices.get(playerId)?.map(({ card, slot }) => ({ good: card.good, slot })),
     waiting,
     discardReport,
     hand: player.hand.map(({ id, good }) => ({ id, good })),

@@ -131,6 +131,9 @@ try {
   const prior = await Promise.all(pages.map(hand))
   for (const [i, p] of merchants.entries()) {
     if (i === merchants.length - 1) {
+      assert.deepEqual(await Promise.all(pages.map(hand)), prior)
+      assert.equal(await merchants[0].locator('.goods-card[data-selected]').count(), 1)
+      assert.equal(await merchants[0].locator('.goods-card[data-redrawn]').count(), 0)
       for (const official of pages.filter(page => !merchants.includes(page))) {
         await official.getByText('Waiting for 1 merchant', { exact: true }).waitFor()
         assert.ok(await official.getByRole('button', { name: 'Process Declarations' }).isDisabled())
@@ -144,16 +147,22 @@ try {
   }
   for (const p of pages) {
     await p.getByText('All merchants confirmed discards.').waitFor()
-    assert.equal(await p.locator('.goods-card[data-selected]').count(), Number(p === merchants[0]))
+    assert.equal(await p.locator('.goods-card[data-selected]').count(), 0)
+    assert.equal(await p.locator('.goods-card[data-redrawn]').count(), Number(p === merchants[0]))
     assert.equal(await p.locator('.phase h1').innerText(), 'Discard Phase')
   }
-  assert.deepEqual(await Promise.all(pages.map(hand)), prior)
+  const after = await Promise.all(pages.map(hand))
+  for (const [i, p] of pages.entries()) {
+    const start = p === merchants[0] ? 1 : 0
+    assert.deepEqual(after[i].slice(start), prior[i].slice(start))
+  }
   for (const p of new Set([host, merchants[0]])) {
     await p.reload()
     await p.getByText('All merchants confirmed discards.').waitFor()
-    assert.deepEqual(await hand(p), prior[pages.indexOf(p)])
+    assert.deepEqual(await hand(p), after[pages.indexOf(p)])
     assert.equal(await p.locator('.confirm-discard').isDisabled(), merchants.includes(p))
-    assert.equal(await p.locator('.goods-card[data-selected]').count(), Number(p === merchants[0]))
+    assert.equal(await p.locator('.goods-card[data-selected]').count(), 0)
+    assert.equal(await p.locator('.goods-card[data-redrawn]').count(), Number(p === merchants[0]))
   }
   const [first, second] = pages.filter(p => !merchants.includes(p))
   const processButton = p => p.getByRole('button', { name: 'Process Declarations' })
@@ -170,7 +179,9 @@ try {
   }
   for (const [i, p] of merchants.entries()) {
     const confirm = p.getByRole('button', { name: 'Confirm Declaration' })
-    assert.equal(await p.locator('.packing .goods-card').count(), i ? 6 : 5)
+    assert.equal(await p.locator('.packing .goods-card').count(), 6)
+    assert.deepEqual(await hand(p), after[pages.indexOf(p)])
+    assert.equal(await p.locator('.packing [data-redrawn]').count(), i ? 0 : 1)
     assert.ok(await confirm.isDisabled())
     await p.locator('.goods-card').first().tap()
     await p.getByRole('button', { name: 'Tea', exact: true }).tap()
@@ -196,7 +207,7 @@ try {
   await merchants[0].reload()
   await merchants[0].getByText('All merchants confirmed declarations.').waitFor()
   assert.equal(await merchants[0].locator('.personal strong').innerText(), '1 Tea')
-  console.log('Passed: six private phones, warehouses, hold, discards, joint readiness, claims and reload.')
+  console.log('Passed: six private phones, warehouses, hold, discard and redraw, joint readiness, claims and reload.')
 } finally {
   await browser?.close()
   await server.close()

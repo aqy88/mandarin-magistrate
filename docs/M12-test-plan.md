@@ -1,13 +1,13 @@
 # M12 test plan · Private phone views
 
-The first screen after Start shows Round 1 and **Discard Phase**. This build stops after the simultaneous reveal of declarations. No exchange, inspection or settlement takes place.
+The first screen after Start shows Round 1 and **Discard Phase**. This build stops after the simultaneous reveal of declarations. Discard and redraw are live. Inspection and settlement are still pending.
 
 ## Quick check on one phone
 
 1. Run `npm ci` in the repository. For a laptop browser, run `npm run dev` and open [the developer room](http://localhost:5173/dev-room), using the port Vite prints.
 2. To test a physical phone, connect it and the laptop to the same trusted Wi-Fi. Run `npm run dev -- --host` on the laptop and open the **Network** URL printed by Vite on the phone. Append `/dev-room` to the URL. Stop Vite with Ctrl+C when finished.
 3. Choose six seats, start as Andy and tap **Preview phone**. Check that Alex is Magistrate, Sam is Sub-Magistrate and Sam has the red **Your Inspector** label. It should overlap the lower border while both portraits and names stay aligned.
-4. Read the two rows from left to right. Expect Camphor, Tea, Camphor, then Silk, Camphor, Opium. Hold Opium for about half a second. Check that the artwork and Close button appear without extra captions. Close it and verify the hand is unchanged.
+4. Read the two rows from left to right. Expect Camphor, Tea, Camphor, then Silk, Camphor, Opium. Hold Opium for about half a second. Look for the open brass tin, glossy dark paste, pipe, value 7 and penalty 4. Check that the Close button appears without extra captions. Close it and verify the hand is unchanged.
 5. Tap **Warehouses** under the silver count. Verify that the list starts directly with the players, each with 50 silver. Check **(You)** beside Andy. Tap any row and verify the empty inventory. Close the modal.
 6. Tap **Back to developer room**, choose another seat under **View as** and preview again. Use the table below. The room uses schedule seed 42 and deck seed 11. [All expected hands](M11-test-plan.md) are available for comparison.
 
@@ -20,25 +20,26 @@ The first screen after Start shows Round 1 and **Discard Phase**. This build sto
 | Lily | Merchant | Sam is your inspector |
 | Alex | Magistrate | You are to inspect Mei and Lin. |
 
-## Discard choices
+## Discard and redraw
 
 1. Preview Andy at six seats. Tap Tea once for a gold outline and again to remove it. Try the same with a mouse. Select one Camphor and check that its two duplicates stay unmarked.
 2. Hold a selected card with a finger or mouse and release. On iPhone, check for any blue selection tint, drag preview or image menu. Close the enlarged view. Its gold outline should remain. Try an unselected card too. Scrolling across a card should neither select nor enlarge it. With a keyboard, use Space to toggle and Enter to enlarge.
-3. Mark five cards and try a sixth. Only five should have gold outlines. Tap **Confirm Discard**, verify the five thumbnails and choose **No**. The selection should still be editable. Change it, reopen the prompt and choose **Yes**. Expect **Confirmed**, a locked selection and a wait for three merchants.
+3. Mark five cards and try a sixth. Only five should have gold outlines. Tap **Confirm Discard**, verify the five thumbnails and choose **No**. The selection should still be editable. For a repeatable check, select only cards 2–5 (Tea, Camphor, Silk, Camphor). Reopen the prompt and choose **Yes**. Expect **Confirmed**, a locked selection and a wait for three merchants.
 4. Return to the developer room. Check that the draw pile still has 168 cards and the discard pile has zero. Preview Alex and Sam. Both should have gray hands and disabled **Process Declarations** buttons. Holding still shows the full-color card. Tapping cannot select it.
 5. Preview Lin, Mei and Lily in turn. With nothing selected, choose **Keep All** and confirm with **Yes**. Before Lily confirms, both officials should still have gray buttons. After she confirms, check for **All merchants confirmed discards.**
-6. As Alex, tap **Process Declarations**. The button should lock and the status should name Sam. Check that Andy is still on **Discard Phase**. As Sam, tap **Process Declarations**. Every seat now shows **Declaration Phase**.
+6. Switch to Andy. Under **Opening deal**, verify 164 draw, 4 discard, six cards each and 300 silver total. **Deck composition** should still show 204 unique cards. Preview Andy. Expect Camphor, Tea, Tea, Silk, Tea, Opium. Only cards 2–5 should show **New** and all gold outlines should clear. Two replacements have the same artwork as before. The other players’ hands should be unchanged.
+7. As Alex, tap **Process Declarations**. The button should lock and the status should name Sam. Check that Andy is still on **Discard Phase**. As Sam, tap **Process Declarations**. Every seat now shows **Declaration Phase**.
 
 ## Warehouse samples
 
-1. At six seats after Start, tap **Load sample warehouses** in the developer room. You can do this independently of discards. With the seeded deal the draw pile will drop from 168 to 131. The deck inspector should still count 204 unique cards.
+1. At six seats after Start, tap **Load sample warehouses** in the developer room. You can do this independently of discards. The samples move 37 cards out of the draw pile, leaving 131 before exchanges or 127 after the four-card example above. The deck inspector should still count 204 unique cards.
 2. Preview Andy. Make a selection, then tap **Warehouses** and your own row. Verify 21 face-up cards, including Tea ×12, and eight face-down cards. Scroll inside the ledger. You should see Tea ×1, Salt ×3, Opium ×2, Guns ×1 and Christian Literature ×1 in the face-down group. Check that two-digit badges fit on one line.
 3. Tap the right arrow to Lin. Expect five visible cards and one ship back marked ×3. Advance to Mei for the empty state. Use **All players** to return to the list. Closing should preserve your selection.
 4. Preview Lin, then open Andy's warehouse. Only the face-up goods and a single ship back marked ×8 should appear. Both officials get this same view. Reset clears all sample goods.
 
 ## Declarations
 
-1. As Andy, pack at least one remaining card. Marked discards should be unavailable and there are no redraws yet. Choose Silk even if the crate contains no Silk. Check the automatic count. Browsing warehouses should preserve the selection and label.
+1. As Andy, verify that all six cards are available. Pack one of the new Tea cards and choose Silk. The discard line should still read **Tea · Camphor × 2 · Silk**. Check the automatic count. Browsing warehouses should preserve the selection and label.
 2. Tap **Confirm Declaration**. Andy's phone should show the claim and his discards, with no crate contents on that screen. Confirm as Lin and Mei. Verify that the officials still see no claims.
 3. As Lily, pack all six and declare Tea. After confirmation, each merchant sees all claims but only their own discard summary. Alex and Sam see all four claims with the corresponding discards and their two inspection assignments identified.
 4. Reset to three seats. Confirm as Andy and Mei. Lin's **Process Declarations** alone opens the next phase. Porcelain must be absent.
@@ -58,7 +59,7 @@ Use the root URL with independent devices or browser profiles. Tabs in one profi
 3. At three seats both merchants report to the same official. At six seats both portraits appear and each official handles two different merchants. Compare the **Your Inspector** labels with the two officials' lists.
 4. Check that the balances list agrees across devices. Refresh the host and a guest. Each should keep the same cards in the same order, inspector and balance.
 5. Close a guest tab. Other phones should mark the guest offline. Rejoin on the original browser with the same room code and name. Confirm the original hand returns. A separate browser profile with the same name and code cannot reclaim that seat.
-6. Confirm a selection on one merchant phone and refresh it. Only that phone should show its locked outlines. Confirm the remaining merchants. All phones should stay on **Discard Phase** until the officials proceed. At six seats, refresh the first official after they proceed and check that they still wait for the second. After revealing claims, refresh a merchant and verify their own claim and discards reappear.
+6. Confirm a selection on one merchant phone and refresh it. Only that phone should show its locked outlines. Confirm the remaining merchants. Check for **New** on replacements only. Refresh again and verify the same six cards in the same positions, with no extra draw. All phones should stay on **Discard Phase** until the officials proceed. At six seats, refresh the first official after they proceed and check that they still wait for the second. After revealing claims, refresh a merchant and verify their own claim and discards reappear.
 
 ## Automated checks
 

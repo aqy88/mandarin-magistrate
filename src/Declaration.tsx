@@ -29,8 +29,7 @@ export function Declaration({ room, view, blocked, onPhase, enlarge }: Props) {
   const [packed, setPacked] = useState<string[]>([])
   const [label, setLabel] = useState<GoodId>()
   const { ownDeclaration, claims, discardReport, declarationsLeft } = view
-  const kept = view.hand.filter(c => !view.confirmedIds?.includes(c.id))
-  const discarded = view.hand.filter(c => view.confirmedIds?.includes(c.id)).map(c => c.good)
+  const discarded = view.ownDiscard?.map(d => d.good) ?? []
   const waiting = 'Waiting for ' + declarationsLeft + (declarationsLeft === 1 ? ' declaration' : ' declarations')
   const name = (id: string) => room.players.find(p => p.id === id)!.name
 
@@ -42,8 +41,9 @@ export function Declaration({ room, view, blocked, onPhase, enlarge }: Props) {
           <div className="gestures"><span>Tap to Pack</span><span>Hold to Enlarge</span></div>
         </div>
         <div className="card-grid">
-          {kept.map(({ id, good }, i) => (
+          {view.hand.map(({ id, good }, i) => (
             <HandCard key={id} src={image(good)} label={goodName(good)} position={i + 1}
+              redrawn={view.ownDiscard?.some(d => d.slot === i)}
               selected={packed.includes(id)} onEnlarge={() => enlarge(good)}
               onTap={blocked ? undefined : () => setPacked(ids =>
                 ids.includes(id) ? ids.filter(other => other !== id) : [...ids, id])} />

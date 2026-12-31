@@ -116,6 +116,7 @@ main.phone {
 .hand-title span { font-size: 14px; flex-shrink: 0; }
 .card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 9px; }
 .phone button.goods-card {
+  position: relative;
   padding: 0;
   margin: 0;
   border: none;
@@ -169,6 +170,21 @@ main.phone {
   outline: 3px solid #ffcf57;
   outline-offset: 1px;
   box-shadow: 0 0 12px #ffc554a6;
+}
+.phone .goods-card[data-redrawn]::after {
+  content: 'New';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -25%);
+  padding: 2px 7px;
+  border: 1px solid #ffe3a7;
+  border-radius: 4px;
+  background: #125242;
+  color: #fff9e8;
+  font: 700 13px/1.1 system-ui, sans-serif;
+  box-shadow: 0 2px 4px #12090099;
+  pointer-events: none;
 }
 .inactive .goods-card img { filter: grayscale(1) brightness(.78); }
 .discard-actions p { margin: 0 0 8px; font-size: 15px; }

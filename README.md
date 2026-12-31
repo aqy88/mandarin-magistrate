@@ -2,7 +2,7 @@
 
 ## Private phones, warehouses and declarations
 
-[Run the M12 phone test plan](docs/M12-test-plan.md) to check private hands, inspector assignments, card enlargement, warehouses, silver balances and the transition from discards to declarations.
+[Run the M12 phone test plan](docs/M12-test-plan.md) to check private hands, inspector assignments, card enlargement, warehouses, silver balances, discards, redraws and declarations.
 
 [Run the M11 test plan](docs/M11-test-plan.md) to verify every starting hand, balance, pile and retry.
 
@@ -66,9 +66,13 @@ The server keeps rooms and reservations in memory until restart. Closing the hos
 3. Restore the guest's seat and double-tap **Start Game**. Each phone shows **Round 1** and **Discard Phase** with its own six cards. The server creates one game and locks the roster and table size.
 4. Refresh the host and a guest. Both return to the same game. The size selector and removal buttons stay hidden. A new player cannot join.
 
-Tap or click up to five cards to toggle their gold outlines. Hold a card to enlarge it. Merchants choose **Confirm Discard** or **Keep All** and review the choice before locking it in. Officials can enlarge their cards. Once all merchants confirm, each official taps **Process Declarations**. At six seats, the second official's tap moves everyone into **Declaration Phase**.
+Tap or click up to five cards to toggle their gold outlines. Hold a card to enlarge it. Merchants choose **Confirm Discard** or **Keep All** and review the choice before locking it in. Officials can enlarge their cards but cannot discard.
 
-Merchants select one to six kept cards and a legal label. The count is automatic. **Confirm Declaration** locks the choice. The merchant's phone shows its claim and discards together. When everyone confirms, claims appear together. Officials can compare all claims with discards. Other merchants only see their own discards. This preview stops before inspection. There is no exchange yet, so marked discards are unavailable for packing and no replacements are dealt.
+The last merchant to confirm triggers a single exchange for the table. The server puts all discards into the pile, then replaces the chosen cards in seat order. Kept cards stay in their slots. Each replacement is marked **New**, even when it shows the same good. The server reshuffles the discard pile if the draw pile runs out. Each merchant’s discard record survives the reshuffle.
+
+Each official then taps **Process Declarations**. At six seats, the second official's tap moves everyone into **Declaration Phase**.
+
+Merchants select one to six cards from their refreshed hand and choose a legal label. The count is automatic. **Confirm Declaration** locks the choice. The merchant's phone shows its claim and discards together. When everyone confirms, claims appear together. Officials can compare all claims with discards. Other merchants only see their own discards. This preview stops before inspection.
 
 Tap **Warehouses** under the silver count and choose any name. For populated examples in `/dev-room`, start the game, tap **Load sample warehouses**, then **Preview phone**. Compare Andy, Lin and Mei. This moves undealt cards into the test warehouses, preserving the opening hands. **Reset** clears the samples. Ordinary rooms start empty.
 

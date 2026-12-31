@@ -120,6 +120,16 @@ try {
     await button('Confirmed').waitFor()
     await button('Back to developer room').tap()
   }
+  await view.selectOption('0')
+  await page.locator('.deal summary').tap()
+  await page.getByText('Draw pile 164 · Discard pile 4 · 300 silver').waitFor()
+  assert.equal(await page.locator('.deal .hand').innerText(), 'Camphor · Tea · Tea · Silk · Tea · Opium')
+  await page.locator('.deal summary').tap()
+  await button('Preview phone').tap()
+  assert.equal(await marked.count(), 0)
+  assert.deepEqual(await cards.evaluateAll(nodes => nodes.map(n => n.hasAttribute('data-redrawn'))),
+    [false, true, true, true, true, false])
+  await button('Back to developer room').tap()
   await view.selectOption('3')
   await button('Preview phone').tap()
   await button('Process Declarations').tap()
@@ -135,7 +145,8 @@ try {
   for (const seat of ['0', '1', '2', '4']) {
     await view.selectOption(seat)
     await button('Preview phone').tap()
-    await cards.first().tap()
+    assert.equal(await cards.count(), 6)
+    await cards.nth(1).tap()
     await button('Silk').tap()
     if (seat === '0') {
       await page.locator('.purse').tap()

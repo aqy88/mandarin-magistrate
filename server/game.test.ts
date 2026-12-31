@@ -71,7 +71,7 @@ it.each(tableSizes)('reproduces the %i-seat developer deal after reset and retry
   expect(run()).toEqual(run())
 })
 
-it.each(tableSizes)('locks private choices once at %i seats without exchanging cards', capacity => {
+it.each(tableSizes)('exchanges once after the final private choice at %i seats', capacity => {
   const { game } = start(capacity)
   const before = structuredClone(game)
   const { assignments } = game.schedule[0]
@@ -98,25 +98,96 @@ it.each(tableSizes)('locks private choices once at %i seats without exchanging c
     const view = phoneView(game, player.id)
     expect(view.discardReport).toBeUndefined()
     expect(view.waiting).toBe(merchants.length - 1)
-    expect(view.confirmedIds).toEqual(player.id === id ? choice.cardIds : undefined)
+    expect(view.ownDiscard).toEqual(player.id === id
+      ? player.hand.slice(0, 5).map(({ good }, slot) => ({ good, slot })) : undefined)
   }
   for (const other of merchants.slice(1)) {
+    expect(game).toEqual({ ...before, discardChoices: game.discardChoices })
     expect(confirmDiscard(game, other, keep)).toEqual({ changed: true })
-    expect(phoneView(game, other).confirmedIds).toEqual([])
+    expect(phoneView(game, other).ownDiscard).toEqual([])
   }
   expect(phoneView(game, id).waiting).toBe(0)
-  const report = game.players.filter(p => merchants.includes(p.id)).map(p => ({
+  const report = before.players.filter(p => merchants.includes(p.id)).map(p => ({
     playerId: p.id,
     goods: p.id === id ? p.hand.slice(0, 5).map(c => c.good) : [],
   }))
   for (const a of assignments) expect(phoneView(game, a.magistrate).discardReport).toEqual(report)
   for (const merchant of merchants) expect(phoneView(game, merchant).discardReport).toBeUndefined()
-  expect(game).toEqual({ ...before, discardChoices: game.discardChoices })
+  const originalHand = before.players.find(p => p.id === id)!.hand
+  expect(game.discardPile).toEqual(originalHand.slice(0, 5))
+  expect(game.drawPile).toEqual(before.drawPile.slice(0, -5))
+  expect(phoneView(game, id).hand).toEqual([...before.drawPile.slice(-5).reverse(), originalHand[5]])
+  expect(game.players.filter(p => p.id !== id)).toEqual(before.players.filter(p => p.id !== id))
+  const after = structuredClone(game)
+  expect(confirmDiscard(game, merchants.at(-1)!, keep)).toEqual({ changed: false })
+  expect(confirmDiscard(game, id, choice)).toEqual({ changed: false })
+  expect(confirmDiscard(game, id, keep)).toHaveProperty('error')
+  expect(game).toEqual(after)
+  verifyGame(game)
+})
+
+it('deals by seat and hand slot even when the players confirm and tap in reverse order', () => {
+  const { game } = start(6)
+  const officials = game.schedule[0].assignments.map(a => a.magistrate)
+  const merchants = game.players.filter(p => !officials.includes(p.id))
+  const top = game.drawPile.slice(-8).reverse()
+  const hands = merchants.map(p => [...p.hand])
+  for (const p of [...merchants].reverse()) {
+    expect(confirmDiscard(game, p.id, {
+      gameId: game.id, round: 1, cardIds: [p.hand[4].id, p.hand[1].id],
+    })).toEqual({ changed: true })
+  }
+  expect(game.discardPile).toEqual(hands.flatMap(h => [h[1], h[4]]))
+  for (const [i, { hand }] of merchants.entries()) {
+    const h = hands[i]
+    expect(hand).toEqual([h[0], top[2 * i], h[2], h[3], top[2 * i + 1], h[5]])
+  }
+  verifyGame(game)
+})
+
+it('leaves hands and piles untouched when all merchants keep all', () => {
+  const { game } = start(3)
+  const before = structuredClone(activeCards(game))
+  for (const id of game.schedule[0].assignments[0].merchants) {
+    expect(confirmDiscard(game, id, { gameId: game.id, round: 1, cardIds: [] })).toEqual({ changed: true })
+  }
+  expect(activeCards(game)).toEqual(before)
+  expect(game.discardPile).toEqual([])
+})
+
+it.each([0, 1, 4])('recycles with %i draws left and preserves the report and packing rights', remaining => {
+  const { game } = start(3)
+  const { magistrate } = game.schedule[0].assignments[0]
+  const official = game.players.find(p => p.id === magistrate)!
+  const [first, second] = game.players.filter(p => p !== official)
+  // Simulate older rounds with one previous discard and most stock already stored.
+  game.discardPile.push(game.drawPile.shift()!)
+  official.warehouse.faceUp.push(...game.drawPile.splice(0, game.drawPile.length - remaining))
+  const top = [...game.drawPile].reverse()
+  const discarded = first.hand.slice(0, 4)
+  const base = { gameId: game.id, round: 1 }
+  const choice = { ...base, cardIds: discarded.map(c => c.id) }
+  confirmDiscard(game, second.id, { ...base, cardIds: [] })
+  confirmDiscard(game, first.id, choice)
+  expect(first.hand.slice(0, remaining)).toEqual(top)
+  expect(game.drawPile).toHaveLength(remaining + 1)
+  expect(game.discardPile).toEqual([])
+  expect(phoneView(game, magistrate).discardReport).toEqual([
+    { playerId: first.id, goods: discarded.map(c => c.good) }, { playerId: second.id, goods: [] },
+  ])
+  expect(phoneView(game, first.id).ownDiscard?.map(d => d.good)).toEqual(discarded.map(c => c.good))
+  expect(phoneView(game, second.id).ownDiscard).toEqual([])
+  if (remaining < 4) expect(first.hand.some(c => choice.cardIds.includes(c.id))).toBe(true)
+  expect(advanceDeclarations(game, magistrate, { ...base, type: 'processDeclarations' })).toEqual({ changed: true })
+  expect(confirmDiscard(game, first.id, choice)).toEqual({ changed: false })
+  expect(advanceDeclarations(game, first.id, {
+    ...base, type: 'declare', cardIds: first.hand.map(c => c.id), good: 'tea',
+  })).toEqual({ changed: true })
+  verifyGame(game)
 })
 
 it.each(tableSizes)('requires every official and reveals only completed claims at %i seats', capacity => {
   const { game } = start(capacity)
-  const original = structuredClone(activeCards(game))
   const officials = game.schedule[0].assignments.map(a => a.magistrate)
   const merchants = game.players.filter(p => !officials.includes(p.id))
   const [first, second] = merchants
@@ -130,6 +201,7 @@ it.each(tableSizes)('requires every official and reveals only completed claims a
   for (const p of merchants) {
     confirmDiscard(game, p.id, { ...base, cardIds: p === first ? [discarded] : [] })
   }
+  const original = structuredClone(activeCards(game))
   expect(advanceDeclarations(game, first.id, proceed)).toHaveProperty('error')
   expect(advanceDeclarations(game, officials[0], { ...proceed, round: 2 })).toHaveProperty('error')
   for (const id of officials) {

@@ -18,7 +18,7 @@ export type PhoneView = {
   ownDeclaration?: { cardIds: string[]; good: GoodId }
   declarationsLeft: number
   claims?: { playerId: string; count: number; good: GoodId }[]
-  confirmedIds?: string[]
+  ownDiscard?: { good: GoodId; slot: number }[]
   waiting: number
   discardReport?: { playerId: string; goods: GoodId[] }[]
   hand: { id: string; good: GoodId }[]

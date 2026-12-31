@@ -313,3 +313,35 @@ it('restores the same hand to the replacement socket and retires the old one', a
   expect(await start(guest)).toHaveProperty('error')
   expect(received).toEqual([hand])
 })
+
+it('keeps both redraws private and answers a repeated final confirmation with the same hand', async () => {
+  const { host, guest, third } = await fillTable()
+  const clients = [host, guest, third]
+  const views: PhoneView[][] = clients.map(() => [])
+  const opened = clients.map((client, i) => {
+    client.on('phoneView', view => views[i].push(view))
+    return new Promise<PhoneView>(resolve => client.once('phoneView', resolve))
+  })
+  await start(host)
+  const initial = await Promise.all(opened)
+  const [first, last] = [0, 1, 2].filter(i => !initial[i].merchantIds.length)
+  const send = (i: number) => clients[i].timeout(2000).emitWithAck('confirmDiscard', {
+    gameId: initial[i].gameId, round: 1, cardIds: [initial[i].hand[0].id],
+  })
+  const resolved = clients.map(client => new Promise<PhoneView>(resolve => {
+    client.on('phoneView', view => { if (!view.waiting) resolve(view) })
+  }))
+  expect(await send(first)).toEqual({})
+  expect(await Promise.all([send(last), send(last)])).toEqual([{}, {}])
+  const final = await Promise.all(resolved)
+  expect(views[last].at(-1)).toEqual(final[last])
+  for (const i of [first, last]) {
+    expect(final[i].hand.slice(1)).toEqual(initial[i].hand.slice(1))
+    const replacement = final[i].hand[0].id
+    expect(replacement).not.toEqual(initial[i].hand[0].id)
+    expect(final[i].ownDiscard).toEqual([{ slot: 0, good: initial[i].hand[0].good }])
+    for (const [j, received] of views.entries()) {
+      if (j !== i) expect(JSON.stringify(received)).not.toContain(replacement)
+    }
+  }
+})
