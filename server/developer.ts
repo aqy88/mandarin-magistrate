@@ -37,33 +37,34 @@ function stockSamples(game: Game) {
 // Every sample declares Tea, so the same label exercises all three outcomes.
 type Sample = {
   crate: GoodId[]
-  debt?: { silver: number; legal: GoodId[]; hidden: GoodId[]; official?: boolean }
+  account?: { silver: number; legal: GoodId[]; hidden: GoodId[]; official?: boolean }
 }
 const samples: Record<Exclude<InspectionSample, 'dealt'>, Sample> = {
+  bribe: { crate: ['tea', 'tea', 'salt'], account: { silver: 50, legal: ['silk'], hidden: [] } },
   honest: { crate: ['tea', 'tea', 'tea'] },
   salt: { crate: ['tea', 'tea', 'salt'] },
   none: { crate: ['silk', 'salt', 'opium'] },
-  cleared: { crate: ['tea', 'tea', 'salt'], debt: { silver: 0, legal: [], hidden: [] } },
-  mixed: { crate: ['salt', 'salt', 'salt'], debt: { silver: 2, legal: ['silk'], hidden: ['salt'] } },
-  short: { crate: ['salt', 'salt', 'salt'], debt: { silver: 2, legal: ['silk'], hidden: [] } },
-  empty: { crate: ['salt', 'salt', 'salt'], debt: { silver: 0, legal: [], hidden: [] } },
-  official: { crate: ['tea', 'tea', 'tea'], debt: { silver: 1, legal: ['camphor'], hidden: ['salt'], official: true } },
+  cleared: { crate: ['tea', 'tea', 'salt'], account: { silver: 0, legal: [], hidden: [] } },
+  mixed: { crate: ['salt', 'salt', 'salt'], account: { silver: 2, legal: ['silk'], hidden: ['salt'] } },
+  short: { crate: ['salt', 'salt', 'salt'], account: { silver: 2, legal: ['silk'], hidden: [] } },
+  empty: { crate: ['salt', 'salt', 'salt'], account: { silver: 0, legal: [], hidden: [] } },
+  official: { crate: ['tea', 'tea', 'tea'], account: { silver: 1, legal: ['camphor'], hidden: ['salt'], official: true } },
 }
 
-function prepareDebt(game: Game, merchant: Game['players'][number], debt: NonNullable<Sample['debt']>) {
+function prepareAccount(game: Game, merchant: Game['players'][number], account: NonNullable<Sample['account']>) {
   const assignment = game.schedule[0].assignments.find(a => a.merchants.includes(merchant.id))!
   const official = game.players.find(p => p.id === assignment.magistrate)!
-  const payer = debt.official ? official : merchant
+  const payer = account.official ? official : merchant
   // Park the missing coins with an uninvolved seat, keeping the recipient at 50.
-  game.players.find(p => p !== merchant && p !== official)!.silver += payer.silver - debt.silver
-  payer.silver = debt.silver
+  game.players.find(p => p !== merchant && p !== official)!.silver += payer.silver - account.silver
+  payer.silver = account.silver
   function take(good: GoodId) {
     const index = game.drawPile.findIndex(c => c.good === good)
-    if (index < 0) throw new Error('Missing debt sample card: ' + good)
+    if (index < 0) throw new Error('Missing account sample card: ' + good)
     return game.drawPile.splice(index, 1)[0]
   }
-  payer.warehouse.faceUp.push(...debt.legal.map(take))
-  payer.warehouse.faceDown.push(...debt.hidden.map(take))
+  payer.warehouse.faceUp.push(...account.legal.map(take))
+  payer.warehouse.faceDown.push(...account.hidden.map(take))
 }
 
 function setup(capacity: TableSize) {
@@ -120,14 +121,14 @@ function setup(capacity: TableSize) {
     for (const id of game.pendingRedraws) redrawLanded(game, id, round)
     if (sample !== 'dealt') {
       const { hand } = merchants[0]
-      const { crate, debt } = samples[sample]
+      const { crate, account } = samples[sample]
       crateSize = crate.length
       for (const [slot, good] of crate.entries()) {
         const index = game.drawPile.findIndex(card => card.good === good)
         if (index < 0) throw new Error('Missing sample card: ' + good)
         hand[slot] = game.drawPile.splice(index, 1, hand[slot])[0]
       }
-      if (debt) prepareDebt(game, merchants[0], debt)
+      if (account) prepareAccount(game, merchants[0], account)
     }
     for (const [i, player] of merchants.entries()) {
       const cardIds = player.hand.slice(0, i ? 1 : crateSize).map(c => c.id)

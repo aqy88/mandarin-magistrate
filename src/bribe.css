@@ -1,0 +1,26 @@
+.bribe-coins, .bribe-total, .bribe-details .ledger-page p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+}
+.bribe-coins { border-top: 1px solid #ad774a; padding-top: 9px; }
+.bribe-coins small { display: block; font-size: 17px; color: #6b351e; }
+.bribe-coins input {
+  width: 42%;
+  min-height: 44px;
+  border: 1px solid #9e6a39;
+  border-radius: 4px;
+  background: #fff8e2;
+  color: #402316;
+  text-align: center;
+  font-size: 24px;
+}
+.bribe-coins input:focus { outline: 2px solid #8a2818; }
+.bribe-total { padding: 12px 14px; font-size: clamp(18px, 5.5vw, 23px); }
+.bribe-total span { color: #ffe19b; white-space: nowrap; }
+.bribe-details .ledger-page { min-height: 0; padding: 0 8px 0 10%; }
+.bribe-details .ledger-page p { line-height: 30px; font-size: clamp(17px, 5.2vw, 21px); }
+.bribe-details .ledger-page p span:last-child { white-space: nowrap; }
+.bribe-details .ledger-page p:last-child { color: #8a2818; border-top: 1px solid black; }

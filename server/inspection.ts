@@ -75,7 +75,8 @@ export function decideInspection(game: Game, seatId: string, request: Inspection
     game.discardPile.push(...confiscated)
     game.inspections.set(seatId, { inspectorId, decision: 'inspect', cards: packed.map(c => c.good), result })
   } else {
-    if (request.decision === 'pass') admitCrate(player, packed)
+    // An accepted bribe admits the entire crate before the merchant picks goods.
+    admitCrate(player, packed)
     game.inspections.set(seatId, { inspectorId, decision: request.decision })
   }
   return { changed: true }

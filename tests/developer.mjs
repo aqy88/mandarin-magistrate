@@ -327,7 +327,7 @@ try {
     await button(choice).tap()
     assert.equal(await page.getByRole('dialog').locator('h2').textContent(), question)
     await button('No').tap()
-    assert.equal(await page.locator('.inspection-decision').count(), 0)
+    assert.equal(await page.locator('.payment-panel').count(), 0)
     assert.ok(await button('Trade Ledger').isDisabled())
   }
   await button('Pass').tap()
@@ -348,8 +348,11 @@ try {
   await button('Preview phone').tap()
   await button('Bribe').tap()
   await button('Yes').tap()
-  await page.locator('.inspection-decision').waitFor()
-  assert.equal(await page.locator('.inspection-decision strong').innerText(), 'Bribe')
+  await button('Settle Bribe').waitFor()
+  assert.equal(await page.locator('.payment-panel h2').textContent(), 'Return phone (crate) to Lin')
+  await button('Settle Bribe').tap()
+  assert.equal(await page.locator('.bribe-form h2').first().textContent(), 'Settle Bribe')
+  assert.equal(await page.locator('.bribe-form > p').textContent(), 'To Alex')
   await button('Back to developer room').tap()
   for (const seat of ['3', '5']) {
     await view.selectOption(seat)
@@ -358,7 +361,7 @@ try {
     assert.equal(await page.getByRole('img', { name: 'Incomplete', exact: true }).count(), 4)
     assert.equal(await page.getByRole('img', { name: 'Complete', exact: true }).count(), 0)
     assert.ok(await button('Trade Ledger').isEnabled())
-    assert.equal(await page.locator('.inspection-actions, .inspection-decision').count(), 0)
+    assert.equal(await page.locator('.inspection-actions, .payment-panel').count(), 0)
     await button('Back to developer room').tap()
   }
   await view.selectOption('0')

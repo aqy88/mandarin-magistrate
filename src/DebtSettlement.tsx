@@ -3,7 +3,7 @@ import { countGoods } from './cardArt'
 import { goods, type GoodId } from './goods'
 import { quotePayment } from './payment'
 import type { DebtView, PaymentRequest, PhoneView } from './phone'
-import { Stack } from './StockCards'
+import { PaymentGoods } from './PaymentGoods'
 import './payment.css'
 
 type Props = {
@@ -32,15 +32,14 @@ export function DebtSettlement({ debt, view, blocked, name, onPhase }: Props) {
   // The inspector is still holding the merchant's phone. Keep inventory off
   // screen until the merchant takes it back, including after a reload.
   if (!ready) return <article className="payment-panel ledger">
-    <h2>Return to <bdi>{name(merchantId)}</bdi></h2>
-    <p>Hand the phone back to settle the remaining {due} silver.</p>
+    <h2>Return phone (crate) to <bdi>{name(merchantId)}</bdi></h2>
+    <p><bdi>{name(merchantId)}</bdi> must pay off remaining penalty of <strong>{due} silver</strong>.</p>
     <button onClick={() => setReady(true)}>Review Payment</button>
   </article>
 
   const warehouse = view.warehouses.find(w => w.playerId === payerId)!
   const stock = [...warehouse.faceUp, ...(warehouse.ownHidden ?? [])]
   const held = countGoods(stock)
-  const quantities = countGoods(selected)
   const quote = quotePayment(stock, selected, due)!
   const hasHidden = goods.some(g => g.category === 'contraband' && held.has(g.id))
   const extra = quote.value - due
@@ -70,27 +69,12 @@ export function DebtSettlement({ debt, view, blocked, name, onPhase }: Props) {
       <p>To <bdi>{recipient}</bdi></p>
       <div className="debt-amounts">
         <span>Owed<b>{amount} silver</b></span>
-        <span>Applied<b>{silver} silver</b></span>
+        <span>Paid<b>{silver} silver</b></span>
         <span>Due<b>{due} silver</b></span>
       </div>
-      <div className="ledger-page" role="region" aria-label="Payment goods" tabIndex={0}>
-        {!stock.length && notice}
-        {goods.map(({ id, name, value, category }) => {
-          const count = held.get(id)
-          if (!count || (category === 'contraband' && !quote.showContraband)) return null
-          const quantity = quantities.get(id) ?? 0
-          return <div className="payment-good" key={id}>
-            <Stack good={id} label={name} count={count} />
-            <div>{name}<small>{value} silver each</small></div>
-            <div className="quantity">
-              <button aria-label={'Remove ' + name} disabled={blocked || !quantity} onClick={() => remove(id)}>−</button>
-              <span>{quantity}</span>
-              <button aria-label={'Add ' + name} disabled={blocked || quantity === count || quote.canPay}
-                onClick={() => setSelected([...selected, id])}>+</button>
-            </div>
-          </div>
-        })}
-      </div>
+      <PaymentGoods stock={stock} selected={selected} blocked={blocked} stopAdding={quote.canPay}
+        showContraband={quote.showContraband} onAdd={id => setSelected([...selected, id])}
+        onRemove={remove} empty={notice} />
       {stock.length > 0 && <div className="payment-totals" aria-live="polite">
         <p>Selected <b>{quote.value} silver</b></p>
         {!notice && <p>Outstanding <b>{quote.outstanding} silver</b></p>}

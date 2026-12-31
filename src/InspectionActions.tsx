@@ -28,13 +28,6 @@ export function InspectionActions({ name, inspector, inspection, blocked, onConf
     else if (action) dialog.current?.showModal()
   }, [action, busy])
 
-  if (inspection.state === 'decided') {
-    return <div className="inspection-decision" role="status">
-      Decision Recorded
-      <strong>{labels[inspection.decision]}</strong>
-    </div>
-  }
-
   return <>
     <div className="inspection-actions">
       {decisions.map(choice => <button key={choice} disabled={blocked || busy} aria-haspopup="dialog"

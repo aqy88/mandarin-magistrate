@@ -57,9 +57,9 @@ export function Declaration({ room, view, blocked, error, onPhase, enlarge }: Pr
       })} />
   }
 
-  const choice = inspection?.state === 'available' || inspection?.state === 'busy' || inspection?.state === 'decided'
+  const choice = inspection?.state === 'available' || inspection?.state === 'busy'
     ? inspection : undefined
-  const waitingForDecision = !inspection || (choice && choice.state !== 'decided')
+  const waitingForDecision = !inspection || !!choice
   if (!official && waitingForDecision && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     preload(image('back'), { as: 'image' })
   }

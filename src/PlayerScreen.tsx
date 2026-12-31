@@ -8,6 +8,7 @@ import './phone.css'
 import { TradeHonors } from './TradeHonors'
 import { ReturnCrate, ReturnedWarehouse } from './CrateReturn'
 import { Warehouses } from './Warehouses'
+import { BribeSettlement } from './BribeSettlement'
 import { DebtSettlement } from './DebtSettlement'
 import { Declaration } from './Declaration'
 import { image } from './cardArt'
@@ -33,7 +34,9 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
   const returned = inspection?.state === 'returned'
   const returning = inspection?.state === 'returning'
   const revealed = inspection?.state === 'revealed'
-  const ledgerLocked = !!view.ownDeclaration && !revealed && inspection?.state !== 'decided'
+  const bribe = inspection?.state === 'bribe'
+  const [reviewingBribe, setReviewingBribe] = useState(false)
+  const ledgerLocked = !!view.ownDeclaration && !revealed && !(bribe && reviewingBribe)
   const locked = view.ownDiscard !== undefined
   const selected = locked ? [] : draft
   const { grid, flight } = useRedraw(view, onLanded, previewArrival)
@@ -63,7 +66,7 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
   }, [detail, ledgerLocked])
 
   return (
-    <main className={returned || debt ? 'phone after-return' : 'phone'}>
+    <main className={returned || debt || bribe ? 'phone after-return' : 'phone'}>
       <div className="round-info">
         <header className="phase">
           <div>
@@ -86,7 +89,7 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
         {!error && offline.length > 0 && <p className="notice" role="status">
           Offline · {offline.map(p => p.name).join(', ')}
         </p>}
-        {!returned && !revealed && !debt && <div className="officials">
+        {!returned && !revealed && !debt && !bribe && <div className="officials">
           {view.officials.map(official => {
             const self = official.id === view.playerId
             const assigned = view.inspectorId === official.id
@@ -109,7 +112,11 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
           type: 'return', gameId: view.gameId, round: view.round,
           merchantId: view.playerId, inspectorId,
         })} />}
-      {debt ? (
+      {bribe && inspectorId ? (
+        <BribeSettlement merchant={name(view.playerId)} recipient={name(inspectorId)}
+          balance={silver(view.playerId)} warehouse={view.warehouses.find(w => w.playerId === view.playerId)!}
+          blocked={blocked} ready={reviewingBribe} onReady={() => setReviewingBribe(true)} />
+      ) : debt ? (
         <DebtSettlement key={debt.merchantId} debt={debt} view={view} name={name} blocked={blocked} onPhase={onPhase} />
       ) : returned ? (
         <ReturnedWarehouse name={name(view.playerId)} summary={inspection}

@@ -4,6 +4,8 @@
 
 ## Inspection results and payment
 
+[Check M20 on one phone](docs/M20-test-plan.md). In `/dev-room`, choose six seats and **Bribe · 17 silver**. Try **Bribe → Yes → Settle Bribe**. Enter 3 silver and add two Tea, one Silk and one Salt. Tap **Total Bribe Value** to check the breakdown.
+
 [Check M19 on one phone](docs/M19-test-plan.md). In `/dev-room`, choose six seats and **Fine · Silk and Salt**. Andy pays 2 coins, then covers the remaining 10 with Silk and Salt. Try **Compensation · Magistrate pays** to settle on Sam’s phone.
 
 [Check M18 on one phone](docs/M18-test-plan.md). With six seats and **Three Tea**, tap **Next** on the verdict. Andy should have 56 coins and Sam 44. Tap **Confirm** at handoff to view the warehouse.
@@ -104,9 +106,9 @@ Merchants select one to six cards from their refreshed hand and choose a legal l
 
 When the merchant confirms their own fine, the phone is already back in their hands. **Confirm Payment** stamps the crate, frees the official and opens the warehouse in one step. If the official pays compensation on their own phone, the merchant’s phone still shows the return prompt.
 
-The first ruled entry in the merchant’s return summary shows the change in coins, goods value and any amount forgiven. The line stays through the summary and is absent from Trade Ledger warehouses. Only cards still present get NEW badges, including incoming compensation.
+The second ruled line in the merchant’s return summary shows the change in coins, goods value and any amount forgiven. The line stays through the summary and is absent from Trade Ledger warehouses. Only cards still present get NEW badges, including incoming compensation.
 
-**Bribe** still stops at **Decision Recorded**. Round transitions come in M22.
+**Bribe** admits the entire crate once. Return the phone before tapping **Settle Bribe** to open the private selection. Leave silver blank for goods alone or enter a positive whole amount up to the available balance. The total includes selected goods at printed value. Reloading clears the private draft and restores the handoff without admitting the crate again. M20 stops at the breakdown and keeps the official reserved. M21 adds payment and completion. Round transitions come in M22.
 
 Tap **Trade Ledger** below your silver balance. Each row lists coins above goods value. You see the full printed value of your stored cards. For others you see only the face-up subtotal, followed by **+** if they have hidden cards. Open a warehouse with its red crate button to see subtotals for the cards you can inspect. For populated examples in `/dev-room`, start the game, tap **Load sample warehouses**, then **Preview phone**. Compare Andy, Lin and Mei. This moves undealt cards into the test warehouses, preserving the opening hands. **Reset** clears the samples. Ordinary rooms start empty.
 
@@ -126,6 +128,8 @@ node tests/reveal.mjs
 node tests/reveal.mjs --webkit
 node tests/payment.mjs
 node tests/payment.mjs --webkit
+node tests/bribe.mjs
+node tests/bribe.mjs --webkit
 ```
 
 The test starts its own local server, uses isolated browser sessions, checks the gap between seat numbers and status dots, interrupts live connections and double-taps Start. To use an existing Chromium executable, set `CHROMIUM_PATH` to its full path.

@@ -15,7 +15,7 @@ export type PhoneView = {
   round: number
   phase: 'Discard' | 'Declaration' | 'Inspection'
   ownDeclaration?: { cardIds: string[]; good: GoodId }
-  inspection?: InspectionChoice | DebtView | { state: 'revealed'; cards: GoodId[]; result: InspectionResult } | { state: 'returning' } | WarehouseSummary
+  inspection?: InspectionChoice | { state: 'bribe' } | DebtView | { state: 'revealed'; cards: GoodId[]; result: InspectionResult } | { state: 'returning' } | WarehouseSummary
   claims?: { playerId: string; count: number; good: GoodId; complete: boolean }[]
   ownDiscard?: { good: GoodId; slot: number }[]
   waiting: number
@@ -35,9 +35,7 @@ export type DeclarationRequest = RoundRequest & { type: 'declare'; cardIds: stri
 
 export const decisions = ['pass', 'inspect', 'bribe'] as const
 export type Decision = typeof decisions[number]
-export type InspectionChoice =
-  | { state: 'available' | 'busy' }
-  | { state: 'decided'; decision: 'bribe' }
+export type InspectionChoice = { state: 'available' | 'busy' }
 
 export type InspectionResult = {
   kind: 'compensation' | 'fine'

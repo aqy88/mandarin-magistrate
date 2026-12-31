@@ -45,10 +45,16 @@ try {
       await page.getByText('Pay Compensation').waitFor()
     } else {
       assert.equal(await page.locator('.payment-good').count(), 0)
+      assert.equal(await page.locator('.payment-panel h2').textContent(), 'Return phone (crate) to Andy')
+      const due = sample === 'cleared' ? 4 : sample === 'empty' ? 12 : 10
+      assert.equal(await page.locator('.payment-panel p').textContent(),
+        'Andy must pay off remaining penalty of ' + due + ' silver.')
+      assert.equal(await page.locator('.payment-panel p strong').textContent(), due + ' silver')
       await tap('Review Payment')
     }
     const pay = button('Confirm Payment')
     await pay.waitFor()
+    assert.match(await page.locator('.debt-amounts span').nth(1).textContent(), /^Paid[012] silver$/)
     assert.equal(await pay.isEnabled(), sample === 'empty')
     assert.equal(await page.locator('.purse strong').textContent(), '0 silver')
     assert.equal(await button('Add Salt').count(), 0)
@@ -96,6 +102,11 @@ try {
     const summary = page.locator('.warehouse-summary')
     await summary.waitFor()
     assert.equal(await page.locator('.crate-return').count(), 0)
+    assert.ok(await summary.locator('.payment-line').evaluate(line => {
+      const css = getComputedStyle(line)
+      return line.offsetHeight >= 30 && css.marginTop === '30px' &&
+        css.borderBottomStyle === 'solid' && css.borderBottomColor === 'rgb(0, 0, 0)'
+    }))
     assert.equal((await summary.locator('.ledger-page .payment-line span').allTextContents()).join(' · '), line)
     assert.deepEqual(await summary.locator('.stock-new').allTextContents(), official ? ['3 NEW', '1 NEW', '1 NEW'] : [])
     assert.equal(await page.locator('.purse strong').textContent(), official ? '51 silver' : '0 silver')

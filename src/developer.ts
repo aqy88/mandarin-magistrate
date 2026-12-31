@@ -16,6 +16,7 @@ export const inspectionSamples = {
   short: 'Fine · Partial forgiveness',
   empty: 'Fine · Empty warehouse',
   official: 'Compensation · Magistrate pays',
+  bribe: 'Bribe · 17 silver',
 } as const
 export type InspectionSample = keyof typeof inspectionSamples
 export type DeveloperAction =

@@ -50,7 +50,7 @@ export function phoneView(game: Game, playerId: string): PhoneView {
     } else if (record.decision === 'inspect') {
       inspection = { state: 'revealed', cards: [...record.cards], result: structuredClone(record.result) }
     } else if (record.decision === 'bribe') {
-      inspection = { state: 'decided', decision: record.decision }
+      inspection = { state: 'bribe' }
     }
   }
   // Only officials get the table's claims. Decisions stay on the individual crate.

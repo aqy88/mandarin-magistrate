@@ -319,6 +319,7 @@ it.each(tableSizes)('binds irreversible decisions to the assigned inspector and 
   })
   expect(phoneView(game, peer).inspection).toEqual({ state: 'busy' })
   expect(phoneView(game, first.magistrate).inspection).toBeUndefined()
+  expect({ ...game, inspections: locked.inspections }).toEqual(locked)
   if (second) {
     const [other, sibling] = second.merchants
     expect(phoneView(game, other).inspection).toEqual({ state: 'available' })
@@ -328,7 +329,6 @@ it.each(tableSizes)('binds irreversible decisions to the assigned inspector and 
     expect(phoneView(game, sibling).inspection).toEqual({ state: 'busy' })
   }
   expect(game.inspections.size).toBe(second ? 2 : 1)
-  expect({ ...game, inspections: locked.inspections }).toEqual(locked)
   verifyGame(game)
 })
 
