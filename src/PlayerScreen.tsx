@@ -55,7 +55,7 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
         <header className="phase">
           <div>
             <div className="round">Round {view.round}</div>
-            <h1 className={view.phase === 'Declaration' ? 'declaration-heading' : undefined}>{view.phase} Phase</h1>
+            <h1 className={view.phase === 'Declaration' ? 'declaration-heading' : undefined}>{view.claims ? 'Inspection' : view.phase} Phase</h1>
           </div>
           <div className="purse">
             <strong>{silver(view.playerId)} silver</strong>

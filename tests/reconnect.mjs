@@ -25,12 +25,12 @@ try {
     const page = await device.newPage()
     page.setDefaultTimeout(15000)
     await page.goto(url)
-    await page.getByLabel('Host name').waitFor()
+    await page.getByLabel('Host Name').waitFor()
     return page
   }
 
   const [host, guest, third, outsider] = await Promise.all(Array.from({ length: 4 }, () => phone()))
-  await host.getByLabel('Host name').fill('Andy')
+  await host.getByLabel('Host Name').fill('Andy')
   await host.getByText('Create room', { exact: true }).tap()
   const code = await host.locator('.room strong').innerText()
   const start = host.getByRole('button', { name: 'Start Game' })

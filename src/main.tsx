@@ -63,7 +63,7 @@ function LobbyScreen() {
                 </div>
               </fieldset>
             )}
-            <label htmlFor="name">{joining ? 'Your name' : 'Host name'}</label>
+            <label htmlFor="name">{joining ? 'Your name' : 'Host Name'}</label>
             <input id="name" autoComplete="nickname" placeholder="Enter your name"
               required value={name} disabled={disabled}
               onChange={event => setName(event.target.value)} />

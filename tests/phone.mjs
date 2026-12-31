@@ -16,7 +16,7 @@ try {
     const p = await browser.newPage({ viewport: { width, height }, isMobile: true, hasTouch: true })
     p.setDefaultTimeout(20000)
     await p.goto(url)
-    await p.getByLabel('Host name').waitFor()
+    await p.getByLabel('Host Name').waitFor()
     return p
   }))
   const host = pages[0]
@@ -27,8 +27,12 @@ try {
     assert.deepEqual([...new Set(fonts)], [gameFont], selector)
   }
   await checkType(host, 'legend, .choices span, form input, form button, form > label')
+  assert.equal(await host.locator('label[for=name]').textContent(), 'Host Name')
+  for (const label of ['form legend', 'label[for=name]']) {
+    assert.equal(await host.locator(label).evaluate(el => getComputedStyle(el).textAlign), 'center')
+  }
   await host.getByRole('radio', { name: '6' }).tap()
-  await host.getByLabel('Host name').fill(names[0])
+  await host.getByLabel('Host Name').fill(names[0])
   await host.getByText('Create room', { exact: true }).tap()
   const code = await host.locator('.room strong').innerText()
   await Promise.all(pages.slice(1).map(async (p, i) => {
@@ -285,6 +289,7 @@ try {
       assert.equal(await p.locator('.goods-card[data-selected]').count(), 1)
       assert.equal(await p.locator('.crate-label [aria-pressed=true]').innerText(), 'Tea')
     }
+    assert.equal(await first.locator('.phase h1').innerText(), 'Declaration Phase')
     assert.equal(await first.locator('.manifest').count(), 0)
     await confirm.tap()
     await p.locator('.personal').waitFor()
@@ -300,6 +305,7 @@ try {
   }
   for (const p of pages) {
     await p.getByText('All merchants have declared their goods.').waitFor()
+    assert.equal(await p.locator('.phase h1').innerText(), 'Inspection Phase')
     await checkType(p, '.phase-message, .manifest, .stock-card b, .assignment')
     assert.equal(await p.locator('.manifest').count(), merchants.length)
     assert.equal(await p.locator('.claim-line + p').count(), merchants.includes(p) ? 0 : merchants.length)
@@ -315,6 +321,7 @@ try {
   }
   await merchants[0].reload()
   await merchants[0].getByText('All merchants have declared their goods.').waitFor()
+  assert.equal(await merchants[0].locator('.phase h1').innerText(), 'Inspection Phase')
   assert.equal(await merchants[0].locator('.declared-good b').innerText(), '×1')
   assert.equal(await merchants[0].locator('.declared-good img').getAttribute('alt'), 'Tea')
   console.log('Passed: six private phones, warehouses, hold, discard and redraw, joint readiness, claims and reload.')
