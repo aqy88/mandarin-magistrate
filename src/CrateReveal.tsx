@@ -11,10 +11,13 @@ type Props = {
   cards: GoodId[]
   result: InspectionResult
   animate: boolean
+  blocked: boolean
+  error?: string
+  onNext: () => void
   enlarge: (good: GoodId) => void
 }
 
-export function CrateReveal({ name, declared, cards, result, animate, enlarge }: Props) {
+export function CrateReveal({ name, declared, cards, result, animate, enlarge, blocked, error, onNext }: Props) {
   const grid = useRef<HTMLDivElement>(null)
   const [stage, setStage] = useState(() =>
     animate && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'loading' : 'complete')
@@ -71,6 +74,7 @@ export function CrateReveal({ name, declared, cards, result, animate, enlarge }:
       </p>
       {review && <button className="review-verdict" onClick={() => setReview(false)}>View Result</button>}
     </article>
-    {complete && !review && <InspectionVerdict result={result} onReview={() => setReview(true)} />}
+    {complete && !review && <InspectionVerdict result={result} blocked={blocked} error={error}
+      onNext={onNext} onReview={() => setReview(true)} />}
   </>
 }

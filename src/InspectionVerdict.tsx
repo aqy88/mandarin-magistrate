@@ -15,7 +15,15 @@ function ResultGoods({ title, cards }: { title: string; cards: GoodId[] }) {
   )
 }
 
-export function InspectionVerdict({ result, onReview }: { result: InspectionResult; onReview: () => void }) {
+type Props = {
+  result: InspectionResult
+  blocked: boolean
+  error?: string
+  onReview: () => void
+  onNext: () => void
+}
+
+export function InspectionVerdict({ result, blocked, error, onReview, onNext }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const caught = result.kind === 'fine'
   const amount = <strong>{result.amount} silver</strong>
@@ -37,7 +45,11 @@ export function InspectionVerdict({ result, onReview }: { result: InspectionResu
           <ResultGoods title="Admitted Goods" cards={result.admitted} />
           {caught && <ResultGoods title="Confiscated Goods" cards={result.confiscated} />}
         </div>
-        <button onClick={onReview}>View Crate</button>
+        {error && <p className="notice" role="alert">{error}</p>}
+        <div className="verdict-actions">
+          <button onClick={onReview}>Back</button>
+          <button disabled={blocked} onClick={onNext}>Next</button>
+        </div>
       </div>
     </dialog>
   )

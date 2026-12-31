@@ -119,7 +119,7 @@ it.each(tableSizes)('passes every sample crate and updates all summaries at %i s
   }
 })
 
-it.each(tableSizes)('settles cards exactly once and leaves silver pending at %i seats', capacity => {
+it.each(tableSizes)('settles cards and then silver exactly once at %i seats', capacity => {
   for (const [sample, kind, amount, admitted, confiscated] of [
     ['honest', 'compensation', 6, ['tea', 'tea', 'tea'], []],
     ['salt', 'fine', 4, ['tea', 'tea'], ['salt']],
@@ -145,5 +145,20 @@ it.each(tableSizes)('settles cards exactly once and leaves silver pending at %i 
       expect(view.deck.unique).toEqual(capacity === 3 ? 156 : 204)
     }
     expect(control({ type: 'phase', request: { ...request, type: 'return' } })).toHaveProperty('error')
+    const next = { ...request, type: 'settle' } as const
+    const delta = kind === 'fine' ? -amount : amount
+    const expectedBalances = view.phone!.balances.map(({ id }) => ({
+      id, silver: 50 + (id === playerId ? delta : id === inspectorId ? -delta : 0),
+    }))
+    for (let attempt = 0; attempt < 2; attempt++) {
+      expect(control({ type: 'phase', request: next })).toHaveProperty('phone.inspection', { state: 'returning' })
+      expect(view.phone!.balances).toEqual(expectedBalances)
+    }
+    const summary = { state: 'returned', remaining: capacity === 6 ? 3 : capacity - 2,
+      highlights: { faceUp: admitted, faceDown: [] } }
+    expect(control({ type: 'phase', request: { ...request, type: 'return' } })).toHaveProperty('phone.inspection', summary)
+    expect(control({ type: 'phase', request: next })).toHaveProperty('phone.inspection', summary)
+    expect(view.phone!.balances).toEqual(expectedBalances)
+    expect(view.deal!.discard).toBe(discard + confiscated.length)
   }
 })

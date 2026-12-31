@@ -401,4 +401,26 @@ it('accepts one of two racing crates, resends the decision on retry and restores
   const waiting = nextPhone(other)
   await other.timeout(2000).emitWithAck('resumeSeat', [a, b, c][loser].seat.token)
   expect((await waiting).inspection).toEqual({ state: 'busy' })
+
+  // Two Next requests in flight, followed by resuming on a third connection.
+  const settle = { ...request(winner), type: 'settle' } as const
+  const pay = (client: Client) => client.timeout(2000).emitWithAck('settleInspection', settle)
+  expect(await pay(other)).toHaveProperty('error')
+  const paid = nextPhone(fresh)
+  expect(await Promise.all([pay(fresh), pay(fresh)])).toEqual([{}, {}])
+  const handoff = await paid
+  expect(handoff.inspection).toEqual({ state: 'returning' })
+  if (accepted.inspection?.state !== 'revealed') throw new Error('Expected an inspection')
+  const { amount, kind } = accepted.inspection.result
+  const delta = kind === 'fine' ? -amount : amount
+  expect(handoff.balances).toEqual(accepted.balances.map(({ id }) => ({
+    id, silver: 50 + (id === settle.merchantId ? delta : id === settle.inspectorId ? -delta : 0),
+  })))
+  const resume = nextPhone(clients[winner])
+  await clients[winner].timeout(2000).emitWithAck('resumeSeat', [a, b, c][winner].seat.token)
+  expect(await resume).toEqual(handoff)
+  expect(await pay(fresh)).toHaveProperty('error')
+  const repeated = nextPhone(clients[winner])
+  expect(await pay(clients[winner])).toEqual({})
+  expect(await repeated).toEqual(handoff)
 })

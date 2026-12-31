@@ -111,7 +111,7 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
         <ReturnedWarehouse name={name(view.playerId)} summary={inspection}
           stock={view.warehouses.find(w => w.playerId === view.playerId)!} />
       ) : phase !== 'Discard' && !awaiting ? (
-        <Declaration room={room} view={view} onPhase={onPhase} blocked={blocked} enlarge={setDetail} />
+        <Declaration room={room} view={view} error={error} onPhase={onPhase} blocked={blocked} enlarge={setDetail} />
       ) : <>
         <div className="hand-area">
           <div className="hand-title">

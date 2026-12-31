@@ -24,8 +24,8 @@ Switch seats with **Back to developer room → View as → Preview phone**. Refr
 1. Tap **Reset** in the developer room. Load and preview the same six-seat, six-card sample.
 2. Tap **Take a Look-see → No**. Nothing should flip. Repeat and tap **Yes**.
 3. The harbor fades to gray. Six ship backs fly in from the left, settle in two rows, then flip one at a time in silence.
-4. Expect **Tea, Tea, Silk** above **Silk, Camphor, Opium**. After a short pause, tap **View Crate** on the verdict. Check **Declared 6 Tea**. Tap Opium to enlarge it and close it again. All six faces should stay visible. Check **Trade Ledger** for two face-up Tea and 50 silver in coins.
-5. As **Sam**, check Andy’s claim and empty box. Only Andy’s phone shows the reveal. Lily stays blocked until settlement arrives in a later milestone. Revisit Andy. The verdict should appear immediately without replay.
+4. Expect **Tea, Tea, Silk** above **Silk, Camphor, Opium**. After a short pause, tap **Back** on the verdict. Check **Declared 6 Tea**. Tap Opium to enlarge it and close it again. All six faces should stay visible. Check **Trade Ledger** for two face-up Tea and 50 silver in coins.
+5. As **Sam**, check Andy’s claim and empty box. Only Andy’s phone shows the reveal. Lily stays blocked until Andy confirms the handoff. Revisit Andy. The verdict should appear immediately without replay.
 
 ## Optional checks
 
@@ -38,4 +38,4 @@ Switch seats with **Back to developer room → View as → Preview phone**. Refr
 Keep the server running. Start a three-seat room at the normal game URL. Both merchants keep all, pack several cards and declare.
 
 1. Pass the first merchant. Refresh at the handoff prompt. It should reappear. Confirm and refresh again. Check that each packed card arrived exactly once.
-2. Inspect the second merchant. Refresh mid-flip. The verdict should appear immediately. Tap **View Crate** to see all packed cards face up. The official should see a stamp only for the first merchant.
+2. Inspect the second merchant. Refresh mid-flip. The verdict should appear immediately. Tap **Back** to see all packed cards face up. The official should see a stamp only for the first merchant.

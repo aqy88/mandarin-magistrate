@@ -78,7 +78,7 @@ try {
       const fade = await verdict.evaluate(el => getComputedStyle(el).animationDuration)
       assert.equal(fade, '0.3s')
     }
-    await tap('View Crate')
+    await tap('Back')
     assert.equal(await open.locator('.reveal-back').count(), 0)
     assert.equal(await open.locator('.reveal-claim strong').textContent(), count + ' Tea')
     assert.deepEqual(await open.locator('.reveal-face').evaluateAll(imgs => imgs.map(img => img.alt)), sample.slice(0, count))
@@ -101,7 +101,7 @@ try {
       await tap('Preview phone')
       await verdict.waitFor()
       assert.equal(await page.locator('.crate-reveal').getAttribute('data-stage'), 'complete')
-      await tap('View Crate')
+      await tap('Back')
     }
     await tap('Back to developer room')
   }
@@ -128,24 +128,39 @@ try {
     await page.setViewportSize({ width: 320, height: 480 })
     assert.ok(await verdict.evaluate(dialog => {
       const box = dialog.getBoundingClientRect()
-      const button = dialog.querySelector('button').getBoundingClientRect()
-      return box.width <= innerWidth && box.height <= innerHeight && button.bottom <= innerHeight
+      const buttons = [...dialog.querySelectorAll('button')].map(b => b.getBoundingClientRect())
+      return box.width <= innerWidth && box.height <= innerHeight && buttons.length === 2 &&
+        buttons.every(b => b.height >= 44 && b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight)
     }))
     if (id === 'salt') {
       assert.ok(await verdict.locator('.verdict-goods').evaluate(el => el.scrollHeight > el.clientHeight))
     }
-    await tap('View Crate')
+    await tap('Back')
     await tap('View Result')
     assert.deepEqual(await groups(), expected)
-    await tap('View Crate')
+    await tap('Back')
     await tap('Trade Ledger')
     assert.equal(await page.locator('.ledger-list strong span:first-child').first().textContent(), '50 silver (coins)')
     assert.equal(await page.locator('.ledger-list strong span:last-child').first().textContent(),
       ({ honest: 6, salt: 4, none: 0 })[id] + ' silver (goods)')
     await tap('Close')
+    await tap('View Result')
+    await tap('Next')
+    await page.locator('.crate-return[open]').waitFor()
+    assert.equal(await page.locator('#return-title').textContent(), 'Please hand the crate (phone) back to Andy!')
+    const delta = id === 'honest' ? amount : -amount
+    assert.equal(await page.locator('.purse strong').textContent(), (50 + delta) + ' silver')
+    await tap('Confirm')
+    await page.getByText('3 inspections remaining').waitFor()
+    assert.deepEqual(await page.locator('.warehouse-summary .stock-new').allTextContents(),
+      id === 'none' ? [] : [id === 'honest' ? '3 NEW' : '2 NEW'])
+    await tap('Trade Ledger')
+    const coins = await page.locator('.ledger-list strong span:first-child').allTextContents()
+    assert.deepEqual(coins, [50 + delta, 50, 50, 50 - delta, 50, 50].map(n => n + ' silver (coins)'))
+    await tap('Close')
     await tap('Back to developer room')
   }
-  console.log('Passed: reveal timing, 1–6 card layouts, verdicts, counts, scrolling, ledger, revisit and Reduce Motion.')
+  console.log('Passed: timing, layout, verdicts, review, Reduce Motion, payment in both directions and warehouse return.')
 } finally {
   await browser?.close()
   await server.close()

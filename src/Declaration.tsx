@@ -14,6 +14,7 @@ type Props = {
   room: RoomView
   view: PhoneView
   blocked: boolean
+  error?: string
   onPhase: (choice: PhaseRequest) => void
   enlarge: (good: GoodId) => void
 }
@@ -29,7 +30,7 @@ function describeBatch(batch: GoodId[]) {
 
 const goodName = (id: GoodId) => goods.find(g => g.id === id)!.name
 
-export function Declaration({ room, view, blocked, onPhase, enlarge }: Props) {
+export function Declaration({ room, view, blocked, error, onPhase, enlarge }: Props) {
   // Only a local confirmation can start the animation. Restoring an inspected
   // seat (including a developer preview) goes straight to its verdict.
   const [revealRequested, setRevealRequested] = useState(false)
@@ -47,9 +48,13 @@ export function Declaration({ room, view, blocked, onPhase, enlarge }: Props) {
     if (confirmed) window.scrollTo(0, 0)
   }, [confirmed])
 
-  if (inspection?.state === 'revealed' && ownDeclaration) {
+  if (inspection?.state === 'revealed' && ownDeclaration && inspectorId) {
     return <CrateReveal cards={inspection.cards} result={inspection.result} declared={goodName(ownDeclaration.good)}
-      name={name(view.playerId)} animate={revealRequested} enlarge={enlarge} />
+      name={name(view.playerId)} animate={revealRequested} enlarge={enlarge}
+      blocked={blocked} error={error} onNext={() => onPhase({
+        type: 'settle', gameId: view.gameId, round: view.round,
+        merchantId: view.playerId, inspectorId,
+      })} />
   }
 
   const choice = inspection?.state === 'available' || inspection?.state === 'busy' || inspection?.state === 'decided'

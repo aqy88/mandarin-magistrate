@@ -54,5 +54,6 @@ export type WarehouseSummary = {
 
 type CrateRequest = RoundRequest & { merchantId: string; inspectorId: string }
 export type InspectionRequest = CrateRequest & { type: 'decide'; decision: Decision }
+export type SettlementRequest = CrateRequest & { type: 'settle' }
 export type ReturnRequest = CrateRequest & { type: 'return' }
-export type PhaseRequest = DeclarationRequest | InspectionRequest | ReturnRequest
+export type PhaseRequest = DeclarationRequest | InspectionRequest | SettlementRequest | ReturnRequest

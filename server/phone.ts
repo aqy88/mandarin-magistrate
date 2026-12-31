@@ -1,4 +1,4 @@
-import { inspectorBusy } from './inspection.ts'
+import { inspectorBusy, readyForReturn } from './inspection.ts'
 import type { Game } from './game'
 import type { Card } from './deck'
 import type { PhoneView } from '../src/phone'
@@ -26,11 +26,11 @@ export function phoneView(game: Game, playerId: string): PhoneView {
         state: 'returned', remaining: game.declarations.size - completed,
         highlights: { faceUp: added(player.warehouse.faceUp), faceDown: added(player.warehouse.faceDown) },
       }
-    } else if (record.decision === 'pass') {
+    } else if (readyForReturn(record)) {
       inspection = { state: 'returning' }
     } else if (record.decision === 'inspect') {
       inspection = { state: 'revealed', cards: [...record.cards], result: structuredClone(record.result) }
-    } else {
+    } else if (record.decision === 'bribe') {
       inspection = { state: 'decided', decision: record.decision }
     }
   }

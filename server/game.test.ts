@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { confirmReturn, decideInspection } from './inspection'
+import { confirmReturn, decideInspection, settleInspection } from './inspection'
 import { advanceDeclarations } from './declaration'
 import { confirmDiscard, redrawLanded, watchRedraws } from './discard'
 import { phoneView } from './phone'
@@ -471,4 +471,67 @@ it.each(tableSizes)('admits packed goods once and releases the inspector only on
   } finally {
     vi.useRealTimers()
   }
+})
+
+it.each(['fine', 'compensation'] as const)('protects the %s transfer and accepts the exact balance', kind => {
+  const { game } = start(6)
+  const [other, assigned] = game.schedule[0].assignments
+  const [merchantId, sibling] = assigned.merchants
+  const inspectorId = assigned.magistrate
+  const merchant = game.players.find(p => p.id === merchantId)!
+  const inspector = game.players.find(p => p.id === inspectorId)!
+  const [payer, recipient] = kind === 'fine' ? [merchant, inspector] : [inspector, merchant]
+  const amount = kind === 'fine' ? 4 : 2
+  const round = { gameId: game.id, round: game.round }
+  const next = { ...round, merchantId, inspectorId, type: 'settle' } as const
+  const merchants = [...other.merchants, ...assigned.merchants]
+  // Have the second official inspect one Salt or one Tea declared as Tea.
+  const index = game.drawPile.findIndex(c => c.good === (kind === 'fine' ? 'salt' : 'tea'))
+  merchant.hand[0] = game.drawPile.splice(index, 1, merchant.hand[0])[0]
+  expect(settleInspection(game, merchantId, next)).toHaveProperty('error')
+  for (const id of merchants) confirmDiscard(game, id, { ...round, cardIds: [] })
+  for (const id of merchants) {
+    const cardIds = [phoneView(game, id).hand[0].id]
+    advanceDeclarations(game, id, { ...round, type: 'declare', good: 'tea', cardIds })
+  }
+  expect(settleInspection(game, merchantId, next)).toHaveProperty('error')
+  for (const decision of ['pass', 'bribe'] as const) {
+    const copy = structuredClone(game)
+    decideInspection(copy, merchantId, { ...next, type: 'decide', decision })
+    expect(settleInspection(copy, merchantId, next)).toHaveProperty('error')
+  }
+  decideInspection(game, merchantId, { ...next, type: 'decide', decision: 'inspect' })
+  const locked = structuredClone(game)
+  for (const bad of [{ gameId: 'old' }, { round: 2 }, { merchantId: sibling },
+    { inspectorId: other.magistrate }, { type: 'decide' as never }]) {
+    expect(settleInspection(game, merchantId, { ...next, ...bad })).toHaveProperty('error')
+  }
+  for (const seat of [sibling, inspectorId, 'unknown']) {
+    expect(settleInspection(game, seat, next)).toHaveProperty('error')
+  }
+  expect(game).toEqual(locked)
+  payer.silver = amount - 1
+  recipient.silver = 100 - payer.silver
+  const short = structuredClone(game)
+  expect(settleInspection(game, merchantId, next)).toHaveProperty('error')
+  expect(confirmReturn(game, merchantId, { ...next, type: 'return' })).toHaveProperty('error')
+  expect(game).toEqual(short)
+  payer.silver++
+  recipient.silver--
+  // A phone cannot supply a different amount or payment direction.
+  const forged = { ...next, amount: 99, kind: kind === 'fine' ? 'compensation' : 'fine' }
+  expect(settleInspection(game, merchantId, forged)).toEqual({ changed: true })
+  expect(payer.silver).toBe(0)
+  expect(recipient.silver).toBe(100)
+  expect(phoneView(game, sibling).inspection).toEqual({ state: 'busy' })
+  expect(phoneView(game, other.merchants[0]).inspection).toEqual({ state: 'available' })
+  expect(phoneView(game, inspectorId).claims?.find(c => c.playerId === merchantId)?.complete).toBe(false)
+  expect(settleInspection(game, merchantId, next)).toEqual({ changed: false })
+  expect(confirmReturn(game, merchantId, { ...next, type: 'return' })).toEqual({ changed: true })
+  expect(phoneView(game, sibling).inspection).toEqual({ state: 'available' })
+  expect(phoneView(game, inspectorId).claims?.find(c => c.playerId === merchantId)?.complete).toBe(true)
+  const returned = structuredClone(game)
+  expect(settleInspection(game, merchantId, next)).toEqual({ changed: false })
+  expect(game).toEqual(returned)
+  verifyGame(game)
 })

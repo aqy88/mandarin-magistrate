@@ -356,7 +356,7 @@ try {
   const honest = after[pages.indexOf(inspected)][0] === 'Tea'
   assert.equal(await verdict.locator('h2').textContent(), honest ? 'Honestly!' : 'Caught!')
   const demand = await verdict.locator('#verdict-demand').textContent()
-  await choose(inspected, 'View Crate')
+  await choose(inspected, 'Back')
   assert.equal(await reveal.locator('.reveal-back').count(), 0)
   assert.equal(await reveal.locator('.reveal-face').getAttribute('alt'), after[pages.indexOf(inspected)][0])
   for (const p of pages.filter(p => p !== inspected)) assert.equal(await p.locator('.crate-reveal, .verdict').count(), 0)
@@ -395,7 +395,7 @@ try {
   assert.equal(await reveal.locator('.reveal-claim strong').innerText(), '1 Tea')
   await choose(inspected, 'View Result')
   assert.equal(await verdict.locator('#verdict-demand').textContent(), demand)
-  await choose(inspected, 'View Crate')
+  await choose(inspected, 'Back')
   assert.equal(await reveal.locator('.reveal-face').getAttribute('alt'), after[pages.indexOf(inspected)][0])
   assert.equal(await inspected.locator('.inspection-actions, .crate-notice, .claim-line').count(), 0)
   assert.ok(await inspected.locator('.ledger-trigger').isEnabled())
@@ -406,7 +406,33 @@ try {
     assert.equal(await p.locator('.inspection-mark:empty').count(), 3)
     assert.equal(await p.locator('.inspection-mark img').count(), 1)
   }
-  console.log('Passed: six private phones, exchanges, claims, simultaneous officials, locked decisions and reload.')
+  // The official stays reserved until handoff, including across a refresh after payment.
+  const assigned = pages[names.indexOf(inspectors[0])]
+  const delta = honest ? 2 : ['Silk', 'Camphor', 'Porcelain'].includes(after[pages.indexOf(inspected)][0]) ? -2 : -4
+  const checkCoins = async () => {
+    for (const p of pages) {
+      const change = p === inspected ? delta : p === assigned ? -delta : 0
+      assert.equal(await p.locator('.purse strong').textContent(), (50 + change) + ' silver')
+    }
+  }
+  await choose(inspected, 'View Result')
+  await choose(inspected, 'Next')
+  const prompt = inspected.locator('.crate-return[open]')
+  await prompt.waitFor()
+  await inspected.reload()
+  await prompt.waitFor()
+  await checkCoins()
+  assert.equal(await inspected.locator('.verdict').count(), 0)
+  assert.equal(await sibling.locator('.inspection-actions button:disabled').count(), 3)
+  assert.equal(await assigned.locator('.inspection-mark img').count(), 1)
+  await choose(inspected, 'Confirm')
+  await inspected.getByText('2 inspections remaining').waitFor()
+  await sibling.locator('.inspection-actions button:enabled').first().waitFor()
+  for (const p of inspectorsAtTable) assert.equal(await p.locator('.inspection-mark img').count(), 2)
+  await inspected.reload()
+  await inspected.getByText('2 inspections remaining').waitFor()
+  await checkCoins()
+  console.log('Passed: six phones, exchanges, claims, concurrent officials, payment, handoff and reload.')
 } finally {
   await browser?.close()
   await server.close()
