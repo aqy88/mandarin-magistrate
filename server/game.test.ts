@@ -1,4 +1,5 @@
 import { expect, it, vi } from 'vitest'
+import { decideInspection } from './inspection'
 import { advanceDeclarations } from './declaration'
 import { confirmDiscard, redrawLanded, watchRedraws } from './discard'
 import { phoneView } from './phone'
@@ -236,9 +237,14 @@ it.each(tableSizes)('automatically opens declarations and reveals only completed
   for (const p of game.players) {
     const phone = phoneView(game, p.id)
     expect(phone.phase).toBe('Inspection')
-    expect(phone.claims).toEqual(merchants.map(m => ({
-      playerId: m.id, count: m === first ? 3 : 6, good: m === first ? 'silk' : 'tea',
-    })))
+    if (officials.includes(p.id)) {
+      expect(phone.claims).toEqual(merchants.map(m => ({
+        playerId: m.id, count: m === first ? 3 : 6, good: m === first ? 'silk' : 'tea', complete: false,
+      })))
+    } else {
+      expect(phone.claims).toBeUndefined()
+      expect(phone.inspection).toEqual({ state: 'available' })
+    }
     if (p !== first) expect(JSON.stringify(phone)).not.toContain(declare.cardIds[0])
     if (!officials.includes(p.id)) expect(phone.discardReport).toBeUndefined()
   }
@@ -271,4 +277,54 @@ it('releases a suspended phone after three seconds without dealing again', () =>
   } finally {
     vi.useRealTimers()
   }
+})
+
+it.each(tableSizes)('binds irreversible decisions to the assigned inspector and crate at %i seats', capacity => {
+  const { game } = start(capacity)
+  const [first, second] = game.schedule[0].assignments
+  const [merchantId, peer] = first.merchants
+  const base = { gameId: game.id, round: game.round }
+  const choice = { ...base, type: 'decide', inspectorId: first.magistrate, merchantId, decision: 'pass' } as const
+  const merchants = game.schedule[0].assignments.flatMap(a => a.merchants)
+  expect(decideInspection(game, merchantId, choice)).toHaveProperty('error')
+  for (const id of merchants) confirmDiscard(game, id, { ...base, cardIds: [] })
+  for (const id of merchants) {
+    expect(decideInspection(game, merchantId, choice)).toHaveProperty('error')
+    const cardIds = [phoneView(game, id).hand[0].id]
+    advanceDeclarations(game, id, { ...base, type: 'declare', good: 'tea', cardIds })
+  }
+  expect(game.phase).toBe('Inspection')
+  const before = structuredClone(game)
+  for (const bad of [
+    { ...choice, round: 2 }, { ...choice, gameId: 'old' }, { ...choice, merchantId: peer },
+    { ...choice, inspectorId: second?.magistrate ?? peer },
+    { ...choice, decision: 'invalid' as never }, { ...choice, type: 'declare' as never },
+  ]) {
+    expect(decideInspection(game, merchantId, bad)).toHaveProperty('error')
+  }
+  for (const id of [peer, first.magistrate, 'unknown']) {
+    expect(decideInspection(game, id, choice)).toHaveProperty('error')
+  }
+  expect(decideInspection(game, first.magistrate, { ...choice, merchantId: first.magistrate })).toHaveProperty('error')
+  expect(game).toEqual(before)
+  expect(decideInspection(game, merchantId, choice)).toEqual({ changed: true })
+  const locked = structuredClone(game)
+  expect(decideInspection(game, merchantId, choice)).toEqual({ changed: false })
+  expect(decideInspection(game, merchantId, { ...choice, decision: 'bribe' })).toHaveProperty('error')
+  expect(decideInspection(game, peer, { ...choice, merchantId: peer })).toHaveProperty('error')
+  expect(game).toEqual(locked)
+  expect(phoneView(game, merchantId).inspection).toEqual({ state: 'decided', decision: 'pass' })
+  expect(phoneView(game, peer).inspection).toEqual({ state: 'busy' })
+  expect(phoneView(game, first.magistrate).inspection).toBeUndefined()
+  if (second) {
+    const [other, sibling] = second.merchants
+    expect(phoneView(game, other).inspection).toEqual({ state: 'available' })
+    expect(decideInspection(game, other, {
+      ...choice, inspectorId: second.magistrate, merchantId: other, decision: 'bribe',
+    })).toEqual({ changed: true })
+    expect(phoneView(game, sibling).inspection).toEqual({ state: 'busy' })
+  }
+  expect(game.inspections.size).toBe(second ? 2 : 1)
+  expect({ ...game, inspections: before.inspections }).toEqual(before)
+  verifyGame(game)
 })

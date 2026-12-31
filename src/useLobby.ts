@@ -130,9 +130,11 @@ export function useLobby() {
     })
   }
 
-  function advanceDeclarations(request: PhaseRequest) {
+  function playPhase(request: PhaseRequest) {
     return submit(async () => {
-      const result = await socket.timeout(timeout).emitWithAck('advanceDeclarations', request)
+      const result = request.type === 'decide'
+        ? await socket.timeout(timeout).emitWithAck('decideInspection', request)
+        : await socket.timeout(timeout).emitWithAck('advanceDeclarations', request)
       if (result.error) setError(result.error)
     })
   }
@@ -141,5 +143,5 @@ export function useLobby() {
     return submit(async () => updateRoom(await socket.timeout(timeout).emitWithAck('startGame')))
   }
 
-  return { room, phone, isHost, pending, ready, error, setError, enterRoom, manageSeats, startGame, discard, redrawLanded, advanceDeclarations }
+  return { room, phone, isHost, pending, ready, error, setError, enterRoom, manageSeats, startGame, discard, redrawLanded, playPhase }
 }

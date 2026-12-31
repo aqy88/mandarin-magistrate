@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import type { Inspection } from './inspection'
 import type { PhoneView } from '../src/phone'
 import type { GoodId } from '../src/goods'
 import type { RoomView } from '../src/room'
@@ -42,6 +43,7 @@ export function createGame(room: RoomView, scheduleSeed?: number, deckSeed?: num
     id: randomUUID(),
     round: 1,
     phase: 'Discard' as PhoneView['phase'],
+    inspections: new Map<string, Inspection>(),
     pendingRedraws: new Set<string>(),
     declarations: new Map<string, { cardIds: string[]; good: GoodId }>(),
     // Records reference the selected cards independently of their playable location.

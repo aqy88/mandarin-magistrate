@@ -1,3 +1,4 @@
+import { inspectorBusy } from './inspection.ts'
 import type { Game } from './game'
 import type { PhoneView } from '../src/phone'
 
@@ -9,11 +10,21 @@ export function phoneView(game: Game, playerId: string): PhoneView {
   const official = assignments.find(a => a.magistrate === playerId)
   const waiting = game.players.length - assignments.length - game.discardChoices.size
   const ownDeclaration = game.declarations.get(playerId)
-  const declarationsLeft = game.players.length - assignments.length - game.declarations.size
-  // No other player's label or packed IDs leave the server before the simultaneous reveal.
-  const claims = game.phase === 'Inspection' ? game.players.flatMap(({ id }) => {
+  const inspectorId = assignments.find(a => a.merchants.includes(playerId))?.magistrate
+  let inspection: PhoneView['inspection']
+  if (game.phase === 'Inspection' && inspectorId && ownDeclaration) {
+    const record = game.inspections.get(playerId)
+    inspection = record
+      ? { state: 'decided', decision: record.decision }
+      : { state: inspectorBusy(game, inspectorId) ? 'busy' : 'available' }
+  }
+  // Only officials get the table's claims. Decisions stay on the individual crate.
+  const claims = official && game.phase === 'Inspection' ? game.players.flatMap(({ id }) => {
     const claim = game.declarations.get(id)
-    return claim ? [{ playerId: id, count: claim.cardIds.length, good: claim.good }] : []
+    return claim ? [{
+      playerId: id, count: claim.cardIds.length, good: claim.good,
+      complete: game.inspections.get(id)?.returned ?? false,
+    }] : []
   }) : undefined
   // Both officials see every merchant in seat order, including Keep All.
   const discardReport = official && waiting === 0
@@ -28,7 +39,7 @@ export function phoneView(game: Game, playerId: string): PhoneView {
     round: game.round,
     phase: game.phase,
     ownDeclaration: ownDeclaration && { good: ownDeclaration.good, cardIds: [...ownDeclaration.cardIds] },
-    declarationsLeft,
+    inspection,
     claims,
     ownDiscard: game.discardChoices.get(playerId)?.map(({ card, slot }) => ({ good: card.good, slot })),
     waiting,
@@ -43,7 +54,7 @@ export function phoneView(game: Game, playerId: string): PhoneView {
     })),
     balances: game.players.map(({ id, silver }) => ({ id, silver })),
     officials: assignments.map(({ magistrate, role }) => ({ id: magistrate, role })),
-    inspectorId: assignments.find(a => a.merchants.includes(playerId))?.magistrate,
+    inspectorId,
     merchantIds: official?.merchants.slice() ?? [],
   }
 }

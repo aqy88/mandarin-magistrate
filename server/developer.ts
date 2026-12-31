@@ -1,3 +1,4 @@
+import { decideInspection } from './inspection.ts'
 import { advanceDeclarations } from './declaration.ts'
 import { confirmDiscard, redrawLanded } from './discard.ts'
 import { phoneView } from './phone.ts'
@@ -42,7 +43,6 @@ function setup(capacity: TableSize) {
     const joined = rooms.join({ code: room.code, name })
     if ('error' in joined) throw new Error(joined.error)
   }
-  let sampleComplete: string | undefined
   let retries = 0
   const preview = inspectDeck(buildDeck(capacity))
   const view: DeveloperView = {
@@ -52,11 +52,7 @@ function setup(capacity: TableSize) {
     get phone() {
       const game = rooms.gameFor(room)
       if (!game) return undefined
-      const phone = phoneView(game, room.players[view.seat].id)
-      // Illustrate the stamp on the official's projection only, never on the game.
-      const sample = phone.claims?.find(c => c.playerId === sampleComplete)
-      if (sample && phone.merchantIds.length) sample.complete = true
-      return phone
+      return phoneView(game, room.players[view.seat].id)
     },
     get deal() {
       const game = rooms.gameFor(room)
@@ -92,7 +88,6 @@ function setup(capacity: TableSize) {
       })
       if (result.error) return result
     }
-    sampleComplete = merchants.at(-1)!.id
     view.seat = game.players.indexOf(merchants[0])
   }
   return { rooms, view, sampleInspection, recordRetry: () => { retries++ } }
@@ -137,7 +132,9 @@ export function createDeveloperRoom() {
         const seatId = view.room.players[view.seat].id
         const result = action.type === 'discard'
           ? confirmDiscard(game, seatId, action.request)
-          : advanceDeclarations(game, seatId, action.request)
+          : action.request?.type === 'decide'
+            ? decideInspection(game, seatId, action.request)
+            : advanceDeclarations(game, seatId, action.request)
         if (result.error) return { error: result.error }
         // One preview at a time. There are no remote phones to acknowledge a redraw.
         if (action.type === 'discard') {

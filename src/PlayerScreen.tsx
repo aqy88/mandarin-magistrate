@@ -26,7 +26,7 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
   const [detail, setDetail] = useState<GoodId | 'balances' | 'honors' | 'confirm'>()
   const [draft, setDraft] = useState<string[]>([])
   const official = view.merchantIds.length > 0
-  const ledgerLocked = !!view.ownDeclaration
+  const ledgerLocked = !!view.ownDeclaration && view.inspection?.state !== 'decided'
   const locked = view.ownDiscard !== undefined
   const selected = locked ? [] : draft
   const { grid, flight } = useRedraw(view, onLanded, previewArrival)

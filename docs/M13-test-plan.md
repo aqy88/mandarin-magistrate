@@ -1,5 +1,7 @@
 # M13 · Inspection handoff
 
+This historical plan covers the M13 preview. Use [M14](M14-test-plan.md) for the current build.
+
 M13 tests the phones at the moment the magistrate takes a crate. **Yes** previews the choice locally. It leaves the ledger locked and the game in Inspection. Server decisions begin in M14. No card flips, payments, transfers or round changes are expected here.
 
 ## One phone · about two minutes

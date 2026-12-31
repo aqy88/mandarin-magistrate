@@ -1,8 +1,8 @@
 import { copiesFor, goods } from '../src/goods.ts'
-import type { PhaseRequest } from '../src/phone'
+import type { DeclarationRequest } from '../src/phone'
 import type { Game } from './game'
 
-export function advanceDeclarations(game: Game, playerId: string, request: PhaseRequest) {
+export function advanceDeclarations(game: Game, playerId: string, request: DeclarationRequest) {
   if (request?.gameId !== game.id || request.round !== game.round) {
     return { error: 'This action belongs to a different round.' }
   }

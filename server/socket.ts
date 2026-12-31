@@ -1,3 +1,4 @@
+import { decideInspection } from './inspection.ts'
 import { advanceDeclarations } from './declaration.ts'
 import type { Game } from './game'
 import { confirmDiscard, watchRedraws, redrawLanded } from './discard.ts'
@@ -129,6 +130,7 @@ export function attachRoomServer(server: HttpServer | Http2SecureServer) {
       if (game && redrawLanded(game, seat.player.id, request)) sendPhones(seat.room)
     })
     socket.on('confirmDiscard', (request, reply) => play(request, reply, confirmDiscard))
+    socket.on('decideInspection', (request, reply) => play(request, reply, decideInspection))
     socket.on('advanceDeclarations', (request, reply) => play(request, reply, advanceDeclarations))
 
     socket.on('manageSeats', (change, reply) => {

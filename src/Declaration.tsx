@@ -30,7 +30,7 @@ const goodName = (id: GoodId) => goods.find(g => g.id === id)!.name
 export function Declaration({ room, view, blocked, onPhase, enlarge }: Props) {
   const [packed, setPacked] = useState<string[]>([])
   const [label, setLabel] = useState<GoodId>()
-  const { ownDeclaration, claims, discardReport } = view
+  const { ownDeclaration, claims, discardReport, inspection, inspectorId } = view
   const official = view.merchantIds.length > 0
   const discarded = view.ownDiscard?.map(d => d.good) ?? []
   const name = (id: string) => room.players.find(p => p.id === id)!.name
@@ -78,7 +78,7 @@ export function Declaration({ room, view, blocked, onPhase, enlarge }: Props) {
 
   return (
     <div className="declarations">
-      {ownDeclaration && <p className="crate-notice">
+      {ownDeclaration && inspection?.state !== 'decided' && <p className="crate-notice">
         Place your crate (phone) down <span>for potential inspection!</span>
       </p>}
       {ownDeclaration && <div className="manifest personal">
@@ -88,7 +88,12 @@ export function Declaration({ room, view, blocked, onPhase, enlarge }: Props) {
             <Stack good={ownDeclaration.good} label={goodName(ownDeclaration.good)}
               count={ownDeclaration.cardIds.length} />
           </div>
-          {inspecting && <InspectionActions name={name(view.playerId)} blocked={blocked} />}
+          {inspection && inspectorId && <InspectionActions
+            name={name(view.playerId)} inspector={name(inspectorId)} inspection={inspection} blocked={blocked}
+            onConfirm={decision => onPhase({
+              type: 'decide', gameId: view.gameId, round: view.round,
+              merchantId: view.playerId, inspectorId, decision,
+            })} />}
         </div>
         <h2 className="discard-heading">Discards</h2>
         {discarded.length
@@ -96,7 +101,7 @@ export function Declaration({ room, view, blocked, onPhase, enlarge }: Props) {
           : <p>Kept all</p>}
       </div>}
       {official && inspecting && <p className="phase-message" role="status">All merchants have declared their goods.</p>}
-      {claims && claims.filter(c => c.playerId !== view.playerId).map(claim => {
+      {official && claims?.map(claim => {
         const batch = discardReport?.find(b => b.playerId === claim.playerId)
         return (
           <div className="manifest" key={claim.playerId}>

@@ -355,3 +355,47 @@ it('keeps both redraws private and answers a repeated final confirmation with th
     }
   }
 })
+
+it('accepts one of two racing crates, resends the decision on retry and restores it on a new socket', async () => {
+  const { host, guest, third, a, b, c, fresh, other } = await fillTable()
+  const clients = [host, guest, third]
+  const nextPhone = (client: Client) => new Promise<PhoneView>(resolve => client.once('phoneView', resolve))
+  const opening = clients.map(nextPhone)
+  await start(host)
+  const views = await Promise.all(opening)
+  const official = views.findIndex(v => v.merchantIds.length > 0)
+  const merchants = [0, 1, 2].filter(i => i !== official)
+  const base = { gameId: views[0].gameId, round: 1 }
+  for (const i of merchants) {
+    expect(await clients[i].timeout(2000).emitWithAck('confirmDiscard', { ...base, cardIds: [] })).toEqual({})
+  }
+  for (const i of merchants) {
+    expect(await clients[i].timeout(2000).emitWithAck('advanceDeclarations', {
+      ...base, type: 'declare', good: 'tea', cardIds: [views[i].hand[0].id],
+    })).toEqual({})
+  }
+  const request = (i: number) => ({
+    ...base, type: 'decide' as const, merchantId: views[i].playerId,
+    inspectorId: views[official].playerId, decision: 'inspect' as const,
+  })
+  const send = (client: Client, i: number) => client.timeout(2000).emitWithAck('decideInspection', request(i))
+  expect(await send(other, merchants[0])).toHaveProperty('error')
+  expect(await send(clients[official], merchants[0])).toHaveProperty('error')
+  const outcomes = await Promise.all(merchants.map(i => send(clients[i], i)))
+  expect(outcomes.filter(r => !r.error)).toHaveLength(1)
+  const winner = merchants[outcomes.findIndex(r => !r.error)]
+  const loser = merchants[outcomes.findIndex(r => r.error)]
+  const retry = nextPhone(clients[winner])
+  expect(await send(clients[winner], winner)).toEqual({})
+  const accepted = await retry
+  expect(accepted.inspection).toEqual({ state: 'decided', decision: 'inspect' })
+  expect(accepted.claims).toBeUndefined()
+  const restored = nextPhone(fresh)
+  await fresh.timeout(2000).emitWithAck('resumeSeat', [a, b, c][winner].seat.token)
+  expect(await restored).toEqual(accepted)
+  expect(await send(clients[winner], winner)).toHaveProperty('error')
+  expect(await send(clients[loser], loser)).toHaveProperty('error')
+  const waiting = nextPhone(other)
+  await other.timeout(2000).emitWithAck('resumeSeat', [a, b, c][loser].seat.token)
+  expect((await waiting).inspection).toEqual({ state: 'busy' })
+})

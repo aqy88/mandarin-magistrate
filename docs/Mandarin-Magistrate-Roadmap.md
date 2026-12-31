@@ -1,8 +1,8 @@
 # Mandarin Magistrate • Milestone roadmap
 
-[Design v1.1](Mandarin-Magistrate-Design.md) · [PDF](Mandarin-Magistrate-Design.pdf) · [M13 test plan](M13-test-plan.md)
+[Design v1.1](Mandarin-Magistrate-Design.md) · [PDF](Mandarin-Magistrate-Design.pdf) · [M14 test plan](M14-test-plan.md)
 
-M01–M13 are complete. M14 is next. Exchanges, recycling, private warehouses, packing, declarations and automatic phase changes also shipped before M13. This list replaces the earlier numbering. The server decides outcomes and the phone presents them. For each milestone include a repeatable developer scenario, automated coverage and manual checks. Test reconnects, retries, card conservation and total silver whenever state changes.
+M01–M14 are complete. M15 is next. Exchanges, recycling, private warehouses, packing, declarations and automatic phase changes also shipped before M13. This list replaces the earlier numbering. The server decides outcomes and the phone presents them. For each milestone include a repeatable developer scenario, automated coverage and manual checks. Test reconnects, retries, card conservation and total silver whenever state changes.
 
 ## A. A working lobby · M01–M06
 
@@ -35,7 +35,7 @@ M01–M13 are complete. M14 is next. Exchanges, recycling, private warehouses, p
 | ID | Scope | Acceptance check | Astra |
 | --- | --- | --- | --- |
 | M13 | Handoff and decision UI | Lock the merchant ledger, show the handoff scroll, keep Canton Trade Honors available, preview three confirmations and both box states with 可. No outcome writes. | High |
-| M14 | Authoritative decisions | Validate seat, assignment and round. Race two merchants for one official. Accept one, allow a second official concurrently and restore on reconnect. | High |
+| M14 | Authoritative decisions | Keep other claims on official phones only. Validate seat, assignment and round. Race two merchants for one official. Accept one, allow a second official concurrently and restore on reconnect. | High |
 | M15 | Pass and return | Deposit by category once. Confirm return, mark complete, show NEW on increased stacks, no receipt. | High |
 | M16 | Reveal sequence | Show 1–6 backs, sequential flips, pause and reduced motion. Refresh skips replay. | High |
 | M17 | Inspection results | Test three honest Tea versus one Salt substitution. Show 6 compensation or 4 fine and separate admitted and confiscated goods. | High |

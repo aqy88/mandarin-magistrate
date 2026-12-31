@@ -86,7 +86,20 @@
   text-wrap: balance;
   color: white;
 }
-.personal .decision-preview { grid-column: 1 / -1; margin: 0; }
+.personal .inspection-busy { grid-column: 1 / -1; margin: 0; }
+.inspection-actions button:disabled { filter: grayscale(1); opacity: .75; }
+.inspection-decision {
+  padding-block: 12px;
+  border-block: 3px double #a36c39;
+  font-size: var(--label-size);
+  text-wrap: balance;
+}
+.inspection-decision strong {
+  display: block;
+  margin-top: 6px;
+  font-size: clamp(23px, 6.5vw, 30px);
+  line-height: 1.05;
+}
 .claim-line { align-items: center; }
 .claim-line bdi { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .inspection-mark { flex: none; width: 30px; height: 30px; border: 1px solid #865332; }

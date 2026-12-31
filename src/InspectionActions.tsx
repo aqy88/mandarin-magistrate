@@ -1,41 +1,57 @@
 import { useEffect, useRef, useState } from 'react'
+import { decisions, type Decision, type PhoneView } from './phone'
 
-const actions = ['Pass', 'Take a Look-see', 'Bribe'] as const
-type Action = typeof actions[number]
+const labels = { pass: 'Pass', inspect: 'Take a Look-see', bribe: 'Bribe' }
 
-export function InspectionActions({ name, blocked }: { name: string; blocked: boolean }) {
+type Props = {
+  name: string
+  inspector: string
+  inspection: NonNullable<PhoneView['inspection']>
+  blocked: boolean
+  onConfirm: (choice: Decision) => void
+}
+
+export function InspectionActions({ name, inspector, inspection, blocked, onConfirm }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const [action, setAction] = useState<Action>()
-  const [preview, setPreview] = useState<Action>()
+  const [action, setAction] = useState<Decision>()
   const merchant = <bdi>{name}</bdi>
   const question = {
-    Pass: <>Allow {merchant}'s goods through customs?</>,
-    'Take a Look-see': <>Open {merchant}'s crate for inspection?</>,
-    Bribe: <>Accept {merchant}'s bribe and allow their goods through customs?</>,
+    pass: <>Allow {merchant}'s goods through customs?</>,
+    inspect: <>Open {merchant}'s crate for inspection?</>,
+    bribe: <>Accept {merchant}'s bribe and allow their goods through customs?</>,
   }
+  const busy = inspection.state === 'busy'
 
   useEffect(() => {
-    if (action) dialog.current?.showModal()
-  }, [action])
+    // Another crate may have won the same official while this prompt was open.
+    if (busy) dialog.current?.close()
+    else if (action) dialog.current?.showModal()
+  }, [action, busy])
+
+  if (inspection.state === 'decided') {
+    return <div className="inspection-decision" role="status">
+      Decision Recorded
+      <strong>{labels[inspection.decision]}</strong>
+    </div>
+  }
 
   return <>
     <div className="inspection-actions">
-      {actions.map(choice => <button key={choice} disabled={blocked} aria-haspopup="dialog"
-        onClick={() => { setPreview(undefined); setAction(choice) }}>{choice}</button>)}
+      {decisions.map(choice => <button key={choice} disabled={blocked || busy} aria-haspopup="dialog"
+        onClick={() => setAction(choice)}>{labels[choice]}</button>)}
     </div>
     <dialog ref={dialog} aria-labelledby="inspection-question" onClose={() => setAction(undefined)}>
       <div className="detail-body">
         <h2 id="inspection-question">{action && question[action]}</h2>
         <div className="review-actions">
           <button onClick={() => dialog.current?.close()}>No</button>
-          <button disabled={blocked} onClick={() => {
-            // M13 previews only. Completion must come from the server.
-            setPreview(action)
+          <button disabled={!action || blocked || busy} onClick={() => {
             dialog.current?.close()
+            if (action) onConfirm(action)
           }}>Yes</button>
         </div>
       </div>
     </dialog>
-    {preview && <p className="decision-preview" role="status">{preview} preview only. The crate is unchanged.</p>}
+    {busy && <p className="inspection-busy" role="status"><bdi>{inspector}</bdi> is handling another crate.</p>}
   </>
 }

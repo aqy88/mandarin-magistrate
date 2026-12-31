@@ -55,7 +55,7 @@ Red borders identify legal exports. Black borders identify contraband smuggled i
 | Silver | Everyone sees each player's current balance. Confirmed payments update both balances together. |
 | Bribe | Negotiate aloud. The app keeps no offers, receipt or public history. |
 | Hand and packed crate | Only the owner sees the hand and packed cards. On inspection, the table watches the reveal on the merchant’s phone. |
-| Confirmed label | The declared type and exact count become public when every merchant has confirmed. |
+| Confirmed label | Merchants see only their own claim. Officials receive all labels and counts when everyone confirms. |
 | Warehouse | Everyone sees face-up cards and the number of face-down cards. Only the owner can inspect hidden cards. Lock the merchant’s Trade Ledger during handoff. |
 | Voluntary discards | Once all merchants finish, the current officials see each merchant's batch by display name. Other merchants see only their own cards. |
 
@@ -121,7 +121,7 @@ Offer one button per available legal good. Require exactly one selection and sho
 
 ### Inspection
 
-When a merchant locks their crate, disable their Trade Ledger, keep silver visible and show a painted scroll above the declaration reading “Place your crate (phone) down for potential inspection!” Reveal all claims together when the server enters Inspection. The assigned official picks up the merchant’s phone. Their own phone remains a reference with Trade Ledger access.
+When a merchant locks their crate, disable their Trade Ledger, keep silver visible and show a painted scroll above the declaration reading “Place your crate (phone) down for potential inspection!” Send all claims together to officials only when Inspection starts. The assigned official picks up the merchant’s phone. Their own phone remains a reference with Trade Ledger access.
 
 Show the merchant’s name above the declared card and exact count on the left and three equal red, gold-beveled buttons on the right. Group illustrated discards underneath. Use Cormorant Garamond throughout. On each official’s phone show all names, claims, **Discards:** with a text list, red **Your inspection** labels on assigned merchants and a thin square per merchant. Only two visible states exist, empty or marked with a vermilion brush **可**. No action buttons appear on the official’s overview.
 
