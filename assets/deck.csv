@@ -1,0 +1,9 @@
+id,name,category,copies,value_silver,penalty_silver,image
+tea,Tea,legal,48,2,2,cards/tea.png
+camphor,Camphor,legal,36,3,2,cards/camphor.png
+porcelain,Porcelain,legal,36,3,2,cards/porcelain.png
+silk,Silk,legal,24,4,2,cards/silk.png
+salt,Salt,contraband,22,6,4,cards/salt.png
+opium,Opium,contraband,21,7,4,cards/opium.png
+guns,Guns,contraband,12,8,4,cards/guns.png
+christian-literature,Christian Literature,contraband,5,9,4,cards/christian-literature.png
