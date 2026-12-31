@@ -138,14 +138,14 @@ If Gunboats triggered this round or everyone has served three times, score once 
 | Action | Confirmation for Andy |
 | --- | --- |
 | Pass | Allow Andy's goods through customs? |
-| Inspect | Open Andy's crate for inspection? |
+| Take a Look-see | Open Andy's crate for inspection? |
 | Bribe | Accept Andy's bribe and allow their goods through customs? |
 
 **No** cancels. **Yes** requests an irreversible decision. Only server acceptance unlocks the ledger. The server associates the merchant seat with its assigned official. Physical custody relies on the players. One unresolved decision per official is allowed, and the two officials can work concurrently. Disable a busy official’s other merchants’ actions. Talking never reserves a crate.
 
 **Pass** admits every card and empties the crate. For every deposit, including transfers and undeclared goods, legal goods go face up and contraband face down. Go directly to phone return.
 
-### Inspect
+### Take a Look-see
 
 The server determines the result before presentation. On the merchant’s phone, fade to gray over 300 ms. Fly one ship back per packed card from the left, staggered at 350 ms per flight. Settle for 400 ms, then flip each card in sequence around its vertical axis in 450 ms with perspective and shadow. Switch faces halfway through. Hold all faces for 1.2 seconds and fade in the parchment result over 300 ms. Respect Reduce Motion, omit sound and let the table watch together. No broadcast.
 

@@ -304,7 +304,7 @@ try {
     assert.equal(await p.locator('.claim-line + p').count(), merchants.includes(p) ? 0 : merchants.length)
     assert.equal(await p.locator('.ledger-trigger').isDisabled(), merchants.includes(p))
     assert.deepEqual(await p.locator('.inspection-actions button').allTextContents(),
-      merchants.includes(p) ? ['Pass', 'Inspect', 'Bribe'] : [])
+      merchants.includes(p) ? ['Pass', 'Take a Look-see', 'Bribe'] : [])
     if (!merchants.includes(p)) {
       assert.equal(await p.locator('.inspection-mark:empty').count(), merchants.length)
       const typography = el => {
@@ -316,7 +316,7 @@ try {
     }
     assert.equal(await p.locator('.manifest small').count(), merchants.includes(p) ? 0 : 2)
   }
-  await merchants[0].getByRole('button', { name: 'Inspect', exact: true }).tap()
+  await merchants[0].getByRole('button', { name: 'Take a Look-see', exact: true }).tap()
   await merchants[0].getByRole('button', { name: 'Yes' }).tap()
   await merchants[0].locator('.decision-preview').waitFor()
   await merchants[0].reload()

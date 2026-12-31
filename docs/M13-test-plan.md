@@ -7,7 +7,7 @@ M13 tests the phones at the moment the magistrate takes a crate. **Yes** preview
 Run `npm ci` after a fresh checkout, then `npm run dev -- --host`. On the same Wi-Fi, open Vite’s Network URL with `/dev-room` appended in iPhone Safari. On the Mac use [the developer room](http://localhost:5173/dev-room) if Vite used its default port.
 
 1. Choose **6** seats. Before starting, tap **Load inspection sample**, then **Preview phone**. If a game is running, tap **Reset** first. The sample is private to this developer tab.
-2. Andy should have 50 silver and a disabled gray **Trade Ledger**. Verify a Tea card marked ×6 on the left, **Pass**, **Inspect** and **Bribe** on the right and two discard stacks below (Tea ×1 and Camphor ×2). The placement reminder should be visible on the page. The actual packed faces must stay hidden.
+2. Andy should have 50 silver and a disabled gray **Trade Ledger**. Verify a Tea card marked ×6 on the left, **Pass**, **Take a Look-see** and **Bribe** on the right and two discard stacks below (Tea ×1 and Camphor ×2). The placement reminder should be visible on the page. The actual packed faces must stay hidden.
 3. Try each action below. Choose **No**, reopen, then choose **Yes**. Check that the correct preview appears, the same buttons remain usable and the ledger stays locked. On a keyboard also dismiss a prompt with Escape.
 4. **Back to developer room** → **View as** → **Sam** → **Preview phone**. Check four claims with three empty boxes and Lily’s red brush 可. Two claims show **Your inspection**. Check the colon after **Discards:** and the **Kept all** case. Open and close **Trade Ledger**. No decision buttons should appear.
 5. Repeat as **Alex**. The other two claims should be assigned. The stamp is a display sample on both officials’ phones. Resetting clears it.
@@ -16,7 +16,7 @@ Run `npm ci` after a fresh checkout, then `npm run dev -- --host`. On the same W
 | Button | Expected question |
 | --- | --- |
 | Pass | Allow Andy's goods through customs? |
-| Inspect | Open Andy's crate for inspection? |
+| Take a Look-see | Open Andy's crate for inspection? |
 | Bribe | Accept Andy's bribe and allow their goods through customs? |
 
 ## Live table · three separate tabs or devices
@@ -24,7 +24,7 @@ Run `npm ci` after a fresh checkout, then `npm run dev -- --host`. On the same W
 1. At the root URL host three seats, join twice and start. One merchant exchanges cards and the other keeps all.
 2. Confirm just one declaration. On that phone look for “Place your crate (phone) down for potential inspection!” Silver stays visible. The ledger locks immediately. No action buttons or other claims should appear yet. The second merchant can still use their ledger.
 3. Confirm the last declaration. All three phones should show **Inspection Phase**. Only merchants have buttons. The official sees both claims, both discard lists and two empty squares.
-4. Try **Inspect** → **Yes**. Reload that merchant’s phone. The preview disappears, the declaration survives and the ledger remains locked. Both squares remain empty. Confirm balances and warehouses are unchanged on the official’s phone.
+4. Try **Take a Look-see** → **Yes**. Reload that merchant’s phone. The preview disappears, the declaration survives and the ledger remains locked. Both squares remain empty. Confirm balances and warehouses are unchanged on the official’s phone.
 5. Repeat with six seats to verify two assignments per official. Keep one merchant waiting while checking that nobody can act early.
 
 ## Automated checks

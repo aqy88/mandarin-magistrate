@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-const actions = ['Pass', 'Inspect', 'Bribe'] as const
+const actions = ['Pass', 'Take a Look-see', 'Bribe'] as const
 type Action = typeof actions[number]
 
 export function InspectionActions({ name, blocked }: { name: string; blocked: boolean }) {
@@ -10,7 +10,7 @@ export function InspectionActions({ name, blocked }: { name: string; blocked: bo
   const merchant = <bdi>{name}</bdi>
   const question = {
     Pass: <>Allow {merchant}'s goods through customs?</>,
-    Inspect: <>Open {merchant}'s crate for inspection?</>,
+    'Take a Look-see': <>Open {merchant}'s crate for inspection?</>,
     Bribe: <>Accept {merchant}'s bribe and allow their goods through customs?</>,
   }
 

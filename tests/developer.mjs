@@ -299,7 +299,7 @@ try {
   assert.equal(await page.locator('.declared-good b').innerText(), '×6')
   for (const [choice, question] of [
     ['Pass', "Allow Andy's goods through customs?"],
-    ['Inspect', "Open Andy's crate for inspection?"],
+    ['Take a Look-see', "Open Andy's crate for inspection?"],
     ['Bribe', "Accept Andy's bribe and allow their goods through customs?"],
   ]) {
     await button(choice).tap()
