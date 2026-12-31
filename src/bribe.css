@@ -25,7 +25,7 @@
 .bribe-details .ledger-page p span:last-child { white-space: nowrap; }
 .bribe-details .ledger-page p:last-child { color: #8a2818; border-top: 1px solid #aa7048; }
 .bribe-actions button, .bribe-empty button { font-size: clamp(18px, 5vw, 21px); padding-inline: 4px; }
-.bribe-actions button:first-child, .bribe-details button:first-of-type, .bribe-empty button:first-child {
+.bribe-actions button:first-child, .bribe-empty button:first-child {
   color: #702819;
   border-color: #9c6437;
   background: #ffedcb;

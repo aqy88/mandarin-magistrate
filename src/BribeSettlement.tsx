@@ -20,7 +20,7 @@ type Props = {
 export function BribeSettlement({ merchant, recipient, warehouse, balance, blocked, ready, onReady, onSettle }: Props) {
   const [amount, setAmount] = useState('')
   const [selected, setSelected] = useState<GoodId[]>([])
-  const [panel, setPanel] = useState<'review' | 'empty' | 'goods'>()
+  const [panel, setPanel] = useState<'total' | 'confirm' | 'empty' | 'goods'>()
   const dialog = useRef<HTMLDialogElement>(null)
   useLayoutEffect(() => {
     if (panel) dialog.current?.showModal()
@@ -56,13 +56,13 @@ export function BribeSettlement({ merchant, recipient, warehouse, balance, block
         onAdd={id => setSelected([...selected, id])}
         onRemove={id => setSelected(selected.filter((_, i) => i !== selected.lastIndexOf(id)))} />
       <button className="bribe-total" aria-haspopup="dialog" disabled={blocked || !!quote.error}
-        onClick={() => setPanel('review')}>
+        onClick={() => setPanel('total')}>
         Total Bribe Value <span aria-live="polite">{quote.error ? '—' : quote.total + ' silver'}</span>
       </button>
       <div className="ledger-actions bribe-actions">
         <button aria-haspopup="dialog" onClick={() => setPanel('goods')}>Show Goods</button>
         <button aria-haspopup="dialog" disabled={blocked || !!quote.error}
-          onClick={() => setPanel(quote.total === 0 ? 'empty' : 'review')}>
+          onClick={() => setPanel(quote.total === 0 ? 'empty' : 'confirm')}>
           {quote.total === 0 ? 'No Payment' : 'Pay Bribe'}
         </button>
       </div>
@@ -82,7 +82,7 @@ export function BribeSettlement({ merchant, recipient, warehouse, balance, block
             <button disabled={blocked || quote.total !== 0} onClick={() => submit(true)}>No Payment</button>
           </div>
         </div> : quote.items && <div className="ledger bribe-details">
-          <h2 id="bribe-title">Total Bribe Value</h2>
+          <h2 id="bribe-title">{panel === 'confirm' ? 'Confirm Bribe' : 'Total Bribe Value'}</h2>
           <p>To <bdi>{recipient}</bdi></p>
           <div className="ledger-page">
             <p><span>Coins</span><span>{quote.silver} silver</span></p>
@@ -93,7 +93,7 @@ export function BribeSettlement({ merchant, recipient, warehouse, balance, block
             <p><span>Total</span><span>{quote.total} silver</span></p>
           </div>
           <button onClick={() => dialog.current?.close()}>Back</button>
-          {quote.total > 0 && <button disabled={blocked} onClick={() => submit(false)}>Confirm Payment</button>}
+          {panel === 'confirm' && <button disabled={blocked || quote.total === 0} onClick={() => submit(false)}>Confirm Payment</button>}
         </div>}
       </dialog>}
     </article>
