@@ -165,7 +165,7 @@ try {
       const finishes = await page.locator('.ledger-actions button').evaluateAll(buttons =>
         buttons.map(el => [getComputedStyle(el).backgroundColor, getComputedStyle(el).boxShadow]))
       assert.deepEqual(finishes[0], finishes[1])
-      assert.equal(await inventory.evaluate(el => getComputedStyle(el).backgroundImage), 'none')
+      assert.match(await inventory.evaluate(el => getComputedStyle(el).backgroundImage), /repeating-linear-gradient/)
       assert.equal(await inventory.locator('.stock-card img').count(), 9)
       assert.equal(await inventory.locator('b').first().innerText(), '×12')
       assert.ok(await inventory.evaluate(el => el.scrollHeight > el.clientHeight))
