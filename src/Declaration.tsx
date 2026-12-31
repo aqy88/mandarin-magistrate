@@ -78,6 +78,9 @@ export function Declaration({ room, view, blocked, onPhase, enlarge }: Props) {
 
   return (
     <div className="declarations">
+      {ownDeclaration && <p className="crate-notice">
+        Place your crate (phone) down <span>for potential inspection!</span>
+      </p>}
       {ownDeclaration && <div className="manifest personal">
         <h2><bdi>{name(view.playerId)}</bdi>’s Declaration</h2>
         <div className={inspecting ? 'inspection-choice' : undefined}>
@@ -92,7 +95,6 @@ export function Declaration({ room, view, blocked, onPhase, enlarge }: Props) {
           ? <div className="discard-stacks"><Stock cards={discarded} /></div>
           : <p>Kept all</p>}
       </div>}
-      {ownDeclaration && <p className="phase-message">Place your crate (phone) down for potential inspection!</p>}
       <p className="phase-message" role="status">{inspecting ? 'All merchants have declared their goods.' : waiting}</p>
       {claims && claims.filter(c => c.playerId !== view.playerId).map(claim => {
         const batch = discardReport?.find(b => b.playerId === claim.playerId)

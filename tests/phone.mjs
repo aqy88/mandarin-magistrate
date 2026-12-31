@@ -52,7 +52,7 @@ try {
       await document.fonts.ready
       await Promise.all([...document.images].map(image => image.decode()))
     })
-    await checkType(p, '.hand-title, .gestures span, .official, .purse, .ledger-trigger, .confirm-discard, footer')
+    await checkType(p, '.honors-trigger, .hand-title, .gestures span, .official, .purse, .ledger-trigger, .confirm-discard, footer')
     assert.equal(await p.locator('.hand-title h2').innerText(), 'Your Hand')
     await p.getByText('Hold to Enlarge', { exact: true }).waitFor()
     assert.equal(await p.locator('.phase h1').innerText(), 'Discard Phase')
@@ -274,6 +274,11 @@ try {
     const discard = exchanges.includes(p) ? prior[pages.indexOf(p)][0] : 'Kept all'
     assert.equal(await p.locator('.packed-discards p').innerText(), discard)
     if (!i) {
+      await p.getByRole('button', { name: 'Bonuses' }).tap()
+      await p.getByRole('dialog', { name: 'Canton Trade Honors' }).waitFor()
+      await p.getByRole('button', { name: 'Close' }).tap()
+      assert.equal(await p.locator('.goods-card[data-selected]').count(), 1)
+      assert.equal(await p.locator('.crate-label [aria-pressed=true]').innerText(), 'Tea')
       await p.getByRole('button', { name: 'Trade Ledger', exact: true }).tap()
       await p.locator('.ledger-list button').first().tap()
       await p.getByRole('button', { name: 'Close' }).tap()
@@ -283,7 +288,9 @@ try {
     assert.equal(await first.locator('.phase h1').innerText(), 'Declaration Phase')
     assert.equal(await first.locator('.manifest').count(), 0)
     await confirm.tap()
-    await p.locator('.personal').waitFor()
+    await p.locator('.crate-notice + .personal').waitFor()
+    assert.ok(await p.locator('.crate-notice').evaluate(el =>
+      parseFloat(getComputedStyle(el).fontSize) > 20 && getComputedStyle(el).backgroundImage !== 'none'))
     assert.ok(await p.locator('.ledger-trigger').isDisabled())
     if (i < merchants.length - 1) assert.equal(await p.locator('.inspection-actions').count(), 0)
     assert.equal(await p.locator('.personal h2').first().textContent(), names[pages.indexOf(p)] + '’s Declaration')
@@ -301,6 +308,8 @@ try {
     assert.equal(await p.locator('.phase h1').innerText(), 'Inspection Phase')
     await checkType(p, '.phase-message, .manifest, .stock-card b, .assignment')
     assert.equal(await p.locator('.manifest').count(), merchants.length)
+    assert.equal(await p.locator('.crate-notice').count(), Number(merchants.includes(p)))
+    assert.ok(await p.getByRole('button', { name: 'Bonuses' }).isEnabled())
     assert.equal(await p.locator('.claim-line + p').count(), merchants.includes(p) ? 0 : merchants.length)
     assert.equal(await p.locator('.ledger-trigger').isDisabled(), merchants.includes(p))
     assert.deepEqual(await p.locator('.inspection-actions button').allTextContents(),

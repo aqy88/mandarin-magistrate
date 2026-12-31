@@ -34,7 +34,7 @@ M01–M13 are complete. M14 is next. Exchanges, recycling, private warehouses, p
 
 | ID | Scope | Acceptance check | Astra |
 | --- | --- | --- | --- |
-| M13 | Handoff and decision UI | Lock the merchant ledger, show placement prompt, preview three confirmations and both box states with 可. No outcome writes. | High |
+| M13 | Handoff and decision UI | Lock the merchant ledger, show the handoff scroll, keep Canton Trade Honors available, preview three confirmations and both box states with 可. No outcome writes. | High |
 | M14 | Authoritative decisions | Validate seat, assignment and round. Race two merchants for one official. Accept one, allow a second official concurrently and restore on reconnect. | High |
 | M15 | Pass and return | Deposit by category once. Confirm return, mark complete, show NEW on increased stacks, no receipt. | High |
 | M16 | Reveal sequence | Show 1–6 backs, sequential flips, pause and reduced motion. Refresh skips replay. | High |
@@ -50,4 +50,4 @@ M01–M13 are complete. M14 is next. Exchanges, recycling, private warehouses, p
 | --- | --- | --- | --- |
 | M22 | Round transition | Wait for all returns. Credit officials once, rotate, refill to six at round start. End after three turns each. | High |
 | M23 | Gunboats | Exercise exact exhaustion, weighted generation and the five-player round 9 example. No extra round. | High |
-| M24 | Bonuses and scores | Show bonuses during play. Reveal warehouses, exclude zero holdings, split ties and rank shared totals. Replay all sizes and verify conservation. | High |
+| M24 | Bonuses and scores | Apply the published Canton Trade Honors awards. Reveal warehouses, exclude zero holdings, split ties and rank shared totals. Replay all sizes and verify conservation. | High |

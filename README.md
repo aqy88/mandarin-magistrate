@@ -6,6 +6,8 @@
 
 [Run the M13 test plan](docs/M13-test-plan.md). In `/dev-room`, choose six seats and tap **Load inspection sample** before starting. Preview Andy, then Sam or Alex. The red 可 is sample data on the officials’ phones.
 
+Tap **Bonuses** beside the round number for **Canton Trade Honors**. The panel lists silver awards and tie rules for the goods in play. It stays available while the handoff scroll is visible and Trade Ledger is locked.
+
 ## Private phones, warehouses and declarations
 
 [Run the M12 phone test plan](docs/M12-test-plan.md) to check private hands, inspector assignments, card enlargement, warehouses, silver balances, discards, redraws and declarations.

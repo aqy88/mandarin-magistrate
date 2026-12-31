@@ -5,6 +5,7 @@ import type { RoomView } from './room'
 import { useRedraw } from './useRedraw'
 import { HandCard } from './HandCard'
 import './phone.css'
+import { TradeHonors } from './TradeHonors'
 import { Warehouses } from './Warehouses'
 import { Declaration } from './Declaration'
 import { image } from './cardArt'
@@ -22,7 +23,7 @@ type Props = {
 }
 
 export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, onLanded, previewArrival, onExit }: Props) {
-  const [detail, setDetail] = useState<GoodId | 'balances' | 'confirm'>()
+  const [detail, setDetail] = useState<GoodId | 'balances' | 'honors' | 'confirm'>()
   const [draft, setDraft] = useState<string[]>([])
   const official = view.merchantIds.length > 0
   const ledgerLocked = !!view.ownDeclaration
@@ -44,6 +45,9 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
   const name = (id: string) => room.players.find(p => p.id === id)!.name
   const silver = (id: string) => view.balances.find(p => p.id === id)!.silver
   const offline = room.players.filter(p => !p.connected)
+  const dialogClass = detail === 'honors' ? 'ledger-dialog honors-dialog'
+    : detail === 'balances' ? 'ledger-dialog' : undefined
+  const titleId = detail === 'confirm' ? 'detail-title' : detail === 'honors' ? 'honors-title' : undefined
   const card = goods.find(g => g.id === detail)
   useEffect(() => {
     pressedInDialog.current = false
@@ -56,7 +60,12 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
       <div className="round-info">
         <header className="phase">
           <div>
-            <div className="round">Round {view.round}</div>
+            <div className="round-line">
+              <span className="round">Round {view.round}</span>
+              <button className="honors-trigger" aria-haspopup="dialog" onClick={() => setDetail('honors')}>
+                Bonuses
+              </button>
+            </div>
             <h1 className={phase !== 'Discard' ? 'declaration-heading' : undefined}>{phase} Phase</h1>
           </div>
           <div className="purse">
@@ -135,9 +144,9 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
         <footer>Room <strong>{room.code}</strong></footer>
         {onExit && <button onClick={onExit}>Back to developer room</button>}
       </div>
-      <dialog ref={dialog} className={card ? 'zoom' : detail === 'balances' ? 'ledger-dialog' : undefined}
+      <dialog ref={dialog} className={card ? 'zoom' : dialogClass}
         aria-label={detail === 'balances' ? 'Trade Ledger' : card?.name}
-        aria-labelledby={detail === 'confirm' ? 'detail-title' : undefined} onClose={() => setDetail(undefined)}
+        aria-labelledby={titleId} onClose={() => setDetail(undefined)}
         onContextMenu={event => { if (card) event.preventDefault() }}
         onPointerDownCapture={() => { pressedInDialog.current = true }}
         onClickCapture={event => {
@@ -145,7 +154,9 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
           if (card && event.detail && !pressedInDialog.current) event.stopPropagation()
         }}
         onClick={event => { if (event.target === event.currentTarget) dialog.current?.close() }}>
-        {detail === 'balances' ?
+        {detail === 'honors' ?
+          <TradeHonors capacity={room.capacity} close={() => dialog.current?.close()} /> :
+        detail === 'balances' ?
           !ledgerLocked && <Warehouses room={room} view={view} close={() => dialog.current?.close()} /> :
         <div className={card ? undefined : 'detail-body'}>
           {card && <img draggable={false} src={image(card.id)} alt={card.name + ', ' + card.category +

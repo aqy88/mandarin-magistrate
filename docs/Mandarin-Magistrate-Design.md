@@ -32,7 +32,7 @@ Choose the officials and fill hands to six before **Discard**. Merchants then **
 
 ## 2. Goods and hidden information
 
-Use the same goods list for deck construction, inspection penalties, scoring and the **View Goods Bonuses** screen. Values, penalties and bonuses are in silver. A dash means no majority bonus.
+Use the same goods list for deck construction, inspection penalties, scoring and **Canton Trade Honors**. Values, penalties and bonuses are in silver. A dash means no majority bonus.
 
 | Good | 3 players | 4–6 players | Value | Penalty | First | Second |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -97,7 +97,7 @@ Every player serves with three different partners, holds each office at least on
 
 ## 4. Playing a round
 
-Every phone shows the round number, current phase and officials. Merchants see their assigned inspector at the top. Players can browse warehouses or select **View Goods Bonuses** without losing an unfinished choice.
+Every phone shows the round number, current phase and officials. Merchants see their assigned inspector at the top. Tap **Bonuses** beside the round number to see **Canton Trade Honors** without losing a selection. It lists available goods, First and Second Merchant awards and tie rules. It shows no standings and stays available during handoff.
 
 ### Opening the round
 
@@ -121,7 +121,7 @@ Offer one button per available legal good. Require exactly one selection and sho
 
 ### Inspection
 
-When a merchant locks their crate, disable their Trade Ledger, keep silver visible and show “Place your crate (phone) down for potential inspection!” Reveal all claims together when the server enters Inspection. The assigned official picks up the merchant’s phone. Their own phone remains a reference with Trade Ledger access.
+When a merchant locks their crate, disable their Trade Ledger, keep silver visible and show a painted scroll above the declaration reading “Place your crate (phone) down for potential inspection!” Reveal all claims together when the server enters Inspection. The assigned official picks up the merchant’s phone. Their own phone remains a reference with Trade Ledger access.
 
 Show the merchant’s name above the declared card and exact count on the left and three equal red, gold-beveled buttons on the right. Group illustrated discards underneath. Use Cormorant Garamond throughout. On each official’s phone show all names, claims, **Discards:** with a text list, red **Your inspection** labels on assigned merchants and a thin square per merchant. Only two visible states exist, empty or marked with a vermilion brush **可**. No action buttons appear on the official’s overview.
 
@@ -204,7 +204,7 @@ Reveal **every warehouse card** before calculating scores. Count all warehouse g
 
 **Final score = silver on hand + warehouse value + goods bonuses.**
 
-For each legal good, exclude zero holdings. Award first and second to the highest eligible counts. If first is tied, combine both prizes, divide among the leaders and round down. No separate second prize remains. For a tie at second, divide only that prize and round down. Leave unearned prizes and remainders unawarded.
+For each legal good, exclude zero holdings. Award **First Merchant** and **Second Merchant** to the two highest eligible counts. If first is tied, combine both prizes, divide among the leaders and round down. No separate second prize remains. For a tie at second, divide only that prize and round down. Leave unearned prizes and remainders unawarded.
 
 Three players tied for first in Camphor receive 8 each from 25. Two tied for second in Silk receive 2 each from 5.
 

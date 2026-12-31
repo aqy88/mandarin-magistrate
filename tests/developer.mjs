@@ -26,6 +26,20 @@ try {
   const seats = page.getByLabel('Seats', { exact: true })
   const view = page.getByLabel('View as')
   const start = button('Start Game')
+  async function checkHonors(size) {
+    await button('Bonuses').tap()
+    const honors = page.getByRole('dialog', { name: 'Canton Trade Honors' })
+    await honors.waitFor()
+    const expected = [['Tea', '20', '10'], ['Camphor', '15', '10'], ['Silk', '10', '5']]
+    if (size !== 3) expected.splice(2, 0, ['Porcelain', '15', '10'])
+    assert.deepEqual(await honors.locator('tbody tr').evaluateAll(rows =>
+      rows.map(row => Array.from(row.cells, cell => cell.textContent))), expected)
+    assert.equal(await honors.locator('tbody img').count(), expected.length)
+    assert.equal(await honors.locator('details[open]').count(), 0)
+    await honors.getByText('How Ties Work').tap()
+    await honors.getByText(/Round each share down/).waitFor()
+    await button('Close').tap()
+  }
   async function checkOpening(size, expectedHand) {
     const remaining = (size === 3 ? 156 : 204) - size * 6
     const summary = page.locator('.deal summary')
@@ -92,6 +106,8 @@ try {
   await page.getByText('Are you sure you want to keep all cards?').waitFor()
   await button('No').tap()
   for (let i = 0; i < 6; i++) await cards.nth(i).tap()
+  assert.equal(await marked.count(), 5)
+  await checkHonors(6)
   assert.equal(await marked.count(), 5)
   assert.equal(await cards.last().getAttribute('aria-pressed'), 'false')
   assert.equal(await marked.first().locator('img').evaluate(img => getComputedStyle(img).outlineStyle), 'solid')
@@ -284,6 +300,7 @@ try {
   await view.selectOption('0')
   await button('Preview phone').tap()
   await button('Silk').waitFor()
+  await checkHonors(3)
   const choices = page.locator('.crate-label button')
   assert.deepEqual(await choices.allTextContents(), ['Tea', 'Camphor', 'Silk'])
   const [tea, camphor, silk] = await choices.evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().toJSON()))
@@ -295,6 +312,8 @@ try {
   await button('Load inspection sample').tap()
   await button('Preview phone').tap()
   await page.getByText('Place your crate (phone) down for potential inspection!').waitFor()
+  assert.ok(await button('Trade Ledger').isDisabled())
+  await checkHonors(6)
   assert.ok(await button('Trade Ledger').isDisabled())
   assert.equal(await page.locator('.declared-good b').innerText(), '×6')
   for (const [choice, question] of [
