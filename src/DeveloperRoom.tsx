@@ -1,3 +1,4 @@
+import { DealInspector } from './DealInspector'
 import { ScheduleInspector } from './ScheduleInspector'
 import { DeckInspector } from './DeckInspector'
 import { useEffect, useState } from 'react'
@@ -66,6 +67,7 @@ export function DeveloperRoom() {
         <button onClick={() => send({ type: 'reset', capacity: room.capacity })}>Reset</button>
       </fieldset>
       <p>Changing the seat count resets this test table.</p>
+      <DealInspector view={view} pending={pending} retry={() => send({ type: 'start' })} />
       <DeckInspector room={room} deck={view.deck} />
       <ScheduleInspector view={view} />
       <section>

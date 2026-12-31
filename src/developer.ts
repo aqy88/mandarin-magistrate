@@ -4,7 +4,7 @@ import type { RoomView } from './room'
 import type { TableSize } from './tableSize'
 
 export type DeckSummary = { total: number; unique: number; counts: { good: GoodId; count: number }[] }
-export type DeveloperView = { room: RoomView; seat: number; paused: boolean; deck: DeckSummary; schedule?: ScheduledRound[]; scheduleSeed: number }
+export type DeveloperView = { room: RoomView; seat: number; paused: boolean; deck: DeckSummary; schedule?: ScheduledRound[]; scheduleSeed: number; deal?: DealSummary }
 export type DeveloperAction =
   | { type: 'reset'; capacity: TableSize }
   | { type: 'view'; seat: number }
@@ -12,4 +12,13 @@ export type DeveloperAction =
   | { type: 'start' }
 export interface DeveloperEvents {
   control: (action: DeveloperAction, reply: (result: DeveloperView | { error: string }) => void) => void
+}
+
+export type DealSummary = {
+  seed: number
+  retries: number
+  draw: number
+  discard: number
+  hands: { id: string; count: number; silver: number }[]
+  selectedHand: GoodId[]
 }

@@ -1,3 +1,4 @@
+import { activeCards, verifyGame } from './game.ts'
 import { buildDeck, inspectDeck } from './deck.ts'
 import type { Server } from 'socket.io'
 import type { DeveloperAction, DeveloperEvents, DeveloperView } from '../src/developer'
@@ -5,11 +6,12 @@ import { isTableSize, type TableSize } from '../src/tableSize.ts'
 import { createRoomStore } from './rooms.ts'
 
 const scheduleSeed = 42
+const deckSeed = 11
 const names = ['Andy', 'Lin', 'Mei', 'Sam', 'Lily', 'Alex']
 
 function setup(capacity: TableSize) {
   let index = 0
-  const rooms = createRoomStore(() => 'DEV00' + capacity, () => 'seat-' + ++index, scheduleSeed)
+  const rooms = createRoomStore(() => 'DEV00' + capacity, () => 'seat-' + ++index, scheduleSeed, deckSeed)
   const result = rooms.create({ hostName: names[0], capacity })
   if ('error' in result) throw new Error(result.error)
   const { room } = result
@@ -17,17 +19,27 @@ function setup(capacity: TableSize) {
     const joined = rooms.join({ code: room.code, name })
     if ('error' in joined) throw new Error(joined.error)
   }
+  let retries = 0
   const preview = inspectDeck(buildDeck(capacity))
   const view: DeveloperView = {
     room, seat: 0, paused: false,
     scheduleSeed,
     get schedule() { return rooms.gameFor(room)?.schedule },
+    get deal() {
+      const game = rooms.gameFor(room)
+      if (!game) return undefined
+      return {
+        seed: deckSeed, retries, draw: game.drawPile.length, discard: game.discardPile.length,
+        hands: game.players.map(p => ({ id: p.id, count: p.hand.length, silver: p.silver })),
+        selectedHand: game.players[view.seat].hand.map(card => card.good),
+      }
+    },
     get deck() {
       const game = rooms.gameFor(room)
-      return game ? inspectDeck(game.drawPile) : preview
+      return game ? inspectDeck(activeCards(game)) : preview
     },
   }
-  return { rooms, view }
+  return { rooms, view, recordRetry: () => { retries++ } }
 }
 
 export function createDeveloperRoom() {
@@ -52,6 +64,7 @@ export function createDeveloperRoom() {
       case 'start': {
         if (view.paused) return { error: 'Resume the room first.' }
         if (view.seat !== 0) return { error: 'Only the host can start the game.' }
+        if (view.room.gameId) table.recordRetry()
         const result = rooms.start(view.room)
         if ('error' in result) return result
         break
@@ -59,6 +72,8 @@ export function createDeveloperRoom() {
       default:
         return { error: 'Unknown developer action.' }
     }
+    const game = table.rooms.gameFor(table.view.room)
+    if (game) verifyGame(game)
     return table.view
   }
 }

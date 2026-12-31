@@ -26,6 +26,25 @@ try {
   const seats = page.getByLabel('Seats', { exact: true })
   const view = page.getByLabel('View as')
   const start = button('Start Game')
+  async function checkOpening(size, expectedHand) {
+    const remaining = (size === 3 ? 156 : 204) - size * 6
+    const summary = page.locator('.deal summary')
+    await summary.tap()
+    await page.getByText(`Draw pile ${remaining} · Discard pile 0 · ${size * 50} silver`).waitFor()
+    const hand = page.locator('.deal .hand')
+    assert.equal(await hand.innerText(), expectedHand)
+    assert.deepEqual(await page.locator('.deal tbody td').allTextContents(), Array(size).fill(['6', '50']).flat())
+    await button('Retry Start').tap()
+    await page.getByText('Start retries · 1').waitFor()
+    assert.equal(await hand.innerText(), expectedHand)
+    await view.selectOption('1')
+    await page.getByText('Lin · Deck seed 11').waitFor()
+    assert.equal(await button('Retry Start').count(), 0)
+    await view.selectOption('0')
+    await button('Retry Start').waitFor()
+    assert.equal(await hand.innerText(), expectedHand)
+    await summary.tap()
+  }
   await start.waitFor()
   await page.locator('.deck summary').tap()
   for (const count of [3, 4, 5, 6]) {
@@ -49,6 +68,7 @@ try {
   await view.selectOption('0')
   await start.tap()
   await page.getByText('Game started').waitFor()
+  await checkOpening(6, 'Camphor · Tea · Camphor · Silk · Camphor · Opium')
   await page.locator('.schedule summary').tap()
   await page.getByText(/Andy serves in rounds 3, 6, 9/).waitFor()
   assert.equal(await page.locator('.schedule tbody td:first-child').count(), 18)
@@ -65,7 +85,7 @@ try {
   assert.ok(await page.locator('.schedule').evaluate(el => el.scrollWidth <= el.clientWidth))
   await page.locator('.schedule summary').tap()
   await page.locator('.deck summary').tap()
-  await page.getByText('Draw pile · 144 legal · 60 contraband').waitFor()
+  await page.getByText('All locations · 144 legal · 60 contraband').waitFor()
   await page.locator('.deck summary').tap()
   await view.selectOption('3')
   await button('Reset').tap()
@@ -80,6 +100,11 @@ try {
     await seats.selectOption(String(order.length))
     await page.getByText(order.length + '/' + order.length + ' seats filled').waitFor()
     await start.tap()
+    await checkOpening(order.length, [
+      'Tea · Tea · Tea · Tea · Camphor · Silk',
+      'Camphor · Silk · Tea · Camphor · Camphor · Tea',
+      'Camphor · Opium · Salt · Silk · Tea · Tea',
+    ][order.length - 3])
     await page.locator('.schedule summary').tap()
     const officials = page.locator('.schedule tbody td:nth-child(2)')
     assert.deepEqual(await officials.allTextContents(), [...order, ...order, ...order])

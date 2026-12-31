@@ -30,7 +30,7 @@ Each round occupies two rows on the phone. Check both names, both offices and al
 4. Pause, switch views and resume. All assignments must stay fixed. Reset and start again. The same nine rounds should return.
 5. Change to five seats and start. Expect 15 rounds with one Magistrate each, as in [M09](M09-test-plan.md).
 
-M10 covers the schedule only. No cards are dealt or inspections resolved. The full schedule inspector is developer-only.
+This plan checks scheduling. See [M11](M11-test-plan.md) for the opening deal. The full schedule inspector is developer-only.
 
 ## Automated checks
 

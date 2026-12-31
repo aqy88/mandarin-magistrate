@@ -41,6 +41,8 @@
 .inspector .legal th { border-left: 3px solid #a63526; }
 .inspector .contraband th { border-left: 3px solid #242120; }
 .schedule tbody th { background: #eacc96; }
-.schedule .selected { background: #155749; color: #fff3ce; }
+.inspector .selected { background: #155749; color: #fff3ce; }
 .schedule small { display: block; font-size: 11px; }
 .schedule .inspector-label { color: #912718; font-weight: 800; }
+.deal .hand { font-size: 15px; color: #822213; }
+.deal button { margin-top: 4px; }

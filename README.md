@@ -1,6 +1,8 @@
 # Mandarin Magistrate
 
-## M10 · Six-player schedule
+## M11 · Opening deal
+
+[Run the M11 test plan](docs/M11-test-plan.md) to verify every starting hand, balance, pile and retry.
 
 [Run the M10 test plan](docs/M10-test-plan.md) to verify both officials and their merchant assignments.
 
@@ -25,18 +27,18 @@ Append `/dev-room` to the Vite URL, usually [localhost:5173/dev-room](http://loc
 3. **Pause** blocks Start while leaving view switching available. **Resume** continues the same table.
 4. Start as the host. Switch to a guest and verify **Game started**. **Reset** returns to the host with the same seats, ready to start a new game.
 
-Each developer tab has a separate server-side test room. Its code cannot be used to join from the lobby. Changing size rebuilds the table. Refreshing or reconnecting opens a fresh three-seat setup. Developer controls are absent from production builds and the preview server. Scheduling and dealing come later.
+Each developer tab has a separate server-side test room. Its code cannot be used to join from the lobby. Changing size rebuilds the table. Refreshing or reconnecting opens a fresh three-seat setup. Developer controls are absent from production builds and the preview server.
 
 ### Verify deck composition
 
-Open **Deck composition** in the developer room. Change **Seats** to compare the built deck with the catalog. Before Start the panel counts a preview deck. After Start it counts the actual server draw pile. Both show the unique card ID count, quantities by good, values and fines.
+Open **Deck composition** in the developer room. Change **Seats** to compare the built deck with the catalog. Before Start the panel counts a preview deck. After Start it counts all active cards across the draw pile, discard pile and hands. Both show the unique card ID count, quantities by good, values and fines.
 
 | Seats | Legal | Contraband | Total | Porcelain |
 | --- | ---: | ---: | ---: | ---: |
 | 3 | 108 | 48 | 156 | 0 |
 | 4–6 | 144 | 60 | 204 | 36 |
 
-Run `npm test -- server/deck.test.ts` for independent checks against the rulebook quantities and the larger deck in `assets/deck.csv`. Each game gets fresh card IDs. The deck stays in catalog order until shuffling and dealing are implemented.
+Run `npm test -- server/deck.test.ts` for independent checks against the rulebook quantities and the larger deck in `assets/deck.csv`. Each game gets fresh card IDs. Open **Opening deal** after Start for the remaining pile counts and selected hand.
 
 ### Test the roster in two tabs
 
@@ -62,7 +64,7 @@ The server keeps rooms and reservations in memory until restart. Closing the hos
 3. Restore the guest's seat and double-tap **Start Game**. All screens show **Game started**. The server creates one game and locks the roster and table size.
 4. Refresh the host and a guest. Both return to the same game. The size selector and removal buttons stay hidden. A new player cannot join.
 
-This milestone stops before scheduling officials or dealing cards.
+The server schedules officials and deals privately. The developer room can inspect hands. Live phone views follow in M12.
 
 ### Checks
 

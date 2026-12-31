@@ -23,7 +23,7 @@ The developer room uses seed 42 for seat order. Each sequence below repeats unch
 7. Start with **6** seats. Expect the [M10 paired schedule](M10-test-plan.md) with two officials per round.
 8. In a regular lobby at the root URL, start a full table. Verify that the developer inspector is absent. Live games shuffle independently, so matching the sample order is unnecessary.
 
-M09 generates the schedule at Start. It does not advance rounds, deal cards or increment completed service counts.
+This plan checks scheduling. See [M11](M11-test-plan.md) for the opening deal.
 
 ## Automated checks
 

@@ -1,29 +1,12 @@
-import { randomInt } from 'node:crypto'
+import { shuffled } from './shuffle.ts'
 import type { ScheduledRound } from '../src/schedule'
-
-// Only developer tables and tests pass a seed. Live games use fresh random draws.
-function seededIndex(seed: number) {
-  let state = seed
-  return (limit: number) => {
-    state = (Math.imul(state, 1664525) + 1013904223) >>> 0
-    return Math.floor(state / 2 ** 32 * limit)
-  }
-}
 
 export function scheduleOfficials(playerIds: readonly string[], seed?: number): ScheduledRound[] {
   if (playerIds.length < 3 || playerIds.length > 6 || new Set(playerIds).size !== playerIds.length) {
     throw new Error('Expected three to six distinct players.')
   }
 
-  const index = seed === undefined ? (limit: number) => randomInt(limit) : seededIndex(seed)
-  const order = [...playerIds]
-  for (let i = order.length - 1; i > 0; i--) {
-    const j = index(i + 1)
-    const previous = order[i]
-    order[i] = order[j]
-    order[j] = previous
-  }
-
+  const order = shuffled(playerIds, seed)
   if (order.length === 6) return pairedSchedule(order)
 
   return Array.from({ length: order.length * 3 }, (_, i) => {

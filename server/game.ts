@@ -1,21 +1,62 @@
-import { scheduleOfficials } from './schedule.ts'
-import { buildDeck, type Card } from './deck.ts'
 import { randomUUID } from 'node:crypto'
 import type { RoomView } from '../src/room'
+import type { ScheduledRound } from '../src/schedule'
+import { buildDeck, type Card } from './deck.ts'
+import { scheduleOfficials } from './schedule.ts'
+import { shuffled } from './shuffle.ts'
 
-// The game's roster is fixed. Connection status stays on the lobby's live seats.
-export function createGame(room: RoomView, scheduleSeed?: number) {
-  const playerIds = Object.freeze(room.players.map(player => player.id))
-  return {
-    id: randomUUID(),
-    schedule: scheduleOfficials(playerIds, scheduleSeed),
-    drawPile: buildDeck(room.capacity),
-    discardPile: [] as Card[],
-    roster: Object.freeze({
-      capacity: room.capacity,
-      playerIds,
-    }),
+// Private replay data. Cards here are a record, never another playable pile.
+export type Opening = {
+  playerIds: readonly string[]
+  deck: readonly Card[]
+  schedule: ScheduledRound[]
+}
+
+export function dealOpening(opening: Opening) {
+  const drawPile = [...opening.deck]
+  const players = opening.playerIds.map(id => ({ id, silver: 50, hand: [] as Card[] }))
+  for (let pass = 0; pass < 6; pass++) {
+    for (const player of players) {
+      const card = drawPile.pop()
+      if (!card) throw new Error('Insufficient cards for opening deal')
+      player.hand.push(card)
+    }
   }
+  return { players, drawPile, discardPile: [] as Card[] }
+}
+
+export function createGame(room: RoomView, scheduleSeed?: number, deckSeed?: number) {
+  const playerIds = Object.freeze(room.players.map(player => player.id))
+  const schedule = scheduleOfficials(playerIds, scheduleSeed)
+  const opening = {
+    playerIds,
+    schedule: structuredClone(schedule),
+    deck: Object.freeze(shuffled(buildDeck(room.capacity), deckSeed)),
+  }
+  const game = {
+    id: randomUUID(),
+    schedule,
+    opening,
+    ...dealOpening(opening),
+    roster: Object.freeze({ capacity: room.capacity, playerIds }),
+  }
+  verifyGame(game)
+  return game
 }
 
 export type Game = ReturnType<typeof createGame>
+
+export function activeCards(game: Game) {
+  return [...game.drawPile, ...game.discardPile, ...game.players.flatMap(p => p.hand)]
+}
+
+export function verifyGame(game: Game) {
+  const remaining = new Set(game.opening.deck.map(card => card.id))
+  if (remaining.size !== game.opening.deck.length) throw new Error('Duplicate opening card')
+  for (const card of activeCards(game)) {
+    if (!remaining.delete(card.id)) throw new Error('Duplicate or unknown card')
+  }
+  if (remaining.size) throw new Error('Missing card')
+  const total = game.players.reduce((sum, player) => sum + player.silver, 0)
+  if (total !== 50 * game.roster.capacity) throw new Error('Incorrect silver total')
+}

@@ -42,7 +42,7 @@ it('retains the private deck on a repeated start', () => {
   for (const name of ['B', 'C']) rooms.join({ name, code: room.code })
   rooms.start(room)
   const game = rooms.gameFor(room)!
-  expect(game.drawPile).toHaveLength(156)
+  expect(game.drawPile).toHaveLength(138)
   expect(game.discardPile).toEqual([])
   const ids = game.drawPile.map(c => c.id)
   rooms.start(room)

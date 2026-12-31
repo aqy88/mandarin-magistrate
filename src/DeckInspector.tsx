@@ -17,7 +17,7 @@ export function DeckInspector({ room, deck }: Pick<DeveloperView, 'room' | 'deck
         <p className={valid ? 'pass' : 'fail'} role="status">
           {valid ? 'Counts match' : 'Check deck'} · {deck.unique} unique IDs
         </p>
-        <p>{room.gameId ? 'Draw pile' : 'Preview'} · {legal} legal · {deck.total - legal} contraband</p>
+        <p>{room.gameId ? 'All locations' : 'Preview'} · {legal} legal · {deck.total - legal} contraband</p>
         <table aria-label="Deck counts and silver amounts">
           <thead><tr><th>Good</th><th>Actual</th><th>Target</th><th>Value</th><th>Fine</th></tr></thead>
           <tbody>
