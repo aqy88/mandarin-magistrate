@@ -22,6 +22,7 @@ function exchangeCards(game: Game) {
     player.hand[slot] = game.drawPile.pop()!
     recycleIfEmpty(game)
   }
+  if (!game.pendingRedraws.size) game.phase = 'Declaration'
 }
 
 // Only the authenticated seat can commit. A retry can acknowledge, never revise.
@@ -58,8 +59,10 @@ export function confirmDiscard(game: Game, playerId: string, request: DiscardReq
 // Only the last landing needs a table-wide update. Duplicate or stale messages
 // cannot acknowledge a different merchant or change any cards.
 export function redrawLanded(game: Game, playerId: string, request: RoundRequest) {
-  return request?.gameId === game.id && request.round === game.round &&
-    game.pendingRedraws.delete(playerId) && game.pendingRedraws.size === 0
+  if (request?.gameId !== game.id || request.round !== game.round ||
+    !game.pendingRedraws.delete(playerId) || game.pendingRedraws.size) return false
+  game.phase = 'Declaration'
+  return true
 }
 
 // A suspended browser may never finish an animation. The deal itself is final.
@@ -68,6 +71,7 @@ export function watchRedraws(game: Game, notify: () => void) {
   setTimeout(() => {
     if (game.round !== round || !game.pendingRedraws.size) return
     game.pendingRedraws.clear()
+    game.phase = 'Declaration'
     notify()
   }, 3000).unref()
 }

@@ -1,5 +1,5 @@
 import { advanceDeclarations } from './declaration.ts'
-import { confirmDiscard } from './discard.ts'
+import { confirmDiscard, redrawLanded } from './discard.ts'
 import { phoneView } from './phone.ts'
 import type { GoodId } from '../src/goods'
 import { activeCards, verifyGame, type Game } from './game.ts'
@@ -105,7 +105,9 @@ export function createDeveloperRoom() {
           : advanceDeclarations(game, seatId, action.request)
         if (result.error) return { error: result.error }
         // One preview at a time. There are no remote phones to acknowledge a redraw.
-        if (action.type === 'discard') game.pendingRedraws.clear()
+        if (action.type === 'discard') {
+          for (const id of game.pendingRedraws) redrawLanded(game, id, action.request)
+        }
         break
       }
       case 'start': {

@@ -26,7 +26,9 @@ export function useRedraw(view: PhoneView, onLanded?: (request: RoundRequest) =>
   const [stage, setStage] = useState<Stage>(() => !waiting && !previewArrival ? 'settled' : ownDiscard ? 'away' : 'initial')
   const exchanged = !!ownDiscard?.length
   const timedOut = onLanded && !waiting && !redrawing
-  const flight = view.phase !== 'Discard' || !exchanged || timedOut || stage === 'settled' ? undefined
+  // The developer room can replay a returning seat's exchange after the table advances.
+  const showExchange = view.phase === 'Discard' || (!onLanded && view.phase === 'Declaration' && !view.ownDeclaration)
+  const flight = !showExchange || !exchanged || timedOut || stage === 'settled' ? undefined
     : stage === 'initial' ? 'out' : waiting ? 'empty' : 'in'
 
   // Cache the possible faces while the merchant chooses, so a new good is

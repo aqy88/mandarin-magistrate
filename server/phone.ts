@@ -11,7 +11,7 @@ export function phoneView(game: Game, playerId: string): PhoneView {
   const ownDeclaration = game.declarations.get(playerId)
   const declarationsLeft = game.players.length - assignments.length - game.declarations.size
   // No other player's label or packed IDs leave the server before the simultaneous reveal.
-  const claims = declarationsLeft === 0 ? game.players.flatMap(({ id }) => {
+  const claims = game.phase === 'Inspection' ? game.players.flatMap(({ id }) => {
     const claim = game.declarations.get(id)
     return claim ? [{ playerId: id, count: claim.cardIds.length, good: claim.good }] : []
   }) : undefined
@@ -27,7 +27,6 @@ export function phoneView(game: Game, playerId: string): PhoneView {
     playerId,
     round: game.round,
     phase: game.phase,
-    readyOfficials: [...game.readyOfficials],
     ownDeclaration: ownDeclaration && { good: ownDeclaration.good, cardIds: [...ownDeclaration.cardIds] },
     declarationsLeft,
     claims,

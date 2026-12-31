@@ -29,8 +29,8 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
   const selected = locked ? [] : draft
   const { grid, flight } = useRedraw(view, onLanded, previewArrival)
   const canChoose = !official && !locked && !blocked
-  const ready = view.readyOfficials.includes(view.playerId)
-  const partner = view.officials.find(o => !view.readyOfficials.includes(o.id))
+  const phase = flight ? 'Discard' : view.phase
+  const awaiting = official && phase === 'Declaration'
 
   function toggle(id: string) {
     setDraft(current => current.includes(id)
@@ -55,7 +55,7 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
         <header className="phase">
           <div>
             <div className="round">Round {view.round}</div>
-            <h1 className={view.phase === 'Declaration' ? 'declaration-heading' : undefined}>{view.claims ? 'Inspection' : view.phase} Phase</h1>
+            <h1 className={phase !== 'Discard' ? 'declaration-heading' : undefined}>{phase} Phase</h1>
           </div>
           <div className="purse">
             <strong>{silver(view.playerId)} silver</strong>
@@ -85,7 +85,7 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
         {view.merchantIds.length > 0 &&
           <p className="assignment phase-message">You are to inspect {new Intl.ListFormat('en').format(view.merchantIds.map(name))}.</p>}
       </div>
-      {view.phase === 'Declaration' ? (
+      {phase !== 'Discard' && !awaiting ? (
         <Declaration room={room} view={view} onPhase={onPhase} blocked={blocked} enlarge={setDetail} />
       ) : <>
         <div className="hand-area">
@@ -117,18 +117,12 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
         </div>
         <div className="discard-actions">
           <p role="status">
-            {ready && partner ? 'Waiting for ' + name(partner.id) + ' to proceed.' :
-              !view.waiting && (view.redrawing || flight) ? 'Dealing replacement cards…' :
-              view.waiting === 0 ? 'All merchants confirmed discards.' :
+            {awaiting ? 'Awaiting merchant declarations...' :
+              !view.waiting ? 'Dealing replacement cards…' :
               official || locked ? 'Waiting for ' + view.waiting + (view.waiting === 1 ? ' merchant' : ' merchants') :
                 selected.length + ' of 5 selected'}
           </p>
-          {official ? (
-            <button className="confirm-discard" disabled={blocked || view.waiting > 0 || view.redrawing || ready}
-              onClick={() => onPhase({ type: 'processDeclarations', gameId: view.gameId, round: view.round })}>
-              Process Declarations
-            </button>
-          ) : (
+          {!official && (
             <button className="confirm-discard" disabled={!canChoose} onClick={() => setDetail('confirm')}>
               {locked ? 'Confirmed' : selected.length ? 'Confirm Discard' : 'Keep All'}
             </button>

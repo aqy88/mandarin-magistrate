@@ -154,6 +154,7 @@ it('leaves hands and piles untouched when all merchants keep all', () => {
   expect(activeCards(game)).toEqual(before)
   expect(game.discardPile).toEqual([])
   expect(game.pendingRedraws.size).toBe(0)
+  expect(game.phase).toBe('Declaration')
 })
 
 it.each([0, 1, 4])('recycles with %i draws left and preserves the report and packing rights', remaining => {
@@ -180,7 +181,7 @@ it.each([0, 1, 4])('recycles with %i draws left and preserves the report and pac
   expect(phoneView(game, second.id).ownDiscard).toEqual([])
   if (remaining < 4) expect(first.hand.some(c => choice.cardIds.includes(c.id))).toBe(true)
   expect(redrawLanded(game, first.id, base)).toBe(true)
-  expect(advanceDeclarations(game, magistrate, { ...base, type: 'processDeclarations' })).toEqual({ changed: true })
+  expect(game.phase).toBe('Declaration')
   expect(confirmDiscard(game, first.id, choice)).toEqual({ changed: false })
   expect(advanceDeclarations(game, first.id, {
     ...base, type: 'declare', cardIds: first.hand.map(c => c.id), good: 'tea',
@@ -188,17 +189,15 @@ it.each([0, 1, 4])('recycles with %i draws left and preserves the report and pac
   verifyGame(game)
 })
 
-it.each(tableSizes)('requires every official and reveals only completed claims at %i seats', capacity => {
+it.each(tableSizes)('automatically opens declarations and reveals only completed claims at %i seats', capacity => {
   const { game } = start(capacity)
   const officials = game.schedule[0].assignments.map(a => a.magistrate)
   const merchants = game.players.filter(p => !officials.includes(p.id))
   const [first, second] = merchants
   const base = { gameId: game.id, round: game.round }
-  const proceed = { ...base, type: 'processDeclarations' } as const
   const declare = { ...base, type: 'declare' as const, good: 'silk' as const,
     cardIds: first.hand.slice(1, 4).map(c => c.id) }
   const discarded = first.hand[0].id
-  expect(advanceDeclarations(game, officials[0], proceed)).toHaveProperty('error')
   expect(advanceDeclarations(game, first.id, declare)).toHaveProperty('error')
   for (const p of merchants) {
     confirmDiscard(game, p.id, { ...base, cardIds: p === first ? [discarded] : [] })
@@ -206,21 +205,15 @@ it.each(tableSizes)('requires every official and reveals only completed claims a
   const original = structuredClone(activeCards(game))
   for (const id of officials) {
     expect(phoneView(game, id).redrawing).toBe(true)
-    expect(advanceDeclarations(game, id, proceed)).toHaveProperty('error')
     expect(redrawLanded(game, id, base)).toBe(false)
   }
-  expect(game.readyOfficials.size).toBe(0)
+  expect(game.phase).toBe('Discard')
+  expect(advanceDeclarations(game, first.id, declare)).toHaveProperty('error')
   expect(redrawLanded(game, second.id, base)).toBe(false)
   expect(redrawLanded(game, first.id, { ...base, round: 2 })).toBe(false)
   expect(redrawLanded(game, first.id, { ...base, gameId: 'stale' })).toBe(false)
   expect(redrawLanded(game, first.id, base)).toBe(true)
-  expect(advanceDeclarations(game, first.id, proceed)).toHaveProperty('error')
-  expect(advanceDeclarations(game, officials[0], { ...proceed, round: 2 })).toHaveProperty('error')
-  for (const id of officials) {
-    expect(game.phase).toBe('Discard')
-    expect(advanceDeclarations(game, id, proceed)).toEqual({ changed: true })
-    expect(advanceDeclarations(game, id, proceed)).toEqual({ changed: false })
-  }
+  expect(advanceDeclarations(game, first.id, { ...declare, round: 2 })).toHaveProperty('error')
   expect(game.phase).toBe('Declaration')
   expect(advanceDeclarations(game, officials[0], declare)).toHaveProperty('error')
   for (const cardIds of [[], [discarded], [second.hand[0].id], Array(2).fill(first.hand[1].id)]) {
@@ -237,16 +230,19 @@ it.each(tableSizes)('requires every official and reveals only completed claims a
     expect(phone.ownDeclaration?.cardIds).toEqual(p === first ? declare.cardIds : undefined)
   }
   for (const p of merchants.slice(1)) {
+    expect(game.phase).toBe('Declaration')
     expect(advanceDeclarations(game, p.id, { ...declare, good: 'tea', cardIds: p.hand.map(c => c.id) })).toEqual({ changed: true })
   }
   for (const p of game.players) {
     const phone = phoneView(game, p.id)
+    expect(phone.phase).toBe('Inspection')
     expect(phone.claims).toEqual(merchants.map(m => ({
       playerId: m.id, count: m === first ? 3 : 6, good: m === first ? 'silk' : 'tea',
     })))
     if (p !== first) expect(JSON.stringify(phone)).not.toContain(declare.cardIds[0])
     if (!officials.includes(p.id)) expect(phone.discardReport).toBeUndefined()
   }
+  expect(advanceDeclarations(game, first.id, declare)).toEqual({ changed: false })
   expect(activeCards(game)).toEqual(original)
 })
 
@@ -268,6 +264,7 @@ it('releases a suspended phone after three seconds without dealing again', () =>
     expect(phoneView(game, magistrate).redrawing).toBe(true)
     vi.advanceTimersByTime(1)
     expect(notify).toHaveBeenCalledOnce()
+    expect(game.phase).toBe('Declaration')
     expect(phoneView(game, magistrate).redrawing).toBe(false)
     expect(redrawLanded(game, merchants[1], base)).toBe(false)
     expect(activeCards(game)).toEqual(cards)

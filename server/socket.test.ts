@@ -337,15 +337,14 @@ it('keeps both redraws private and answers a repeated final confirmation with th
   expect(views[last].at(-1)).toEqual(final[last])
   const official = clients[initial.findIndex(v => v.merchantIds.length)]
   const round = { gameId: initial[first].gameId, round: 1 }
-  const proceed = () => official.timeout(2000).emitWithAck('advanceDeclarations',
-    { ...round, type: 'processDeclarations' })
   expect(final.every(v => v.redrawing)).toBe(true)
   clients[first].emit('redrawLanded', round)
-  expect(await proceed()).toHaveProperty('error')
+  expect(await clients[first].timeout(2000).emitWithAck('advanceDeclarations', {
+    ...round, type: 'declare', cardIds: [final[first].hand[0].id], good: 'tea',
+  })).toHaveProperty('error')
   const unlocked = new Promise<PhoneView>(resolve => official.once('phoneView', resolve))
   clients[last].emit('redrawLanded', round)
-  expect((await unlocked).redrawing).toBe(false)
-  expect(await proceed()).toEqual({})
+  expect(await unlocked).toMatchObject({ phase: 'Declaration', redrawing: false })
   for (const i of [first, last]) {
     expect(final[i].hand.slice(1)).toEqual(initial[i].hand.slice(1))
     const replacement = final[i].hand[0].id

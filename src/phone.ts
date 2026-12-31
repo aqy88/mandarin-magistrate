@@ -13,8 +13,7 @@ export type PhoneView = {
   gameId: string
   playerId: string
   round: number
-  phase: 'Discard' | 'Declaration'
-  readyOfficials: string[]
+  phase: 'Discard' | 'Declaration' | 'Inspection'
   ownDeclaration?: { cardIds: string[]; good: GoodId }
   declarationsLeft: number
   claims?: { playerId: string; count: number; good: GoodId }[]
@@ -32,7 +31,4 @@ export type PhoneView = {
 
 export type RoundRequest = { gameId: string; round: number }
 export type DiscardRequest = RoundRequest & { cardIds: string[] }
-export type PhaseRequest = RoundRequest & (
-  | { type: 'processDeclarations' }
-  | { type: 'declare'; cardIds: string[]; good: GoodId }
-)
+export type PhaseRequest = RoundRequest & { type: 'declare'; cardIds: string[]; good: GoodId }

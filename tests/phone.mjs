@@ -121,8 +121,8 @@ try {
     const label = await card.locator('img').getAttribute('alt')
     const merchant = who !== names[i]
     const confirm = p.locator('.confirm-discard')
-    assert.equal(await confirm.isEnabled(), merchant)
-    if (!merchant) assert.equal(await confirm.innerText(), 'Process Declarations')
+    if (merchant) assert.ok(await confirm.isEnabled())
+    else assert.equal(await confirm.count(), 0)
     assert.equal(await p.getByText('Tap to Discard').count(), Number(merchant))
     assert.equal(await p.locator('.inactive .goods-card').count(), merchant ? 0 : 6)
     await card.tap()
@@ -185,7 +185,7 @@ try {
     const actions = document.querySelector('.discard-actions')
     new MutationObserver(() => {
       if (actions.querySelector('[role=status]').textContent === 'Dealing replacement cards…') {
-        window.waitedForDeal = actions.querySelector('button').disabled
+        window.waitedForDeal = !actions.querySelector('button')
       }
     }).observe(actions, { subtree: true, characterData: true, childList: true })
   })
@@ -218,24 +218,26 @@ try {
       assert.equal(await merchants[0].locator('.goods-card[data-redrawn]').count(), 0)
       for (const official of pages.filter(page => !merchants.includes(page))) {
         await official.getByText('Waiting for 1 merchant', { exact: true }).waitFor()
-        assert.ok(await official.getByRole('button', { name: 'Process Declarations' }).isDisabled())
+        assert.equal(await official.locator('.confirm-discard').count(), 0)
       }
     }
     if (exchanges.includes(p)) await p.locator('.goods-card').first().tap()
     await p.locator('.confirm-discard').tap()
     await p.getByRole('button', { name: 'Yes' }).tap()
-    await p.getByRole('button', { name: 'Confirmed', exact: true }).waitFor()
-    assert.ok(await p.locator('.confirm-discard').isDisabled())
+    if (i < merchants.length - 1) {
+      await p.getByRole('button', { name: 'Confirmed', exact: true }).waitFor()
+      assert.ok(await p.locator('.confirm-discard').isDisabled())
+    }
   }
   for (const p of pages) {
-    await p.getByText('All merchants confirmed discards.').waitFor()
+    await p.getByText('Declaration Phase', { exact: true }).waitFor()
     assert.equal(await p.locator('.goods-card[data-selected]').count(), 0)
     assert.equal(await p.locator('.goods-card[data-redrawn]').count(), Number(exchanges.includes(p)))
-    assert.equal(await p.locator('.phase h1').innerText(), 'Discard Phase')
   }
   for (const p of inspectorsAtTable) {
     assert.equal(await p.evaluate(() => window.waitedForDeal), true)
-    assert.ok(await p.locator('.confirm-discard').isEnabled())
+    await p.getByText('Awaiting merchant declarations...').waitFor()
+    assert.equal(await p.locator('.confirm-discard').count(), 0)
   }
   for (const p of exchanges) {
     assert.equal(await p.evaluate(() => !!window.overflowed), false)
@@ -249,25 +251,15 @@ try {
   }
   for (const p of new Set([host, merchants[0]])) {
     await p.reload()
-    await p.getByText('All merchants confirmed discards.').waitFor()
+    await p.getByText('Declaration Phase', { exact: true }).waitFor()
     assert.deepEqual(await hand(p), after[pages.indexOf(p)])
-    assert.equal(await p.locator('.confirm-discard').isDisabled(), merchants.includes(p))
+    assert.equal(await p.locator('.confirm-discard:disabled').count(), Number(merchants.includes(p)))
     assert.equal(await p.locator('.goods-card[data-selected]').count(), 0)
     assert.equal(await p.locator('.goods-card[data-redrawn]').count(), Number(exchanges.includes(p)))
   }
-  const [first, second] = inspectorsAtTable
-  const processButton = p => p.getByRole('button', { name: 'Process Declarations' })
-  await processButton(first).tap()
-  await first.getByText(/Waiting for .+ to proceed/).waitFor()
+  const [first] = inspectorsAtTable
   await first.reload()
-  await first.getByText(/Waiting for .+ to proceed/).waitFor()
-  assert.ok(await processButton(first).isDisabled())
-  assert.equal(await second.locator('.phase h1').innerText(), 'Discard Phase')
-  await processButton(second).tap()
-  for (const p of pages) {
-    await p.getByText('Declaration Phase', { exact: true }).waitFor()
-    assert.equal(await p.getByText('View Discards').count(), 0)
-  }
+  await first.getByText('Awaiting merchant declarations...').waitFor()
   for (const [i, p] of merchants.entries()) {
     const confirm = p.getByRole('button', { name: 'Confirm Declaration' })
     await checkType(p, '.crate-label button, .packed-discards p, .packed-discards h3, .confirm-discard')
@@ -323,7 +315,7 @@ try {
   assert.equal(await merchants[0].locator('.phase h1').innerText(), 'Inspection Phase')
   assert.equal(await merchants[0].locator('.declared-good b').innerText(), '×1')
   assert.equal(await merchants[0].locator('.declared-good img').getAttribute('alt'), 'Tea')
-  console.log('Passed: six private phones, warehouses, hold, discard and redraw, joint readiness, claims and reload.')
+  console.log('Passed: six private phones, warehouses, hold, discard and redraw, automatic phases, claims and reload.')
 } finally {
   await browser?.close()
   await server.close()

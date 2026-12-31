@@ -87,7 +87,7 @@ export function Declaration({ room, view, blocked, onPhase, enlarge }: Props) {
           ? <div className="discard-stacks"><Stock cards={discarded} /></div>
           : <p>Kept all</p>}
       </div>}
-      <p className="phase-message" role="status">{claims ? 'All merchants have declared their goods.' : waiting}</p>
+      <p className="phase-message" role="status">{view.phase === 'Inspection' ? 'All merchants have declared their goods.' : waiting}</p>
       {claims && claims.filter(c => c.playerId !== view.playerId).map(claim => {
         const batch = discardReport?.find(b => b.playerId === claim.playerId)
         return (
