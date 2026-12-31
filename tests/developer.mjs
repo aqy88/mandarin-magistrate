@@ -203,7 +203,7 @@ try {
   await manifest.first().waitFor()
   assert.deepEqual(await manifest.locator('bdi').allTextContents(), ['Andy', 'Lin', 'Mei', 'Lily'])
   assert.deepEqual(await manifest.locator('p').allTextContents(),
-    ['Discards · Tea · Camphor × 2 · Silk', ...Array(3).fill('Discards · Kept all')])
+    ['Discards: Tea · Camphor × 2 · Silk', ...Array(3).fill('Discards: Kept all')])
   await button('Trade Ledger').tap()
   await page.locator('.ledger-list button').first().tap()
   assert.equal(await page.locator('.stock-card img').count(), 5)
@@ -289,6 +289,39 @@ try {
   const [tea, camphor, silk] = await choices.evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().toJSON()))
   assert.ok(Math.abs(tea.width - silk.width) < 1 && Math.abs(camphor.width - silk.width) < 1)
   assert.ok(Math.abs(silk.left + silk.right - tea.left - camphor.right) < 1)
+  await button('Back to developer room').tap()
+  await seats.selectOption('6')
+  await page.getByText('6/6 seats filled').waitFor()
+  await button('Load inspection sample').tap()
+  await button('Preview phone').tap()
+  await page.getByText('Place your crate (phone) down for potential inspection!').waitFor()
+  assert.ok(await button('Trade Ledger').isDisabled())
+  assert.equal(await page.locator('.declared-good b').innerText(), '×6')
+  for (const [choice, question] of [
+    ['Pass', "Allow Andy's goods through customs?"],
+    ['Inspect', "Open Andy's crate for inspection?"],
+    ['Bribe', "Accept Andy's bribe and allow their goods through customs?"],
+  ]) {
+    await button(choice).tap()
+    assert.equal(await page.getByRole('dialog').locator('h2').textContent(), question)
+    await button('No').tap()
+    assert.equal(await page.locator('.decision-preview').count(), 0)
+    await button(choice).tap()
+    await button('Yes').tap()
+    await page.getByText(choice + ' preview only. The crate is unchanged.').waitFor()
+    assert.ok(await button('Trade Ledger').isDisabled())
+  }
+  await button('Back to developer room').tap()
+  for (const seat of ['3', '5']) {
+    await view.selectOption(seat)
+    await button('Preview phone').tap()
+    await page.locator('.inspection-mark img').evaluate(img => img.decode())
+    assert.equal(await page.getByRole('img', { name: 'Incomplete', exact: true }).count(), 3)
+    assert.equal(await page.getByRole('img', { name: 'Complete', exact: true }).count(), 1)
+    assert.ok(await button('Trade Ledger').isEnabled())
+    assert.equal(await page.locator('.inspection-actions').count(), 0)
+    await button('Back to developer room').tap()
+  }
   assert.deepEqual(await live.timeout(3000).emitWithAck('createRoom', request), original)
   console.log('Passed: all sizes, perspective, pause, start, reset and live room isolation.')
 } finally {

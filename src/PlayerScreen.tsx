@@ -25,6 +25,7 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
   const [detail, setDetail] = useState<GoodId | 'balances' | 'confirm'>()
   const [draft, setDraft] = useState<string[]>([])
   const official = view.merchantIds.length > 0
+  const ledgerLocked = !!view.ownDeclaration
   const locked = view.ownDiscard !== undefined
   const selected = locked ? [] : draft
   const { grid, flight } = useRedraw(view, onLanded, previewArrival)
@@ -46,8 +47,9 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
   const card = goods.find(g => g.id === detail)
   useEffect(() => {
     pressedInDialog.current = false
-    if (detail) dialog.current?.showModal()
-  }, [detail])
+    if (ledgerLocked && detail === 'balances') dialog.current?.close()
+    else if (detail) dialog.current?.showModal()
+  }, [detail, ledgerLocked])
 
   return (
     <main className="phone">
@@ -59,7 +61,7 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
           </div>
           <div className="purse">
             <strong>{silver(view.playerId)} silver</strong>
-            <button className="ledger-trigger" aria-haspopup="dialog" onClick={() => setDetail('balances')}>
+            <button className="ledger-trigger" disabled={ledgerLocked} aria-haspopup="dialog" onClick={() => setDetail('balances')}>
               Trade Ledger
             </button>
           </div>
@@ -144,7 +146,7 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
         }}
         onClick={event => { if (event.target === event.currentTarget) dialog.current?.close() }}>
         {detail === 'balances' ?
-          <Warehouses room={room} view={view} close={() => dialog.current?.close()} /> :
+          !ledgerLocked && <Warehouses room={room} view={view} close={() => dialog.current?.close()} /> :
         <div className={card ? undefined : 'detail-body'}>
           {card && <img draggable={false} src={image(card.id)} alt={card.name + ', ' + card.category +
             ', value ' + card.value + ', penalty ' + card.penalty + ' silver'} />}

@@ -9,6 +9,7 @@ export type DeveloperView = { room: RoomView; seat: number; paused: boolean; dec
 export type DeveloperAction =
   | { type: 'phase'; request: PhaseRequest }
   | { type: 'discard'; request: DiscardRequest }
+  | { type: 'sampleInspection' }
   | { type: 'reset'; capacity: TableSize }
   | { type: 'view'; seat: number }
   | { type: 'pause'; paused: boolean }

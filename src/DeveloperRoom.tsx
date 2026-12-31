@@ -84,6 +84,8 @@ export function DeveloperRoom() {
         <button onClick={() => send({ type: 'reset', capacity: room.capacity })}>Reset</button>
       </fieldset>
       <p>Changing the seat count resets this test table.</p>
+      {!view.phone && <button className="preview" disabled={pending || paused}
+        onClick={() => send({ type: 'sampleInspection' })}>Load inspection sample</button>}
       {view.phone && <button className="preview" disabled={pending} onClick={() => setPreview(true)}>Preview phone</button>}
       {view.phone && <button className="preview" disabled={pending || stocked}
         onClick={() => send({ type: 'sampleWarehouses' })}>

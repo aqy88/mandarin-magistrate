@@ -284,6 +284,8 @@ try {
     assert.equal(await first.locator('.manifest').count(), 0)
     await confirm.tap()
     await p.locator('.personal').waitFor()
+    assert.ok(await p.locator('.ledger-trigger').isDisabled())
+    if (i < merchants.length - 1) assert.equal(await p.locator('.inspection-actions').count(), 0)
     assert.equal(await p.locator('.personal h2').first().textContent(), names[pages.indexOf(p)] + '’s Declaration')
     assert.equal(await p.locator('.declared-good img').getAttribute('alt'), 'Tea')
     assert.equal(await p.locator('.declared-good b').innerText(), '×1')
@@ -300,7 +302,11 @@ try {
     await checkType(p, '.phase-message, .manifest, .stock-card b, .assignment')
     assert.equal(await p.locator('.manifest').count(), merchants.length)
     assert.equal(await p.locator('.claim-line + p').count(), merchants.includes(p) ? 0 : merchants.length)
+    assert.equal(await p.locator('.ledger-trigger').isDisabled(), merchants.includes(p))
+    assert.deepEqual(await p.locator('.inspection-actions button').allTextContents(),
+      merchants.includes(p) ? ['Pass', 'Inspect', 'Bribe'] : [])
     if (!merchants.includes(p)) {
+      assert.equal(await p.locator('.inspection-mark:empty').count(), merchants.length)
       const typography = el => {
         const { fontFamily, fontWeight, fontSize, lineHeight } = getComputedStyle(el)
         return [fontFamily, fontWeight, fontSize, lineHeight]
@@ -310,8 +316,13 @@ try {
     }
     assert.equal(await p.locator('.manifest small').count(), merchants.includes(p) ? 0 : 2)
   }
+  await merchants[0].getByRole('button', { name: 'Inspect', exact: true }).tap()
+  await merchants[0].getByRole('button', { name: 'Yes' }).tap()
+  await merchants[0].locator('.decision-preview').waitFor()
   await merchants[0].reload()
   await merchants[0].getByText('All merchants have declared their goods.').waitFor()
+  assert.equal(await merchants[0].locator('.decision-preview').count(), 0)
+  assert.ok(await merchants[0].locator('.ledger-trigger').isDisabled())
   assert.equal(await merchants[0].locator('.phase h1').innerText(), 'Inspection Phase')
   assert.equal(await merchants[0].locator('.declared-good b').innerText(), '×1')
   assert.equal(await merchants[0].locator('.declared-good img').getAttribute('alt'), 'Tea')

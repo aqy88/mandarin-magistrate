@@ -16,7 +16,7 @@ export type PhoneView = {
   phase: 'Discard' | 'Declaration' | 'Inspection'
   ownDeclaration?: { cardIds: string[]; good: GoodId }
   declarationsLeft: number
-  claims?: { playerId: string; count: number; good: GoodId }[]
+  claims?: { playerId: string; count: number; good: GoodId; complete?: boolean }[]
   ownDiscard?: { good: GoodId; slot: number }[]
   waiting: number
   redrawing: boolean

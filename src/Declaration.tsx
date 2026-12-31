@@ -5,6 +5,7 @@ import { Stack, Stock } from './StockCards'
 import { HandCard } from './HandCard'
 import type { PhoneView, PhaseRequest } from './phone'
 import type { RoomView } from './room'
+import { InspectionActions } from './InspectionActions'
 import './declaration.css'
 
 type Props = {
@@ -34,6 +35,7 @@ export function Declaration({ room, view, blocked, onPhase, enlarge }: Props) {
   const waiting = 'Waiting for ' + declarationsLeft + (declarationsLeft === 1 ? ' declaration' : ' declarations')
   const name = (id: string) => room.players.find(p => p.id === id)!.name
 
+  const inspecting = view.phase === 'Inspection'
   const confirmed = !!ownDeclaration
   useLayoutEffect(() => {
     // On a short phone the packing controls can be a full screen below the claim.
@@ -78,23 +80,33 @@ export function Declaration({ room, view, blocked, onPhase, enlarge }: Props) {
     <div className="declarations">
       {ownDeclaration && <div className="manifest personal">
         <h2><bdi>{name(view.playerId)}</bdi>’s Declaration</h2>
-        <div className="declared-good">
-          <Stack good={ownDeclaration.good} label={goodName(ownDeclaration.good)}
-            count={ownDeclaration.cardIds.length} />
+        <div className={inspecting ? 'inspection-choice' : undefined}>
+          <div className="declared-good">
+            <Stack good={ownDeclaration.good} label={goodName(ownDeclaration.good)}
+              count={ownDeclaration.cardIds.length} />
+          </div>
+          {inspecting && <InspectionActions name={name(view.playerId)} blocked={blocked} />}
         </div>
         <h2 className="discard-heading">Discards</h2>
         {discarded.length
           ? <div className="discard-stacks"><Stock cards={discarded} /></div>
           : <p>Kept all</p>}
       </div>}
-      <p className="phase-message" role="status">{view.phase === 'Inspection' ? 'All merchants have declared their goods.' : waiting}</p>
+      {ownDeclaration && <p className="phase-message">Place your crate (phone) down for potential inspection!</p>}
+      <p className="phase-message" role="status">{inspecting ? 'All merchants have declared their goods.' : waiting}</p>
       {claims && claims.filter(c => c.playerId !== view.playerId).map(claim => {
         const batch = discardReport?.find(b => b.playerId === claim.playerId)
         return (
           <div className="manifest" key={claim.playerId}>
             {view.merchantIds.includes(claim.playerId) && <small>Your inspection</small>}
-            <div className="claim-line"><bdi>{name(claim.playerId)}</bdi><strong>{claim.count} {goodName(claim.good)}</strong></div>
-            {batch && <p>Discards · {describeBatch(batch.goods)}</p>}
+            <div className="claim-line">
+              <bdi>{name(claim.playerId)}</bdi>
+              <strong>{claim.count} {goodName(claim.good)}</strong>
+              {batch && <span className="inspection-mark" role="img" aria-label={claim.complete ? 'Complete' : 'Incomplete'}>
+                {claim.complete && <img src={image('approved')} alt="" />}
+              </span>}
+            </div>
+            {batch && <p>Discards: {describeBatch(batch.goods)}</p>}
           </div>
         )
       })}

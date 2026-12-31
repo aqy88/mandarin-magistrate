@@ -1,6 +1,6 @@
 # Mandarin Magistrate
 
-**Game design and technical reference · Version 1.0**
+**Game design and technical reference · Version 1.1**
 
 Three to six Western traders export legal goods from Qing China and try to smuggle contraband into the country. Players take turns as customs officials. They negotiate aloud and use their phones to pack crates, declare goods and settle inspections. The highest total of silver, warehouse value and bonuses wins.
 
@@ -53,10 +53,10 @@ Red borders identify legal exports. Black borders identify contraband smuggled i
 | Information | Who can see it during play |
 | --- | --- |
 | Silver | Everyone sees each player's current balance. Confirmed payments update both balances together. |
-| Pending bribe | Only the merchant and assigned official see the offer in the app. Players can negotiate aloud at the table. |
-| Hand and packed crate | Only the owner sees the hand and packed cards. An inspection also reveals the crate to the assigned official. |
+| Bribe | Negotiate aloud. The app keeps no offers, receipt or public history. |
+| Hand and packed crate | Only the owner sees the hand and packed cards. On inspection, the table watches the reveal on the merchant’s phone. |
 | Confirmed label | The declared type and exact count become public when every merchant has confirmed. |
-| Warehouse | Everyone sees face-up cards and the number of face-down cards. The owner can inspect both sides of every card in their own warehouse. |
+| Warehouse | Everyone sees face-up cards and the number of face-down cards. Only the owner can inspect hidden cards. Lock the merchant’s Trade Ledger during handoff. |
 | Voluntary discards | Once all merchants finish, the current officials see each merchant's batch by display name. Other merchants see only their own cards. |
 
 ### Where cards live
@@ -71,7 +71,7 @@ For three to five players, shuffle the seat order once and follow it for three r
 
 The Magistrate and Sub-Magistrate each handle two of the four merchants. They can confer at the table. Only the assigned official can accept a bribe, inspect or pass that merchant's crate. That official receives the bribe or fine and pays any compensation. Both offices count equally toward the three-turn limit.
 
-Show both names and portraits on each merchant's phone and emphasize **Your inspector**. Assignments stay fixed for the round. Both officials see all four discard batches, and each controls only their own two crates.
+Show both names and portraits on each merchant's phone and emphasize **Your Inspector**. Assignments stay fixed for the round. Both officials see all four discard batches, and each controls only their own two crates.
 
 ### A balanced nine-round schedule
 
@@ -109,7 +109,7 @@ Each merchant selects zero to five cards. Show the selected cards and count befo
 
 Wait for all merchants to lock their choices. Move those cards to the discard pile, record each batch and replace exactly the number discarded in one redraw per merchant. Resolve in seat order so connection speed never determines who draws first.
 
-Give the current officials a review screen grouped by merchant name, including anyone who kept their full hand. Retain the record if the cards have already returned to circulation. The merchants can start packing while the officials review.
+Keep discard records even if the cards return to circulation. Merchants see their own batch. Officials can review every batch alongside the declarations. Fly discards right and replacements in from the left. When replacements land, open Declaration automatically. Skip the wait if everyone keeps all and cap the animation wait at three seconds for suspended phones.
 
 ### Declare Goods
 
@@ -121,7 +121,9 @@ Offer one button per available legal good. Require exactly one selection and sho
 
 ### Inspection
 
-Reveal all labels together. Each official sees **Bribe**, **Inspect** and **Pass** on each assigned crate. Merchants can confirm a bribe or acknowledge an inspection result. They cannot pass their own crates. Section 5 covers settlement.
+When a merchant locks their crate, disable their Trade Ledger, keep silver visible and show “Place your crate (phone) down for potential inspection!” Reveal all claims together when the server enters Inspection. The assigned official picks up the merchant’s phone. Their own phone remains a reference with Trade Ledger access.
+
+Show the merchant’s name above the declared card and exact count on the left and three equal red, gold-beveled buttons on the right. Group illustrated discards underneath. Use Cormorant Garamond throughout. On each official’s phone show all names, claims, **Discards:** with a text list, red **Your inspection** labels on assigned merchants and a thin square per merchant. Only two visible states exist, empty or marked with a vermilion brush **可**. No action buttons appear on the official’s overview.
 
 ### Closing the round
 
@@ -129,40 +131,51 @@ Finish every crate, debt and required acknowledgment. Record the round once. Cre
 
 If Gunboats triggered this round or everyone has served three times, score once and end the game. Otherwise advance to the next scheduled round. Hands refill only when that round opens.
 
-## 5. Bribes, inspections and debt
+## 5. Inspection and settlement
 
-Each crate has one outcome. Show pending offers, payments and results on both participants' phones. A second tap or a reconnect cannot move cards or transfer silver twice.
+### Decision on the merchant’s phone
 
-### Pass and Bribe
+| Action | Confirmation for Andy |
+| --- | --- |
+| Pass | Allow Andy's goods through customs? |
+| Inspect | Open Andy's crate for inspection? |
+| Bribe | Accept Andy's bribe and allow their goods through customs? |
 
-**Pass** moves matching cards into the warehouse face up. All others go in face down, even a different legal good. The official sees only the public warehouse view.
+**No** cancels. **Yes** requests an irreversible decision. Only server acceptance unlocks the ledger. The server associates the merchant seat with its assigned official. Physical custody relies on the players. One unresolved decision per official is allowed, and the two officials can work concurrently. Disable a busy official’s other merchants’ actions. Talking never reserves a crate.
 
-**Bribe** lets the assigned official enter the agreed amount after negotiating in person. Show both players the payer, recipient and amount in whole silver. Both must confirm the same positive amount. An edit clears both confirmations. Rejection or cancellation returns the crate to inspection.
-
-The merchant must pay in full in silver. Transfer the silver and pass the crate together. An accepted bribe guarantees passage. Goods, promises and credit are excluded.
+**Pass** admits every card and empties the crate. For every deposit, including transfers and undeclared goods, legal goods go face up and contraband face down. Go directly to phone return.
 
 ### Inspect
 
-Reveal the whole crate to the merchant and assigned official. The merchant's phone shows the cards, the calculation and the appropriate result below. Replace X with the total owed.
+The server determines the result before presentation. On the merchant’s phone, fade to gray over 300 ms. Fly one ship back per packed card from the left, staggered at 350 ms per flight. Settle for 400 ms, then flip each card in sequence around its vertical axis in 450 ms with perspective and shadow. Switch faces halfway through. Hold all faces for 1.2 seconds and fade in the parchment result over 300 ms. Respect Reduce Motion, omit sound and let the table watch together. No broadcast.
 
-| Finding | Payment | Card movement |
-| --- | --- | --- |
-| Every card matches | The official pays the merchant the penalties on all cards. | Place the whole crate face up in the warehouse. |
-| Any card differs | The merchant pays the official the penalties on mismatches only. | Discard every mismatch. Put matching cards in the warehouse face up before settling the fine. |
+Center one to three cards in a row. For four, five or six use rows of 2+2, 3+2 or 3+3 respectively. Keep the last row centered.
 
-> **Caught!** The magistrate fines you X silver.
+**Honestly!** You demand X silver from the impudent magistrate.
 
-> **Corrupt!** You demand X silver compensation from the magistrate.
+All match. Admit everything. The official owes the penalties on the whole crate.
 
-If the label says three Tea and all three match, the merchant receives 6 silver. If one is Salt, the merchant pays 4 silver. Six Salt declared as six Tea cost 24 silver.
+**Caught!** The magistrate demands X silver for your transgressions.
 
-### Paying a penalty or compensation
+Admit matching cards and discard every mismatch. The merchant owes penalties on mismatches alone. Show illustrated **Admitted Goods** and **Confiscated Goods** with counts in a scrolling modal. Use **None** for an empty group. In both results emphasize X in red. A red, gold-beveled **Next** opens settlement or resolves a fully funded payment automatically.
 
-1. Pay as much of the debt as possible in silver. The debtor then chooses legal goods from their warehouse, including hidden legal goods and **matching cards just cleared from their crate**.
-2. If legal goods fall short, surrender them all. The debtor then chooses and reveals enough contraband to cover the rest. Use printed values. Give no change and forgive any debt left after all goods are gone.
-3. Move payment cards face up into the creditor's warehouse. Keep the result visible until the merchant taps **Confirm**. Finish payment and acknowledgment before closing the round.
+### Paying a fine or compensation
+
+1. Deduct available silver first. If it covers the debt, transfer it once and skip manual settlement.
+2. Otherwise the debtor selects legal goods on their own phone, including newly admitted matching goods. Display the original amount, silver applied, remaining debt, eligible goods, selected value and outstanding balance. The other party waits.
+3. Exhaust legal goods before revealing and surrendering contraband. Give no change and forgive any shortfall after exhausting all assets. **Confirm Payment** transfers the goods using normal warehouse orientation.
 
 **Example** — A merchant with no silver or stored goods declares three Tea. Two Tea match and one Salt is confiscated. The two newly cleared Tea, worth 2 each, can pay the entire 4-silver fine.
+
+### Bribe
+
+Pass the whole crate first. The merchant then uses **Settle Bribe** on their phone. Identify the assigned official as recipient. Use the shared settlement layout with a numeric keypad, available balance and quantity selectors for legal goods and contraband. Goods just admitted are eligible. A blank amount means zero. Entered amounts must be positive whole numbers within the balance. Reject invalid quantities or holdings on the server.
+
+Update **Total Bribe Value** as silver plus printed goods values. Tap it for an itemized breakdown. Three silver, two Tea, one Silk and one Salt total 17. **Confirm Payment** transfers once. An empty transfer requires a separate **No Payment** confirmation. For disputed promises, **Show Goods** temporarily reveals the combined inventory on that phone. Players resolve disputes aloud. No second approval, notification or bribe record.
+
+### Return and completion
+
+After Pass or final settlement, dim the background and show “Please hand the crate (phone) back to Andy!” with the actual merchant’s name. **Confirm** marks the crate complete, releases its official and displays the merchant’s warehouse with silver, Trade Ledger and the remaining inspection count. No receipt. On first viewing, mark new or increased stacks, including incoming payments, with a white **NEW** badge on shimmering gold for about four seconds without obscuring counts. Respect Reduce Motion. Advance automatically once every crate, payment and return is complete.
 
 ## 6. Gunboats and final scoring
 
@@ -187,7 +200,7 @@ Suppose all four merchants get six goods through each round. After eight rounds,
 
 ### Ranking the players
 
-Reveal **every warehouse card** before calculating scores. Count all warehouse goods at printed value. Previously hidden legal goods also count toward majority bonuses. Cards left in hand earn nothing.
+Reveal **every warehouse card** before calculating scores. Count all warehouse goods at printed value. Count every legal good for majority bonuses. Cards left in hand earn nothing.
 
 **Final score = silver on hand + warehouse value + goods bonuses.**
 
@@ -210,15 +223,17 @@ The lobby gives the group one place to gather and start. Once play starts, one s
 | Round and phases | Track who must act, who has confirmed and which crates remain. Advance only when all required actions are complete. |
 | Player | Associate a seat and display name with silver, a private hand, a crate and a warehouse. A player's role changes by round. |
 | Deck | Build the supply, recycle discards and preserve discard history. Report exhaustion once. Generate and track extra cards for the final round using the goods table. |
-| Inspection and payment | Check the assigned official, enforce mutual consent, compare cards, transfer silver and goods and settle unpaid balances. |
+| Inspection and payment | Check the assigned official, lock decisions and validate payments, compare cards, transfer silver and goods and settle unpaid balances. |
 | Scoring | Reveal warehouse contents, count every eligible card, split awards and assign shared ranks. Use the same values as the goods screen. |
 | Player view and UI | Filter on the server before sending. Render actions, results and waiting states. Host privileges do not reveal hidden cards. |
 
-### A single decision at a time
+### One decision at a time per official
+
+For each crate, store the assigned official, the accepted decision if any, its result, any outstanding settlement and the return confirmation. A confirmed return is the only completion signal for the overview. Derive official availability from unresolved decisions. Opening a dialog, negotiating and watching an animation leave game state unchanged.
 
 Process decisions in order within each game. Check the seat, round, phase and affected crate before accepting an action. Reject stale decisions. If the same confirmation arrives twice, return the already recorded result. Resolve a payment and its card movements together before publishing updated views.
 
-On reconnect, send the latest permitted view for that seat. Preserve the exact hand, including any extra cards already dealt. Keep submitted choices locked. Restore the final-round banner and any outstanding result screen. Show whose decision is still pending.
+Recover a committed inspection at its result without replaying the reveal or moving assets again. On reconnect, send the latest permitted view for that seat. Preserve the exact hand, including any extra cards already dealt. Keep submitted choices locked. Restore the final-round banner and any outstanding result screen. Show whose decision is still pending.
 
 ### Technical stack
 
@@ -241,13 +256,14 @@ All three test setups use the same rules as a live game.
 | Six players finish normally | In nine rounds, each seat serves three times, covering two merchants per turn and five different merchants in total. |
 | Keep all or discard five | Both choices require confirmation. A reshuffle preserves the report. A second exchange is blocked. |
 | A mixed crate passes | Two Tea and a Salt declared as three Tea yield two visible Tea and one hidden card. No other phone receives the hidden identity. |
-| A bribe changes from 5 to 7 | The offer stays private. Both confirm again. A retry transfers 7 only once. All phones see the updated balances. |
+| Merchant pays a mixed bribe | Deposit first, pay the 17-value example once and verify private holdings. Confirm No Payment separately. |
+
 | An official inspects three Tea | If all match, the official pays 6. With one Salt instead, the merchant pays 4. Only the Salt is discarded. |
 | The debtor owes 12 with 2 silver | One Silk and one Salt cover the remaining 10. With only the Silk, transfer it and forgive 6. |
 | A fine uses cleared goods | In the section 5 example, both Tea go to the official. Discard the Salt. The merchant keeps none of the three. |
 | Both piles run out | In section 6, generate 18 cards. Reconnection restores the same hand. Show one notice, finish round 9 and score once. |
 | The last card fills a hand exactly | Gunboats triggers with no extra cards due. If a merchant then discards two, generate exactly two replacements. |
 | Bonus ties and empty holdings | Verify both section 6 examples. Zero holdings earn nothing, even if only one player holds the good. |
-| A hidden Tea breaks a tie | Reveal the hidden Tea. Three Tea beat two for bonuses of 20 and 10. Equal final totals still share a rank. |
+| Undeclared legal good | Silk passed as Tea enters face up and counts for Silk bonuses. |
 
 After each decision, count each original and generated card exactly once. Total silver stays at 50 times the seat count until scoring. No balance goes negative and no seat acts for another.

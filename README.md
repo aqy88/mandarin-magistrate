@@ -1,5 +1,11 @@
 # Mandarin Magistrate
 
+[Design v1.1](docs/Mandarin-Magistrate-Design.md) · [PDF](docs/Mandarin-Magistrate-Design.pdf) · [Milestone roadmap](docs/Mandarin-Magistrate-Roadmap.md)
+
+## Inspection handoff
+
+[Run the M13 test plan](docs/M13-test-plan.md). In `/dev-room`, choose six seats and tap **Load inspection sample** before starting. Preview Andy, then Sam or Alex. The red 可 is sample data on the officials’ phones.
+
 ## Private phones, warehouses and declarations
 
 [Run the M12 phone test plan](docs/M12-test-plan.md) to check private hands, inspector assignments, card enlargement, warehouses, silver balances, discards, redraws and declarations.
@@ -78,7 +84,7 @@ After **Yes**, discarded cards fly off to the right and leave empty slots. The l
 
 The server opens **Declaration Phase** automatically when all replacement hands have landed, or immediately if everyone keeps all six cards. A suspended or disconnected phone can delay this transition by at most three seconds after the deal. Officials see **Awaiting merchant declarations...** beneath their hand.
 
-Merchants select one to six cards from their refreshed hand and choose a legal label. The count is automatic. **Confirm Declaration** locks the choice. The merchant’s phone shows their name, the declared card with its count, and their discards grouped by good. The packed cards stay private. When everyone confirms, the server opens **Inspection Phase** and reveals the claims together. Officials can compare all claims with discards. Other merchants only see their own discards. Inspection actions are still pending.
+Merchants select one to six cards from their refreshed hand and choose a legal label. The count is automatic. **Confirm Declaration** locks the choice. The merchant’s phone shows their name, the declared card with its count, and their discards grouped by good. The packed cards stay private. When everyone confirms, the server opens **Inspection Phase** and reveals the claims together. Officials can compare all claims with discards. Other merchants only see their own discards. On the merchant’s phone, Trade Ledger locks at confirmation. Pass, Inspect and Bribe appear after all claims are in. M13 previews each choice without changing game state.
 
 Tap **Trade Ledger** below your silver balance. Each row shows the player’s name, balance and a red crate button that opens their warehouse. For populated examples in `/dev-room`, start the game, tap **Load sample warehouses**, then **Preview phone**. Compare Andy, Lin and Mei. This moves undealt cards into the test warehouses, preserving the opening hands. **Reset** clears the samples. Ordinary rooms start empty.
 

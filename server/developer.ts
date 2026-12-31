@@ -42,6 +42,7 @@ function setup(capacity: TableSize) {
     const joined = rooms.join({ code: room.code, name })
     if ('error' in joined) throw new Error(joined.error)
   }
+  let sampleComplete: string | undefined
   let retries = 0
   const preview = inspectDeck(buildDeck(capacity))
   const view: DeveloperView = {
@@ -50,7 +51,12 @@ function setup(capacity: TableSize) {
     get schedule() { return rooms.gameFor(room)?.schedule },
     get phone() {
       const game = rooms.gameFor(room)
-      return game ? phoneView(game, room.players[view.seat].id) : undefined
+      if (!game) return undefined
+      const phone = phoneView(game, room.players[view.seat].id)
+      // Illustrate the stamp on the official's projection only, never on the game.
+      const sample = phone.claims?.find(c => c.playerId === sampleComplete)
+      if (sample && phone.merchantIds.length) sample.complete = true
+      return phone
     },
     get deal() {
       const game = rooms.gameFor(room)
@@ -66,7 +72,30 @@ function setup(capacity: TableSize) {
       return game ? inspectDeck(activeCards(game)) : preview
     },
   }
-  return { rooms, view, recordRetry: () => { retries++ } }
+  function sampleInspection() {
+    const started = rooms.start(room)
+    if ('error' in started) return started
+    const game = rooms.gameFor(room)!
+    const ids = game.schedule[0].assignments.flatMap(a => a.merchants)
+    const merchants = game.players.filter(p => ids.includes(p.id))
+    const round = { gameId: game.id, round: game.round }
+    for (const [i, player] of merchants.entries()) {
+      const cardIds = i ? [] : player.hand.slice(0, 3).map(c => c.id)
+      const result = confirmDiscard(game, player.id, { ...round, cardIds })
+      if (result.error) return result
+    }
+    for (const id of game.pendingRedraws) redrawLanded(game, id, round)
+    for (const [i, player] of merchants.entries()) {
+      const cardIds = player.hand.slice(0, i ? 1 : 6).map(c => c.id)
+      const result = advanceDeclarations(game, player.id, {
+        ...round, type: 'declare', cardIds, good: i ? 'silk' : 'tea',
+      })
+      if (result.error) return result
+    }
+    sampleComplete = merchants.at(-1)!.id
+    view.seat = game.players.indexOf(merchants[0])
+  }
+  return { rooms, view, sampleInspection, recordRetry: () => { retries++ } }
 }
 
 export function createDeveloperRoom() {
@@ -88,6 +117,12 @@ export function createDeveloperRoom() {
         if (typeof action.paused !== 'boolean') return { error: 'Invalid pause state.' }
         view.paused = action.paused
         break
+      case 'sampleInspection': {
+        if (view.paused || view.room.gameId) return { error: 'Reset the test table first.' }
+        const result = table.sampleInspection()
+        if (result?.error) return { error: result.error }
+        break
+      }
       case 'sampleWarehouses': {
         const game = rooms.gameFor(view.room)
         if (!game) return { error: 'Start the game first.' }
