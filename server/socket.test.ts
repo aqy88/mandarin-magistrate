@@ -1,34 +1,59 @@
 import { createServer } from 'node:http'
 import { once } from 'node:events'
 import { io, type Socket } from 'socket.io-client'
-import { expect, it } from 'vitest'
+import { expect, it, onTestFinished } from 'vitest'
 import { attachRoomServer } from './socket'
-import type { RoomEvents } from '../src/room'
+import type { LobbyEvents, RoomEvents, RoomView } from '../src/room'
 
-it('creates distinct rooms over Socket.IO and handles a repeated request once', async () => {
+async function openTableServer() {
   const server = createServer()
   const rooms = attachRoomServer(server)
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
   const address = server.address()
   if (!address || typeof address === 'string') throw new Error('Expected a local port')
-  const connect = (): Socket<{}, RoomEvents> =>
+  const connect = (): Socket<LobbyEvents, RoomEvents> =>
     io('http://127.0.0.1:' + address.port, { forceNew: true })
-  const a = connect()
-  const b = connect()
-  try {
-    const request = { hostName: 'Andy', capacity: 3 } as const
-    const first = await a.timeout(2000).emitWithAck('createRoom', request)
-    const second = await b.timeout(2000).emitWithAck('createRoom', request)
-    expect(first).toMatchObject({
-      room: { ...request, code: expect.stringMatching(/^[A-Z2-9]{6}$/), occupied: 1 },
-    })
-    expect(second).toHaveProperty('room.code')
-    expect(second).not.toEqual(first)
-    expect(await a.timeout(2000).emitWithAck('createRoom', request)).toEqual(first)
-  } finally {
-    a.disconnect()
-    b.disconnect()
+  const clients = [connect(), connect(), connect()]
+  onTestFinished(async () => {
+    clients.forEach(client => client.disconnect())
     await rooms.close()
-  }
+  })
+  return clients
+}
+
+it('creates distinct rooms over Socket.IO and handles a repeated request once', async () => {
+  const [a, b] = await openTableServer()
+  const request = { hostName: 'Andy', capacity: 3 } as const
+  const first = await a.timeout(2000).emitWithAck('createRoom', request)
+  const second = await b.timeout(2000).emitWithAck('createRoom', request)
+  expect(first).toMatchObject({
+    room: { ...request, code: expect.stringMatching(/^[A-Z2-9]{6}$/), occupied: 1 },
+  })
+  expect(second).toHaveProperty('room.code')
+  expect(second).not.toEqual(first)
+  expect(await a.timeout(2000).emitWithAck('createRoom', request)).toEqual(first)
+})
+
+it('broadcasts only to table members and releases guests when the host leaves', async () => {
+  const [host, guest, other] = await openTableServer()
+  const create = (hostName: string) => ({ hostName, capacity: 3 as const })
+  const a = await host.timeout(2000).emitWithAck('createRoom', create('Andy'))
+  const b = await other.timeout(2000).emitWithAck('createRoom', create('Sam'))
+  if ('error' in a || 'error' in b) throw new Error('Room creation failed')
+  const unrelated: RoomView[] = []
+  other.on('rosterChanged', room => unrelated.push(room))
+  const request = { code: a.room.code, name: 'Lin' }
+  const update = new Promise<RoomView>(resolve => host.once('rosterChanged', resolve))
+  const result = await guest.timeout(2000).emitWithAck('joinRoom', request)
+  expect(await update).toMatchObject({ players: ['Andy', 'Lin'], occupied: 2 })
+  expect(await guest.timeout(2000).emitWithAck('joinRoom', request)).toEqual(result)
+
+  const closed = new Promise<void>(resolve => guest.once('roomClosed', resolve))
+  host.disconnect()
+  await closed
+  expect(unrelated).toEqual([])
+  expect(await guest.timeout(2000).emitWithAck('joinRoom', request)).toHaveProperty('error')
+  const joined = await guest.timeout(2000).emitWithAck('joinRoom', { ...request, code: b.room.code })
+  expect(joined).toMatchObject({ room: { players: ['Sam', 'Lin'] } })
 })

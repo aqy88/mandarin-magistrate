@@ -3,15 +3,17 @@ import { createRoot } from 'react-dom/client'
 import { isTableSize, tableSizes, type TableSize } from './tableSize'
 import '@fontsource/cormorant-garamond/latin-700.css'
 import { io, type Socket } from 'socket.io-client'
-import type { RoomEvents, RoomView } from './room'
+import type { LobbyEvents, RoomEvents, RoomView } from './room'
 import './style.css'
 
-const socket: Socket<{}, RoomEvents> = io({ autoConnect: false })
+const socket: Socket<LobbyEvents, RoomEvents> = io({ autoConnect: false })
 
-function HostScreen() {
+function LobbyScreen() {
   const [players, setPlayers] = useState<TableSize>(3)
 
-  const [hostName, setHostName] = useState('')
+  const [name, setName] = useState('')
+  const [joining, setJoining] = useState(false)
+  const [code, setCode] = useState('')
   const [room, setRoom] = useState<RoomView>()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
@@ -20,19 +22,28 @@ function HostScreen() {
     function offline() {
       setRoom(undefined)
       setPending(false)
-      setError('Connection lost. Please create a new room once connected.')
+      setError('Connection lost. Try again once connected.')
     }
+    function closed() {
+      setRoom(undefined)
+      setCode('')
+      setError('The host closed this room.')
+    }
+    socket.on('rosterChanged', setRoom)
+    socket.on('roomClosed', closed)
     socket.on('disconnect', offline)
     socket.connect()
     return () => {
+      socket.off('rosterChanged', setRoom)
+      socket.off('roomClosed', closed)
       socket.off('disconnect', offline)
       socket.disconnect()
     }
   }, [])
 
-  async function createRoom(event: FormEvent) {
+  async function enterRoom(event: FormEvent) {
     event.preventDefault()
-    if (pending || !hostName.trim()) return
+    if (pending || !name.trim()) return
     if (!socket.connected) {
       setError('Room server unavailable. Try again shortly.')
       return
@@ -40,9 +51,9 @@ function HostScreen() {
     setPending(true)
     setError('')
     try {
-      const result = await socket.timeout(5000).emitWithAck('createRoom', {
-        hostName: hostName.trim(), capacity: players,
-      })
+      const result = joining
+        ? await socket.timeout(5000).emitWithAck('joinRoom', { name, code })
+        : await socket.timeout(5000).emitWithAck('createRoom', { hostName: name, capacity: players })
       if ('room' in result) setRoom(result.room)
       else setError(result.error)
     } catch {
@@ -58,41 +69,62 @@ function HostScreen() {
       <section>
         <div className="ornament" aria-hidden="true">◆</div>
         {room ? (
-          <div className="room" role="status">
+          <div className="room">
             <h2>Room code</h2>
             <strong>{room.code}</strong>
-            <p>{room.occupied}/{room.capacity} seats filled</p>
-            <div className="host"><span>Host</span> <bdi>{room.hostName}</bdi></div>
+            <p role="status">{room.occupied}/{room.capacity} seats filled</p>
+            <ol aria-label="Players">
+              {room.players.map(player => (
+                <li key={player}>
+                  <bdi>{player}</bdi>
+                  {player === room.hostName && <span>Host</span>}
+                </li>
+              ))}
+            </ol>
           </div>
         ) : (
-          <form onSubmit={createRoom}>
-            <fieldset disabled={pending}>
-              <legend>How many players?</legend>
-              <div className="choices">
-                {tableSizes.map(size => (
-                  <label key={size}>
-                    <input
-                      type="radio"
-                      name="players"
-                      value={size}
-                      checked={players === size}
-                      onChange={event => {
-                        const count = Number(event.currentTarget.value)
-                        if (isTableSize(count)) setPlayers(count)
-                      }}
-                    />
-                    <span>{size}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <label htmlFor="host">Host name</label>
-            <input id="host" autoComplete="nickname" placeholder="Enter your name"
-              required value={hostName} disabled={pending}
-              onChange={event => setHostName(event.target.value)} />
+          <form onSubmit={enterRoom}>
+            {joining ? (
+              <>
+                <h2>Join a room</h2>
+                <label htmlFor="code">Room code</label>
+                <input id="code" placeholder="Six-character code" autoComplete="off"
+                  required value={code} disabled={pending} autoCapitalize="characters"
+                  onChange={event => setCode(event.target.value.trim().toUpperCase())} />
+              </>
+            ) : (
+              <fieldset disabled={pending}>
+                <legend>How many players?</legend>
+                <div className="choices">
+                  {tableSizes.map(size => (
+                    <label key={size}>
+                      <input
+                        type="radio"
+                        name="players"
+                        value={size}
+                        checked={players === size}
+                        onChange={event => {
+                          const count = Number(event.currentTarget.value)
+                          if (isTableSize(count)) setPlayers(count)
+                        }}
+                      />
+                      <span>{size}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+            <label htmlFor="name">{joining ? 'Your name' : 'Host name'}</label>
+            <input id="name" autoComplete="nickname" placeholder="Enter your name"
+              required value={name} disabled={pending}
+              onChange={event => setName(event.target.value)} />
             {error && <p role="alert">{error}</p>}
-            <button disabled={pending || !hostName.trim()}>
-              {pending ? 'Creating…' : 'Create room'}
+            <button disabled={pending || !name.trim() || (joining && !code)}>
+              {joining ? (pending ? 'Joining…' : 'Join room') : (pending ? 'Creating…' : 'Create room')}
+            </button>
+            <button type="button" className="switch" disabled={pending}
+              onClick={() => { setJoining(!joining); setError('') }}>
+              {joining ? 'Create a room instead' : 'Join with a room code'}
             </button>
           </form>
         )}
@@ -101,4 +133,4 @@ function HostScreen() {
   )
 }
 
-createRoot(document.getElementById('root')!).render(<HostScreen />)
+createRoot(document.getElementById('root')!).render(<LobbyScreen />)
