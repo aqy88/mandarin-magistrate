@@ -104,6 +104,8 @@ export function createDeveloperRoom() {
           ? confirmDiscard(game, seatId, action.request)
           : advanceDeclarations(game, seatId, action.request)
         if (result.error) return { error: result.error }
+        // One preview at a time. There are no remote phones to acknowledge a redraw.
+        if (action.type === 'discard') game.pendingRedraws.clear()
         break
       }
       case 'start': {

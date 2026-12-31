@@ -33,6 +33,7 @@ export function phoneView(game: Game, playerId: string): PhoneView {
     claims,
     ownDiscard: game.discardChoices.get(playerId)?.map(({ card, slot }) => ({ good: card.good, slot })),
     waiting,
+    redrawing: game.pendingRedraws.size > 0,
     discardReport,
     hand: player.hand.map(({ id, good }) => ({ id, good })),
     warehouses: game.players.map(({ id, warehouse }) => ({

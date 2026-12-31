@@ -1,4 +1,4 @@
-import type { DiscardRequest } from '../src/phone.ts'
+import type { DiscardRequest, RoundRequest } from '../src/phone.ts'
 import { verifyGame, type Game } from './game.ts'
 import { shuffled } from './shuffle.ts'
 
@@ -18,6 +18,7 @@ function exchangeCards(game: Game) {
   game.discardPile.push(...swaps.map(swap => swap.card))
   recycleIfEmpty(game)
   for (const { player, slot } of swaps) {
+    game.pendingRedraws.add(player.id)
     player.hand[slot] = game.drawPile.pop()!
     recycleIfEmpty(game)
   }
@@ -52,4 +53,21 @@ export function confirmDiscard(game: Game, playerId: string, request: DiscardReq
   if (game.discardChoices.size === game.players.length - officials.length) exchangeCards(game)
   verifyGame(game)
   return { changed: true }
+}
+
+// Only the last landing needs a table-wide update. Duplicate or stale messages
+// cannot acknowledge a different merchant or change any cards.
+export function redrawLanded(game: Game, playerId: string, request: RoundRequest) {
+  return request?.gameId === game.id && request.round === game.round &&
+    game.pendingRedraws.delete(playerId) && game.pendingRedraws.size === 0
+}
+
+// A suspended browser may never finish an animation. The deal itself is final.
+export function watchRedraws(game: Game, notify: () => void) {
+  const round = game.round
+  setTimeout(() => {
+    if (game.round !== round || !game.pendingRedraws.size) return
+    game.pendingRedraws.clear()
+    notify()
+  }, 3000).unref()
 }

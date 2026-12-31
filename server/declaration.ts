@@ -13,6 +13,7 @@ export function advanceDeclarations(game: Game, playerId: string, request: Phase
     if (game.phase !== 'Discard' || game.discardChoices.size !== game.players.length - assignments.length) {
       return { error: 'Wait for all merchants to confirm discards.' }
     }
+    if (game.pendingRedraws.size) return { error: 'Wait for the replacement cards to land.' }
     game.readyOfficials.add(playerId)
     if (game.readyOfficials.size === assignments.length) game.phase = 'Declaration'
     return { changed: true }

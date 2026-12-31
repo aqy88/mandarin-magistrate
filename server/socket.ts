@@ -1,6 +1,6 @@
 import { advanceDeclarations } from './declaration.ts'
 import type { Game } from './game'
-import { confirmDiscard } from './discard.ts'
+import { confirmDiscard, watchRedraws, redrawLanded } from './discard.ts'
 import { phoneView } from './phone.ts'
 import type { Server as HttpServer } from 'node:http'
 import type { Http2SecureServer } from 'node:http2'
@@ -116,10 +116,18 @@ export function attachRoomServer(server: HttpServer | Http2SecureServer) {
       if (!game) return reply({ error: 'Start the game first.' })
       const result = apply(game, seat.player.id, request)
       if (result.error) return reply({ error: result.error })
-      if (result.changed) sendPhones(seat.room)
-      else sendPhone(socket)
+      if (result.changed) {
+        if (game.pendingRedraws.size) watchRedraws(game, () => sendPhones(seat.room))
+        sendPhones(seat.room)
+      } else sendPhone(socket)
       reply({})
     }
+    socket.on('redrawLanded', request => {
+      const seat = socket.data.seat
+      if (!seat || seat.socketId !== socket.id) return
+      const game = rooms.gameFor(seat.room)
+      if (game && redrawLanded(game, seat.player.id, request)) sendPhones(seat.room)
+    })
     socket.on('confirmDiscard', (request, reply) => play(request, reply, confirmDiscard))
     socket.on('advanceDeclarations', (request, reply) => play(request, reply, advanceDeclarations))
 

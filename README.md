@@ -68,9 +68,9 @@ The server keeps rooms and reservations in memory until restart. Closing the hos
 
 Tap or click up to five cards to toggle their gold outlines. Hold a card to enlarge it. Merchants choose **Confirm Discard** or **Keep All** and review the choice before locking it in. Officials can enlarge their cards but cannot discard.
 
-The last merchant to confirm triggers a single exchange for the table. The server puts all discards into the pile, then replaces the chosen cards in seat order. Kept cards stay in their slots. Each replacement is marked **New**, even when it shows the same good. The server reshuffles the discard pile if the draw pile runs out. Each merchant’s discard record survives the reshuffle.
+After **Yes**, discarded cards fly off to the right and leave empty slots. The last merchant to confirm triggers a single exchange for the table. The server puts all discards into the pile, then replaces the chosen cards in seat order. Kept cards stay in their slots. Replacement cards fly in from the left, even when the same good returns. Reduce Motion skips both flights. The server reshuffles the discard pile if the draw pile runs out. Each merchant’s discard record survives the reshuffle.
 
-Each official then taps **Process Declarations**. At six seats, the second official's tap moves everyone into **Declaration Phase**.
+In a live room, **Process Declarations** unlocks for officials when all replacement hands have landed. A suspended or disconnected phone can hold the table for at most three seconds after the deal. If everyone keeps all six cards, there is no animation delay. At six seats, the second official's tap moves everyone into **Declaration Phase**.
 
 Merchants select one to six cards from their refreshed hand and choose a legal label. The count is automatic. **Confirm Declaration** locks the choice. The merchant's phone shows its claim and discards together. When everyone confirms, claims appear together. Officials can compare all claims with discards. Other merchants only see their own discards. This preview stops before inspection.
 

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { goods, type GoodId } from './goods'
-import type { DiscardRequest, PhaseRequest, PhoneView } from './phone'
+import type { DiscardRequest, PhaseRequest, PhoneView, RoundRequest } from './phone'
 import type { RoomView } from './room'
+import { useRedraw } from './useRedraw'
 import { HandCard } from './HandCard'
 import './phone.css'
 import { Warehouses } from './Warehouses'
@@ -15,15 +16,18 @@ type Props = {
   blocked: boolean
   onPhase: (request: PhaseRequest) => void
   onDiscard: (choice: DiscardRequest) => void
+  previewArrival?: boolean
+  onLanded?: (request: RoundRequest) => void
   onExit?: () => void
 }
 
-export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, onExit }: Props) {
+export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, onLanded, previewArrival, onExit }: Props) {
   const [detail, setDetail] = useState<GoodId | 'balances' | 'confirm'>()
   const [draft, setDraft] = useState<string[]>([])
   const official = view.merchantIds.length > 0
   const locked = view.ownDiscard !== undefined
-  const selected = view.waiting ? view.ownDiscard?.map(({ slot }) => view.hand[slot].id) ?? draft : []
+  const selected = locked ? [] : draft
+  const { grid, flight } = useRedraw(view, onLanded, previewArrival)
   const canChoose = !official && !locked && !blocked
   const ready = view.readyOfficials.includes(view.playerId)
   const partner = view.officials.find(o => !view.readyOfficials.includes(o.id))
@@ -90,13 +94,21 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
               <span>Hold to Enlarge</span>
             </div>
           </div>
-          <div className={official ? 'card-grid inactive' : 'card-grid'}>
-            {view.hand.map(({ id, good }, i) => {
+          <div ref={grid} className={official ? 'card-grid inactive' : 'card-grid'}>
+            {view.hand.map((card, i) => {
+              const discard = view.ownDiscard?.find(d => d.slot === i)
+              const motion = discard && flight
+              const good = discard && motion === 'out' ? discard.good : card.good
               const label = goods.find(g => g.id === good)!.name
               return (
-                <HandCard key={id} src={image(good)} label={label} position={i + 1}
-                  redrawn={!view.waiting && view.ownDiscard?.some(d => d.slot === i)}
-                  selected={selected.includes(id)} onTap={canChoose ? () => toggle(id) : undefined} onEnlarge={() => setDetail(good)} />
+                <div key={i} className="card-slot" data-flight={motion} inert={!!motion}>
+                  {motion !== 'empty' && (
+                    <HandCard key={motion === 'out' ? 'discard' : card.id} src={image(good)} label={label} position={i + 1}
+                      redrawn={!!discard && !view.waiting && motion !== 'out'}
+                      selected={selected.includes(card.id)} onTap={canChoose ? () => toggle(card.id) : undefined}
+                      onEnlarge={() => setDetail(good)} />
+                  )}
+                </div>
               )
             })}
           </div>
@@ -104,12 +116,13 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
         <div className="discard-actions">
           <p role="status">
             {ready && partner ? 'Waiting for ' + name(partner.id) + ' to proceed.' :
+              !view.waiting && (view.redrawing || flight) ? 'Dealing replacement cards…' :
               view.waiting === 0 ? 'All merchants confirmed discards.' :
               official || locked ? 'Waiting for ' + view.waiting + (view.waiting === 1 ? ' merchant' : ' merchants') :
                 selected.length + ' of 5 selected'}
           </p>
           {official ? (
-            <button className="confirm-discard" disabled={blocked || view.waiting > 0 || ready}
+            <button className="confirm-discard" disabled={blocked || view.waiting > 0 || view.redrawing || ready}
               onClick={() => onPhase({ type: 'processDeclarations', gameId: view.gameId, round: view.round })}>
               Process Declarations
             </button>

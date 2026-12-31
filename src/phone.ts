@@ -20,6 +20,7 @@ export type PhoneView = {
   claims?: { playerId: string; count: number; good: GoodId }[]
   ownDiscard?: { good: GoodId; slot: number }[]
   waiting: number
+  redrawing: boolean
   discardReport?: { playerId: string; goods: GoodId[] }[]
   hand: { id: string; good: GoodId }[]
   warehouses: WarehouseView[]

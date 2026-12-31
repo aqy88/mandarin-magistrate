@@ -1,4 +1,4 @@
-import type { DiscardRequest, PhaseRequest, PhoneView } from './phone'
+import type { DiscardRequest, PhaseRequest, PhoneView, RoundRequest } from './phone'
 import { useEffect, useState } from 'react'
 import { io, type Socket } from 'socket.io-client'
 import type { LobbyEvents, RoomEvents, RoomResult, RoomView, SeatChange, SeatResult } from './room'
@@ -7,6 +7,10 @@ import { activeToken, forget, remember, savedToken } from './reservation'
 
 const socket: Socket<LobbyEvents, RoomEvents> = io({ autoConnect: false })
 const timeout = 5000
+
+function redrawLanded(request: RoundRequest) {
+  if (socket.connected) socket.emit('redrawLanded', request)
+}
 
 export function useLobby() {
   const [room, setRoom] = useState<RoomView>()
@@ -137,5 +141,5 @@ export function useLobby() {
     return submit(async () => updateRoom(await socket.timeout(timeout).emitWithAck('startGame')))
   }
 
-  return { room, phone, isHost, pending, ready, error, setError, enterRoom, manageSeats, startGame, discard, advanceDeclarations }
+  return { room, phone, isHost, pending, ready, error, setError, enterRoom, manageSeats, startGame, discard, redrawLanded, advanceDeclarations }
 }

@@ -14,11 +14,13 @@ const socket: Socket<{}, DeveloperEvents> = io('/developer', { autoConnect: fals
 export function DeveloperRoom() {
   const [view, setView] = useState<DeveloperView>()
   const [pending, setPending] = useState(false)
+  const [viewedDeals, setViewedDeals] = useState<string[]>([])
   const [preview, setPreview] = useState(false)
   const [error, setError] = useState('')
 
   function send(action: DeveloperAction) {
     if (!socket.connected) return
+    if (action.type === 'reset') setViewedDeals([])
     setPending(true)
     setError('')
     socket.timeout(5000).emit('control', action, (err, result) => {
@@ -47,9 +49,15 @@ export function DeveloperRoom() {
   const { room, seat, paused } = view
   const stocked = view.phone?.warehouses.some(w => w.faceUp.length > 0)
   if (preview && view.phone) {
+    // Show arrivals once when returning to a merchant who was offscreen during the deal.
+    const deal = [view.phone.gameId, view.phone.round, seat].join('/')
     return <PlayerScreen room={room} view={view.phone} error={error} blocked={pending || paused}
+      previewArrival={!viewedDeals.includes(deal)}
       onPhase={request => send({ type: 'phase', request })}
-      onDiscard={request => send({ type: 'discard', request })} onExit={() => setPreview(false)} />
+      onDiscard={request => send({ type: 'discard', request })} onExit={() => {
+        if (!view.phone?.waiting && !viewedDeals.includes(deal)) setViewedDeals([...viewedDeals, deal])
+        setPreview(false)
+      }} />
   }
   return (
     <main className="developer">

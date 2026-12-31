@@ -42,6 +42,7 @@ export function createGame(room: RoomView, scheduleSeed?: number, deckSeed?: num
     id: randomUUID(),
     round: 1,
     phase: 'Discard' as PhoneView['phase'],
+    pendingRedraws: new Set<string>(),
     readyOfficials: new Set<string>(),
     declarations: new Map<string, { cardIds: string[]; good: GoodId }>(),
     // Records reference the selected cards independently of their playable location.

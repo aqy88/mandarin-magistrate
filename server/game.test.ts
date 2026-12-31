@@ -1,6 +1,6 @@
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { advanceDeclarations } from './declaration'
-import { confirmDiscard } from './discard'
+import { confirmDiscard, redrawLanded, watchRedraws } from './discard'
 import { phoneView } from './phone'
 import { tableSizes } from '../src/tableSize'
 import { activeCards, dealOpening, verifyGame } from './game'
@@ -153,6 +153,7 @@ it('leaves hands and piles untouched when all merchants keep all', () => {
   }
   expect(activeCards(game)).toEqual(before)
   expect(game.discardPile).toEqual([])
+  expect(game.pendingRedraws.size).toBe(0)
 })
 
 it.each([0, 1, 4])('recycles with %i draws left and preserves the report and packing rights', remaining => {
@@ -178,6 +179,7 @@ it.each([0, 1, 4])('recycles with %i draws left and preserves the report and pac
   expect(phoneView(game, first.id).ownDiscard?.map(d => d.good)).toEqual(discarded.map(c => c.good))
   expect(phoneView(game, second.id).ownDiscard).toEqual([])
   if (remaining < 4) expect(first.hand.some(c => choice.cardIds.includes(c.id))).toBe(true)
+  expect(redrawLanded(game, first.id, base)).toBe(true)
   expect(advanceDeclarations(game, magistrate, { ...base, type: 'processDeclarations' })).toEqual({ changed: true })
   expect(confirmDiscard(game, first.id, choice)).toEqual({ changed: false })
   expect(advanceDeclarations(game, first.id, {
@@ -202,6 +204,16 @@ it.each(tableSizes)('requires every official and reveals only completed claims a
     confirmDiscard(game, p.id, { ...base, cardIds: p === first ? [discarded] : [] })
   }
   const original = structuredClone(activeCards(game))
+  for (const id of officials) {
+    expect(phoneView(game, id).redrawing).toBe(true)
+    expect(advanceDeclarations(game, id, proceed)).toHaveProperty('error')
+    expect(redrawLanded(game, id, base)).toBe(false)
+  }
+  expect(game.readyOfficials.size).toBe(0)
+  expect(redrawLanded(game, second.id, base)).toBe(false)
+  expect(redrawLanded(game, first.id, { ...base, round: 2 })).toBe(false)
+  expect(redrawLanded(game, first.id, { ...base, gameId: 'stale' })).toBe(false)
+  expect(redrawLanded(game, first.id, base)).toBe(true)
   expect(advanceDeclarations(game, first.id, proceed)).toHaveProperty('error')
   expect(advanceDeclarations(game, officials[0], { ...proceed, round: 2 })).toHaveProperty('error')
   for (const id of officials) {
@@ -236,4 +248,30 @@ it.each(tableSizes)('requires every official and reveals only completed claims a
     if (!officials.includes(p.id)) expect(phone.discardReport).toBeUndefined()
   }
   expect(activeCards(game)).toEqual(original)
+})
+
+it('releases a suspended phone after three seconds without dealing again', () => {
+  vi.useFakeTimers()
+  try {
+    const { game } = start(3)
+    const { merchants, magistrate } = game.schedule[0].assignments[0]
+    const base = { gameId: game.id, round: 1 }
+    for (const id of merchants) {
+      confirmDiscard(game, id, { ...base, cardIds: [phoneView(game, id).hand[1].id] })
+    }
+    const cards = structuredClone(activeCards(game))
+    const notify = vi.fn()
+    watchRedraws(game, notify)
+    expect(redrawLanded(game, merchants[0], base)).toBe(false)
+    expect(redrawLanded(game, merchants[0], base)).toBe(false)
+    vi.advanceTimersByTime(2999)
+    expect(phoneView(game, magistrate).redrawing).toBe(true)
+    vi.advanceTimersByTime(1)
+    expect(notify).toHaveBeenCalledOnce()
+    expect(phoneView(game, magistrate).redrawing).toBe(false)
+    expect(redrawLanded(game, merchants[1], base)).toBe(false)
+    expect(activeCards(game)).toEqual(cards)
+  } finally {
+    vi.useRealTimers()
+  }
 })

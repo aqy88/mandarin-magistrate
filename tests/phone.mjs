@@ -129,17 +129,49 @@ try {
   assert.deepEqual(inspectors.sort(), [...officials, ...officials].sort())
   const hand = p => p.locator('.goods-card img').evaluateAll(images => images.map(img => img.alt))
   const prior = await Promise.all(pages.map(hand))
+  const exchanges = [merchants[0], merchants.at(-1)]
+  const inspectorsAtTable = pages.filter(p => !merchants.includes(p))
+  for (const p of inspectorsAtTable) await p.evaluate(() => {
+    const actions = document.querySelector('.discard-actions')
+    new MutationObserver(() => {
+      if (actions.querySelector('[role=status]').textContent === 'Dealing replacement cards…') {
+        window.waitedForDeal = actions.querySelector('button').disabled
+      }
+    }).observe(actions, { subtree: true, characterData: true, childList: true })
+  })
+  // Observe both waves in the browser, including when the final confirmation
+  // delivers a new hand in the same update as the discarded cards.
+  for (const p of exchanges) await p.evaluate(() => {
+    window.flights = []
+    new MutationObserver(() => {
+      const slot = document.querySelector('[data-flight=out], [data-flight=in]')
+      const animation = slot?.querySelector('button')?.getAnimations()[0]
+      if (!animation || window.flights.at(-1)?.direction === slot.dataset.flight) return
+      const direction = slot.dataset.flight
+      const frames = animation.effect.getKeyframes()
+      const x = new DOMMatrix(frames.at(direction === 'out' ? -1 : 0).transform).m41
+      const box = slot.getBoundingClientRect()
+      const clearsEdge = direction === 'out' ? box.left + x > innerWidth : box.right + x < 0
+      window.flights.push({ direction, clearsEdge })
+      const checkWidth = () => {
+        if (document.scrollingElement.scrollWidth > innerWidth) window.overflowed = true
+        if (animation.playState === 'running') requestAnimationFrame(checkWidth)
+      }
+      checkWidth()
+    }).observe(document.querySelector('.card-grid'), { subtree: true, attributes: true, childList: true })
+  })
   for (const [i, p] of merchants.entries()) {
     if (i === merchants.length - 1) {
-      assert.deepEqual(await Promise.all(pages.map(hand)), prior)
-      assert.equal(await merchants[0].locator('.goods-card[data-selected]').count(), 1)
+      await merchants[0].locator('[data-flight=empty]').waitFor()
+      assert.deepEqual(await hand(merchants[0]), prior[pages.indexOf(merchants[0])].slice(1))
+      assert.equal(await merchants[0].locator('.goods-card[data-selected]').count(), 0)
       assert.equal(await merchants[0].locator('.goods-card[data-redrawn]').count(), 0)
       for (const official of pages.filter(page => !merchants.includes(page))) {
         await official.getByText('Waiting for 1 merchant', { exact: true }).waitFor()
         assert.ok(await official.getByRole('button', { name: 'Process Declarations' }).isDisabled())
       }
     }
-    if (i === 0) await p.locator('.goods-card').first().tap()
+    if (exchanges.includes(p)) await p.locator('.goods-card').first().tap()
     await p.locator('.confirm-discard').tap()
     await p.getByRole('button', { name: 'Yes' }).tap()
     await p.getByRole('button', { name: 'Confirmed', exact: true }).waitFor()
@@ -148,12 +180,21 @@ try {
   for (const p of pages) {
     await p.getByText('All merchants confirmed discards.').waitFor()
     assert.equal(await p.locator('.goods-card[data-selected]').count(), 0)
-    assert.equal(await p.locator('.goods-card[data-redrawn]').count(), Number(p === merchants[0]))
+    assert.equal(await p.locator('.goods-card[data-redrawn]').count(), Number(exchanges.includes(p)))
     assert.equal(await p.locator('.phase h1').innerText(), 'Discard Phase')
+  }
+  for (const p of inspectorsAtTable) {
+    assert.equal(await p.evaluate(() => window.waitedForDeal), true)
+    assert.ok(await p.locator('.confirm-discard').isEnabled())
+  }
+  for (const p of exchanges) {
+    assert.equal(await p.evaluate(() => !!window.overflowed), false)
+    assert.deepEqual(await p.evaluate(() => window.flights),
+      [{ direction: 'out', clearsEdge: true }, { direction: 'in', clearsEdge: true }])
   }
   const after = await Promise.all(pages.map(hand))
   for (const [i, p] of pages.entries()) {
-    const start = p === merchants[0] ? 1 : 0
+    const start = exchanges.includes(p) ? 1 : 0
     assert.deepEqual(after[i].slice(start), prior[i].slice(start))
   }
   for (const p of new Set([host, merchants[0]])) {
@@ -162,9 +203,9 @@ try {
     assert.deepEqual(await hand(p), after[pages.indexOf(p)])
     assert.equal(await p.locator('.confirm-discard').isDisabled(), merchants.includes(p))
     assert.equal(await p.locator('.goods-card[data-selected]').count(), 0)
-    assert.equal(await p.locator('.goods-card[data-redrawn]').count(), Number(p === merchants[0]))
+    assert.equal(await p.locator('.goods-card[data-redrawn]').count(), Number(exchanges.includes(p)))
   }
-  const [first, second] = pages.filter(p => !merchants.includes(p))
+  const [first, second] = inspectorsAtTable
   const processButton = p => p.getByRole('button', { name: 'Process Declarations' })
   await processButton(first).tap()
   await first.getByText(/Waiting for .+ to proceed/).waitFor()
@@ -181,7 +222,7 @@ try {
     const confirm = p.getByRole('button', { name: 'Confirm Declaration' })
     assert.equal(await p.locator('.packing .goods-card').count(), 6)
     assert.deepEqual(await hand(p), after[pages.indexOf(p)])
-    assert.equal(await p.locator('.packing [data-redrawn]').count(), i ? 0 : 1)
+    assert.equal(await p.locator('.packing [data-redrawn]').count(), Number(exchanges.includes(p)))
     assert.ok(await confirm.isDisabled())
     await p.locator('.goods-card').first().tap()
     await p.getByRole('button', { name: 'Tea', exact: true }).tap()
@@ -196,7 +237,7 @@ try {
     await confirm.tap()
     await p.locator('.personal').waitFor()
     assert.equal(await p.locator('.personal strong').innerText(), '1 Tea')
-    assert.equal(await p.locator('.personal p').innerText(), 'Discards · ' + (i ? 'Kept all' : prior[pages.indexOf(p)][0]))
+    assert.equal(await p.locator('.personal p').innerText(), 'Discards · ' + (exchanges.includes(p) ? prior[pages.indexOf(p)][0] : 'Kept all'))
   }
   for (const p of pages) {
     await p.getByText('All merchants confirmed declarations.').waitFor()
