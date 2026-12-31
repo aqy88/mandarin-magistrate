@@ -173,6 +173,13 @@ section h2 { font: 700 30px "Cormorant Garamond", Georgia, serif; margin: 6px 0;
   margin-left: 6px;
 }
 .player { min-height: 40px; }
+.started {
+  border-top: 1px solid #b5824680;
+  margin: 0;
+  padding-top: 10px;
+  color: #135843;
+  font: 700 27px "Cormorant Garamond", Georgia, serif;
+}
 button.remove {
   margin: 0;
   width: auto;
@@ -226,13 +233,26 @@ button.switch, button.switch:enabled:hover {
   min-height: 42px;
 }
 
-@media (max-height: 660px) {
+.room:has(li:nth-child(5)) .room-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.room:has(li:nth-child(5)) h2 { font-size: clamp(20px, 6vw, 26px); margin: 0; }
+.room:has(li:nth-child(5)) strong { font-size: clamp(25px, 8vw, 34px); }
+
+@media (max-height: 770px) {
   section:has(.room) .ornament { display: none; }
+  .room h2 { font-size: 22px; margin: 0; }
+  .room strong { font-size: 28px; }
   .player, button.remove { min-height: 32px; }
-  .room h2 { font-size: 26px; }
+  .seat-summary select { padding: 4px; }
   .seat-summary { margin: 4px 0; }
-  .room strong { font-size: 30px; }
-  .room h2 { margin: 0; }
+  button.start { margin-top: 6px; }
+}
+
+@media (max-height: 660px) {
   h1 { top: 16%; font-size: 39px; }
   section { bottom: 3%; max-height: 65%; }
   legend { padding-bottom: 7px; }

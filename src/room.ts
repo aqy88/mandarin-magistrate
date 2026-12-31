@@ -6,7 +6,12 @@ export type Player = { id: string; name: string; connected: boolean }
 export type SeatChange =
   | { type: 'resize'; capacity: TableSize }
   | { type: 'remove'; playerId: string }
-export type RoomView = RoomRequest & { code: string; occupied: number; players: Player[] }
+export type RoomView = RoomRequest & {
+  code: string
+  occupied: number
+  players: Player[]
+  readonly gameId?: string
+}
 export type RoomResult = { room: RoomView } | { error: string }
 
 // Only the owner receives this receipt. Never put it in a roster broadcast.
@@ -15,6 +20,7 @@ export type SeatResult = { room: RoomView; seat: SeatReceipt } | { error: string
 type SeatReply = (result: SeatResult) => void
 
 export interface RoomEvents {
+  startGame: (reply: (result: RoomResult) => void) => void
   manageSeats: (change: SeatChange, reply: (result: RoomResult) => void) => void
   createRoom: (request: RoomRequest, reply: SeatReply) => void
   joinRoom: (request: JoinRequest, reply: SeatReply) => void
@@ -29,4 +35,9 @@ export interface LobbyEvents {
 
 export function nameKey(name: string) {
   return name.trim().normalize().toLowerCase()
+}
+
+export function startBlocker(room: RoomView) {
+  if (room.occupied !== room.capacity) return 'Waiting for all seats to fill.'
+  if (room.players.some(player => !player.connected)) return 'Waiting for players to reconnect.'
 }

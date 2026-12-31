@@ -1,6 +1,7 @@
 import { randomInt, randomUUID } from 'node:crypto'
 import { isTableSize } from '../src/tableSize.ts'
-import { nameKey } from '../src/room.ts'
+import { nameKey, startBlocker } from '../src/room.ts'
+import { createGame, type Game } from './game.ts'
 import type { Player, RoomResult, RoomView } from '../src/room'
 
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -11,6 +12,7 @@ function randomCode() {
 
 export function createRoomStore(nextCode = randomCode) {
   const rooms = new Map<string, RoomView>()
+  const games = new Map<string, Game>()
 
   function create(request: unknown): RoomResult {
     if (!request || typeof request !== 'object' ||
@@ -31,6 +33,7 @@ export function createRoomStore(nextCode = randomCode) {
       capacity: request.capacity,
       players: [{ id: randomUUID(), connected: true, name: request.hostName.trim() }],
       get occupied() { return this.players.length },
+      get gameId() { return games.get(code)?.id },
     }
     rooms.set(code, room)
     return { room }
@@ -43,6 +46,7 @@ export function createRoomStore(nextCode = randomCode) {
     }
     const room = rooms.get(request.code.trim().toUpperCase())
     if (!room) return { error: 'Room not found. Check the code.' }
+    if (room.gameId) return { error: 'This game has already started.' }
     if (!('name' in request) || typeof request.name !== 'string' || !request.name.trim()) {
       return { error: 'Enter your name.' }
     }
@@ -56,16 +60,26 @@ export function createRoomStore(nextCode = randomCode) {
   }
 
   function removeGuest(room: RoomView, player: Player) {
-    if (player.name === room.hostName) return
+    if (room.gameId || player.name === room.hostName) return
     room.players = room.players.filter(guest => guest.id !== player.id)
   }
 
   function resize(room: RoomView, capacity: unknown): RoomResult {
+    if (room.gameId) return { error: 'This game has already started.' }
     if (!isTableSize(capacity)) return { error: 'Choose 3 to 6 players.' }
     if (capacity < room.occupied) return { error: 'Remove a guest before reducing the table size.' }
     room.capacity = capacity
     return { room }
   }
 
-  return { create, join, removeGuest, resize }
+  function start(room: RoomView): RoomResult {
+    if (room.gameId) return { room }
+    const error = startBlocker(room)
+    if (error) return { error }
+    // Check and commit synchronously so competing requests see the same game.
+    games.set(room.code, createGame(room))
+    return { room }
+  }
+
+  return { create, join, removeGuest, resize, start }
 }

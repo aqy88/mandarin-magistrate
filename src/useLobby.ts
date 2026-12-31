@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { io, type Socket } from 'socket.io-client'
-import type { LobbyEvents, RoomEvents, RoomView, SeatChange, SeatResult } from './room'
+import type { LobbyEvents, RoomEvents, RoomResult, RoomView, SeatChange, SeatResult } from './room'
 import type { TableSize } from './tableSize'
 import { activeToken, forget, remember, savedToken } from './reservation'
 
@@ -103,13 +103,18 @@ export function useLobby() {
     })
   }
 
-  function manageSeats(change: SeatChange) {
-    return submit(async () => {
-      const result = await socket.timeout(timeout).emitWithAck('manageSeats', change)
-      if ('room' in result) setRoom(result.room)
-      else setError(result.error)
-    })
+  function updateRoom(result: RoomResult) {
+    if ('room' in result) setRoom(result.room)
+    else setError(result.error)
   }
 
-  return { room, isHost, pending, ready, error, setError, enterRoom, manageSeats }
+  function manageSeats(change: SeatChange) {
+    return submit(async () => updateRoom(await socket.timeout(timeout).emitWithAck('manageSeats', change)))
+  }
+
+  function startGame() {
+    return submit(async () => updateRoom(await socket.timeout(timeout).emitWithAck('startGame')))
+  }
+
+  return { room, isHost, pending, ready, error, setError, enterRoom, manageSeats, startGame }
 }

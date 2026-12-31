@@ -1,4 +1,4 @@
-import type { RoomView, SeatChange } from './room'
+import { startBlocker, type RoomView, type SeatChange } from './room'
 import { isTableSize, tableSizes } from './tableSize'
 
 type Props = {
@@ -7,16 +7,21 @@ type Props = {
   pending: boolean
   error: string
   onChange: (change: SeatChange) => void
+  onStart: () => void
 }
 
-export function Roster({ room, isHost, pending, error, onChange }: Props) {
+export function Roster({ room, isHost, pending, error, onChange, onStart }: Props) {
+  const canManage = isHost && !room.gameId
+  const blocker = startBlocker(room)
   return (
     <div className="room">
-      <h2>Room code</h2>
-      <strong>{room.code}</strong>
+      <div className="room-heading">
+        <h2>Room code</h2>
+        <strong>{room.code}</strong>
+      </div>
       <div className="seat-summary">
         <p role="status">{room.occupied}/{room.capacity} seats filled</p>
-        {isHost && (
+        {canManage && (
           <label>Size
             <select aria-label="Table size" value={room.capacity} disabled={pending}
               onChange={event => {
@@ -43,7 +48,7 @@ export function Roster({ room, isHost, pending, error, onChange }: Props) {
                   {player.connected ? 'Online' : 'Offline'}
                 </small>
               </div>
-              {player.name === room.hostName ? <span>Host</span> : isHost && (
+              {player.name === room.hostName ? <span>Host</span> : canManage && (
                 <button className="remove" disabled={pending}
                   aria-label={`Remove ${player.name}`}
                   onClick={() => {
@@ -58,6 +63,12 @@ export function Roster({ room, isHost, pending, error, onChange }: Props) {
           </li>
         ))}
       </ol>
+      {canManage && (
+        <button className="start" disabled={pending || !!blocker} title={blocker} onClick={onStart}>
+          Start Game
+        </button>
+      )}
+      {room.gameId && <p className="started" role="status">Game started</p>}
     </div>
   )
 }

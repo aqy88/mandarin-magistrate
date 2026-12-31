@@ -33,6 +33,8 @@ try {
   await host.getByLabel('Host name').fill('Andy')
   await host.getByText('Create room', { exact: true }).tap()
   const code = await host.locator('.room strong').innerText()
+  const start = host.getByRole('button', { name: 'Start Game' })
+  assert.ok(await start.isDisabled())
 
   async function join(page, name) {
     await page.getByText('Join with a room code').tap()
@@ -55,6 +57,9 @@ try {
   await host.getByText('2/3 seats filled').waitFor()
   await join(third, 'Mei')
   await checkRoster(host)
+  assert.ok(await start.isEnabled())
+  await checkRoster(third)
+  assert.equal(await third.locator('.start').count(), 0)
 
   // Closing a tab drops its session storage but retains the phone's saved seat.
   const device = guest.context()
@@ -62,18 +67,21 @@ try {
   const offline = host.locator('li').filter({ hasText: 'Lin' }).getByText('Offline')
   await offline.waitFor()
   await checkRoster(host)
+  assert.ok(await start.isDisabled())
   await join(outsider, 'Lin')
   await outsider.getByText(/name is taken/).waitFor()
   const returned = await phone(device)
   await join(returned, 'Lin')
   await checkRoster(returned)
   await offline.waitFor({ state: 'hidden' })
+  assert.ok(await start.isEnabled())
   assert.equal(await returned.locator('select').count(), 0)
 
   await host.reload()
   await checkRoster(host)
   await host.getByLabel('Table size').selectOption('4')
   await returned.getByText('3/4 seats filled').waitFor()
+  assert.ok(await start.isDisabled())
 
   // Interrupt the real Socket.IO connections without touching Vite's reload channel.
   await host.waitForFunction(() => !document.querySelector('select')?.disabled)
@@ -85,7 +93,23 @@ try {
     await checkRoster(page)
     await page.locator('.offline-label').first().waitFor({ state: 'hidden' })
   }
-  console.log('Passed: reservation, name rejection, closed tab, host refresh and network recovery.')
+  // Tap twice at the same coordinates, even if the first tap removes the button.
+  await start.scrollIntoViewIfNeeded()
+  const box = await start.boundingBox()
+  for (let i = 0; i < 2; i++) {
+    await host.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+  }
+  async function checkStarted(page) {
+    await page.getByText('Game started', { exact: true }).waitFor()
+    await checkRoster(page)
+    assert.equal(await page.locator('select, button.remove, button.start').count(), 0)
+  }
+  for (const page of [host, returned, third]) await checkStarted(page)
+  await host.reload()
+  await checkStarted(host)
+  await third.reload()
+  await checkStarted(third)
+  console.log('Passed: status spacing, reconnect, Start eligibility, double tap and locked roster.')
 } finally {
   await browser?.close()
   await server.close()

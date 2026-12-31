@@ -1,6 +1,6 @@
 # Mandarin Magistrate
 
-## M05 · Reserve and restore seats
+## M06 · Start a game once
 
 Use Node.js 22.12 or newer and npm. From the directory containing package.json, run
 
@@ -29,16 +29,26 @@ Each tab remembers its active seat. Tabs in one browser profile share saved rese
 
 The server keeps rooms and reservations in memory until restart. Closing the host tab marks the host offline. Other players retain their places and nobody takes over as host.
 
+### Start a game
+
+1. Create a three-seat room. Only the host sees **Start Game**. It stays disabled until all three seats are occupied and connected.
+2. Fill the room and close a guest tab. The host still sees **3/3 seats filled**, the guest goes offline and Start becomes disabled.
+3. Restore the guest's seat and double-tap **Start Game**. All screens show **Game started**. The server creates one game and locks the roster and table size.
+4. Refresh the host and a guest. Both return to the same game. The size selector and removal buttons stay hidden. A new player cannot join.
+
+This milestone stops before scheduling officials or dealing cards.
+
 ### Checks
 
-Run `npm test` for room rules and Socket.IO integration tests, and `npm run build` for the type check and production build. For the browser test, install Chromium once and then run
+Run `npm test` for room rules and Socket.IO integration tests, and `npm run build` for the type check and production build. For the phone tests, install the browsers once and run each engine separately.
 
 ```sh
-npx playwright install chromium
+npx playwright install chromium webkit
 npm run test:reconnect
+npm run test:reconnect -- --webkit
 ```
 
-The test starts its own local server, uses isolated browser sessions and interrupts live connections. To use an existing Chromium executable, set `CHROMIUM_PATH` to its full path.
+The test starts its own local server, uses isolated browser sessions, checks the gap between seat numbers and status dots, interrupts live connections and double-taps Start. To use an existing Chromium executable, set `CHROMIUM_PATH` to its full path.
 
 [Game design](docs/Mandarin-Magistrate-Design.md)
 

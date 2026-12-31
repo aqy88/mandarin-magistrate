@@ -12,7 +12,7 @@ function LobbyScreen() {
   const [name, setName] = useState('')
   const [joining, setJoining] = useState(false)
   const [code, setCode] = useState('')
-  const { room, isHost, ready, pending, error, setError, enterRoom, manageSeats } = useLobby()
+  const { room, isHost, ready, pending, error, setError, enterRoom, manageSeats, startGame } = useLobby()
   const disabled = pending || !ready
 
   return (
@@ -22,7 +22,7 @@ function LobbyScreen() {
         <div className="ornament" aria-hidden="true">◆</div>
         {room ? (
           <Roster room={room} isHost={isHost} pending={disabled} error={error}
-            onChange={manageSeats} />
+            onChange={manageSeats} onStart={startGame} />
         ) : (
           <form onSubmit={event => {
             event.preventDefault()

@@ -51,3 +51,31 @@ it.each([2, 7, 4.5, '6', null])('rejects invalid resize to %j', capacity => {
   expect(rooms.resize(result.room, capacity)).toHaveProperty('error')
   expect(result.room.capacity).toBe(3)
 })
+
+it.each([3, 4, 5, 6])('locks a full %i-seat table once and keeps the same game', capacity => {
+  const rooms = createRoomStore()
+  const result = rooms.create({ ...request, capacity })
+  if ('error' in result) throw new Error(result.error)
+  const { room } = result
+  const { code } = room
+  for (let i = 1; i < capacity; i++) {
+    expect(rooms.start(room)).toHaveProperty('error')
+    expect(room.gameId).toBeUndefined()
+    rooms.join({ code, name: 'Guest ' + i })
+  }
+  for (const player of room.players) {
+    player.connected = false
+    expect(rooms.start(room)).toHaveProperty('error')
+    expect(room.gameId).toBeUndefined()
+    player.connected = true
+  }
+  const playerIds = room.players.map(player => player.id)
+  expect(rooms.start(room)).toHaveProperty('room.gameId', expect.any(String))
+  const gameId = room.gameId
+  expect(rooms.resize(room, capacity === 6 ? 5 : 6)).toHaveProperty('error')
+  rooms.removeGuest(room, room.players[1])
+  expect(rooms.join({ code, name: 'Late' })).toHaveProperty('error')
+  expect(rooms.start(room)).toHaveProperty('room.gameId', gameId)
+  expect(room.players.map(player => player.id)).toEqual(playerIds)
+  expect(room.capacity).toBe(capacity)
+})

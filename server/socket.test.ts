@@ -177,3 +177,54 @@ it('keeps tokens private and roster changes inside their table', async () => {
   await other.timeout(2000).emitWithAck('createRoom', request)
   expect(unrelated).toEqual([])
 })
+
+const start = (client: Client) => client.timeout(2000).emitWithAck('startGame')
+
+it('rejects an unseated caller, a short table, a guest and an offline table', async () => {
+  const { host, guest, fresh, other, b } = await fillTable()
+  expect(await start(fresh)).toHaveProperty('error')
+  await other.timeout(2000).emitWithAck('createRoom', { hostName: 'Andy', capacity: 3 })
+  expect(await start(other)).toHaveProperty('error')
+  expect(await start(guest)).toHaveProperty('error')
+  const offline = nextRoster(host)
+  guest.disconnect()
+  expect((await offline).gameId).toBeUndefined()
+  expect(await start(host)).toHaveProperty('error')
+  const rejoined = await fresh.timeout(2000).emitWithAck('resumeSeat', b.seat.token)
+  if ('error' in rejoined) throw new Error(rejoined.error)
+  expect(rejoined.room.gameId).toBeUndefined()
+  expect(await start(host)).toHaveProperty('room.gameId', expect.any(String))
+})
+
+it('double Start publishes a single game and locks the roster without revoking seats', async () => {
+  const { host, guest, third, other, fresh, code, a, b, snapshot } = await fillTable()
+  const updates: RoomView[] = []
+  third.on('rosterChanged', room => updates.push(room))
+  const announced = nextRoster(third)
+  const [first, retry] = await Promise.all([start(host), start(host)])
+  if ('error' in first) throw new Error(first.error)
+  const { room } = first
+  expect(room).toEqual({ ...snapshot.room, gameId: expect.any(String) })
+  expect(retry).toEqual(first)
+  expect(await announced).toEqual(room)
+  expect(await host.timeout(2000).emitWithAck('manageSeats', { type: 'resize', capacity: 4 }))
+    .toHaveProperty('error')
+  expect(await host.timeout(2000).emitWithAck('manageSeats', { type: 'remove', playerId: b.seat.playerId }))
+    .toHaveProperty('error')
+  expect(await other.timeout(2000).emitWithAck('joinRoom', { code, name: 'New' }))
+    .toEqual({ error: 'This game has already started.' })
+  // A reply on the observer's socket follows all earlier start broadcasts.
+  expect(await start(third)).toHaveProperty('error')
+  expect(updates).toEqual([room])
+
+  const offline = nextRoster(host)
+  guest.disconnect()
+  const disconnected = await offline
+  expect(disconnected.players[1].connected).toBe(false)
+  expect(await start(host)).toEqual({ room: disconnected })
+  expect(await other.timeout(2000).emitWithAck('joinRoom', { code, name: 'Lin', token: b.seat.token }))
+    .toEqual({ room, seat: b.seat })
+  expect(await fresh.timeout(2000).emitWithAck('resumeSeat', a.seat.token)).toEqual({ room, seat: a.seat })
+  expect(await start(host)).toHaveProperty('error')
+  expect(await start(fresh)).toEqual(first)
+})

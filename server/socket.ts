@@ -71,11 +71,24 @@ export function attachRoomServer(server: HttpServer | Http2SecureServer) {
       reply(bind(seat))
     })
 
+    socket.on('startGame', reply => {
+      if (typeof reply !== 'function') return
+      const seat = socket.data.seat
+      if (!seat?.receipt.isHost) return reply({ error: 'Only the host can start the game.' })
+      const { room } = seat
+      if (room.gameId) return reply({ room })
+      const result = rooms.start(room)
+      if ('room' in result) socket.to(room.code).emit('rosterChanged', room)
+      reply(result)
+    })
+
     socket.on('manageSeats', (change, reply) => {
       if (typeof reply !== 'function') return
       const seat = socket.data.seat
       if (!seat?.receipt.isHost) return reply({ error: 'Only the host can manage seats.' })
       const { room } = seat
+      // Reject before revoking a guest's private reconnect token.
+      if (room.gameId) return reply({ error: 'This game has already started.' })
       if (change?.type === 'resize') {
         const result = rooms.resize(room, change.capacity)
         if ('error' in result) return reply(result)
