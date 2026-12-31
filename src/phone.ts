@@ -15,7 +15,7 @@ export type PhoneView = {
   round: number
   phase: 'Discard' | 'Declaration' | 'Inspection'
   ownDeclaration?: { cardIds: string[]; good: GoodId }
-  inspection?: InspectionChoice | { state: 'revealed'; cards: GoodId[]; result: InspectionResult } | { state: 'returning' } | WarehouseSummary
+  inspection?: InspectionChoice | DebtView | { state: 'revealed'; cards: GoodId[]; result: InspectionResult } | { state: 'returning' } | WarehouseSummary
   claims?: { playerId: string; count: number; good: GoodId; complete: boolean }[]
   ownDiscard?: { good: GoodId; slot: number }[]
   waiting: number
@@ -46,7 +46,17 @@ export type InspectionResult = {
   confiscated: GoodId[]
 }
 
+export type DebtView = {
+  state: 'payment'
+  merchantId: string
+  inspectorId: string
+  payerId: string
+  amount: number
+  silver: number
+}
+
 export type WarehouseSummary = {
+  payment?: { kind: InspectionResult['kind']; silver: number; goodsValue: number; forgiven: number }
   state: 'returned'
   remaining: number
   highlights: { faceUp: GoodId[]; faceDown: GoodId[] }
@@ -55,5 +65,6 @@ export type WarehouseSummary = {
 type CrateRequest = RoundRequest & { merchantId: string; inspectorId: string }
 export type InspectionRequest = CrateRequest & { type: 'decide'; decision: Decision }
 export type SettlementRequest = CrateRequest & { type: 'settle' }
+export type PaymentRequest = CrateRequest & { type: 'pay'; goods: GoodId[] }
 export type ReturnRequest = CrateRequest & { type: 'return' }
-export type PhaseRequest = DeclarationRequest | InspectionRequest | SettlementRequest | ReturnRequest
+export type PhaseRequest = DeclarationRequest | InspectionRequest | SettlementRequest | PaymentRequest | ReturnRequest

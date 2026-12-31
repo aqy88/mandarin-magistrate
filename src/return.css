@@ -49,3 +49,11 @@
   .phone .warehouse-summary { padding-block: 16px; gap: 6px; }
   .warehouse-summary h3 { margin: 6px 0 14px; }
 }
+.warehouse-summary .payment-line {
+  color: #8d2415;
+  font-size: clamp(18px, 5.2vw, 22px);
+  text-wrap: balance;
+  font-variant-numeric: lining-nums;
+}
+.payment-line span { white-space: nowrap; }
+.warehouse-summary .payment-line[data-kind=compensation] { color: #185945; }

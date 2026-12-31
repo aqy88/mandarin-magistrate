@@ -3,7 +3,8 @@ import { tableSizes } from '../src/tableSize'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
 import { io, type Socket } from 'socket.io-client'
-import { expect, it, onTestFinished } from 'vitest'
+import * as games from './game'
+import { expect, it, onTestFinished, vi } from 'vitest'
 import { attachRoomServer } from './socket'
 import type { LobbyEvents, RoomEvents, RoomView, SeatChange } from '../src/room'
 
@@ -423,4 +424,64 @@ it('accepts one of two racing crates, resends the decision on retry and restores
   const repeated = nextPhone(clients[winner])
   expect(await pay(clients[winner])).toEqual({})
   expect(await repeated).toEqual(handoff)
+})
+
+it('restores an unpaid fine and settles it once from the debtor’s new socket', async () => {
+  const { host, guest, third, fresh, a, b, c } = await fillTable()
+  const clients = [host, guest, third]
+  const nextPhone = (client: Client) => new Promise<PhoneView>(resolve => client.once('phoneView', resolve))
+  // Seed a late-game balance in this test only. Live games still open with 50.
+  const create = games.createGame
+  const spy = vi.spyOn(games, 'createGame').mockImplementationOnce(room => {
+    const game = create(room, 42, 11)
+    const { merchants } = game.schedule[0].assignments[0]
+    const payer = game.players.find(p => p.id === merchants[0])!
+    payer.silver = 1
+    game.players.find(p => p.id === merchants[1])!.silver += 49
+    const silk = game.drawPile.findIndex(c => c.good === 'silk')
+    payer.warehouse.faceUp.push(game.drawPile.splice(silk, 1)[0])
+    games.verifyGame(game)
+    return game
+  })
+  onTestFinished(() => { spy.mockRestore() })
+  const opening = clients.map(nextPhone)
+  await start(host)
+  const views = await Promise.all(opening)
+  const payer = views.findIndex(p => p.balances.find(b => b.id === p.playerId)?.silver === 1)
+  const official = views.findIndex(p => p.merchantIds.length)
+  const merchants = [0, 1, 2].filter(i => i !== official)
+  const round = { gameId: views[0].gameId, round: 1 }
+  for (const i of merchants) await clients[i].timeout(2000).emitWithAck('confirmDiscard', { ...round, cardIds: [] })
+  for (const i of merchants) {
+    const card = views[i].hand[0]
+    await clients[i].timeout(2000).emitWithAck('advanceDeclarations', {
+      ...round, type: 'declare', good: card.good === 'tea' ? 'silk' : 'tea', cardIds: [card.id],
+    })
+  }
+  const crate = { ...round, merchantId: views[payer].playerId, inspectorId: views[official].playerId }
+  await clients[payer].timeout(2000).emitWithAck('decideInspection', { ...crate, type: 'decide', decision: 'inspect' })
+  const pending = nextPhone(clients[payer])
+  expect(await clients[payer].timeout(2000).emitWithAck('settleInspection', { ...crate, type: 'settle' })).toEqual({})
+  const debt = await pending
+  expect(debt.inspection).toMatchObject({ state: 'payment', silver: 1 })
+  const restored = nextPhone(fresh)
+  await fresh.timeout(2000).emitWithAck('resumeSeat', [a, b, c][payer].seat.token)
+  expect(await restored).toEqual(debt)
+  const pay = (client: Client) => client.timeout(2000).emitWithAck('confirmPayment', {
+    ...crate, type: 'pay', goods: ['silk'],
+  })
+  expect(await pay(clients[payer])).toHaveProperty('error')
+  expect(await pay(clients[official])).toHaveProperty('error')
+  const delivered = nextPhone(clients[official])
+  expect(await Promise.all([pay(fresh), pay(fresh)])).toEqual([{}, {}])
+  const recipient = await delivered
+  expect(recipient.warehouses[official].faceUp).toEqual(['silk'])
+  expect(recipient.balances[official].silver).toBe(51)
+  const handoff = nextPhone(fresh)
+  expect(await pay(fresh)).toEqual({})
+  const final = await handoff
+  expect(final.inspection).toEqual({ state: 'returning' })
+  expect(final.warehouses[official].faceUp).toEqual(['silk'])
+  expect(final.warehouses[payer].faceUp).toEqual([])
+  expect(final.balances).toEqual(debt.balances)
 })

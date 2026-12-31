@@ -1,0 +1,42 @@
+.phone .payment-panel {
+  color: #402316;
+  border-radius: 8px;
+  text-wrap: balance;
+  gap: 12px;
+  padding: 24px clamp(18px, 5vw, 24px);
+  line-height: 1.12;
+}
+.phone .payment-panel h2 { color: #8a2818; font-size: clamp(27px, 8vw, 36px); }
+.phone .payment-form { max-height: max(415px, 100svh - 200px); }
+.payment-form > h2 + p { margin-top: -6px; }
+.debt-amounts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  font-size: clamp(17px, 5vw, 20px);
+}
+.debt-amounts span + span { border-left: 1px solid #b68451; }
+.debt-amounts b { display: block; font-size: 1.1em; }
+.debt-amounts span:last-child, .payment-totals p + p { color: #8a2818; }
+.payment-form .ledger-page { min-height: 102px; padding: 0 6px; }
+.payment-good {
+  display: grid;
+  grid-template-columns: clamp(48px, 16vw, 74px) 1fr auto;
+  text-align: left;
+  gap: 10px;
+  align-items: center;
+  padding: 17px 0 10px;
+  font-size: clamp(18px, 5.6vw, 23px);
+}
+.payment-good + .payment-good { border-top: 1px solid #b9834b; }
+.payment-good small { display: block; font-size: 17px; color: #6b351e; }
+.quantity { display: grid; grid-template-columns: 44px 30px 44px; align-items: center; text-align: center; }
+.quantity button { padding: 0; font-size: 28px; }
+.payment-form button:disabled { opacity: .62; }
+.payment-totals p { display: flex; justify-content: space-between; }
+.payment-totals small { display: block; font-size: 18px; margin-top: 6px; }
+@media (max-height: 700px), (max-width: 350px) {
+  .phone .payment-form { padding: 16px; gap: 8px; font-size: 18px; }
+  .payment-good { gap: 5px; grid-template-columns: 44px 1fr auto; padding: 13px 0 5px; }
+  .payment-good small { font-size: 16px; }
+  .quantity { grid-template-columns: 44px 24px 44px; }
+}

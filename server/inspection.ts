@@ -1,14 +1,19 @@
 import { goods, type GoodId } from '../src/goods.ts'
-import { decisions, type InspectionRequest, type InspectionResult, type ReturnRequest, type SettlementRequest } from '../src/phone.ts'
+import { quotePayment } from '../src/payment.ts'
+import { decisions, type PaymentRequest, type InspectionRequest, type InspectionResult, type ReturnRequest, type SettlementRequest } from '../src/phone.ts'
 import type { Card } from './deck'
 import type { Game } from './game'
+
+type Payment =
+  | { state: 'pending'; silver: number; payerId: string }
+  | { state: 'paid'; silver: number; payerId: string; goodsValue: number; cardIds: string[] }
 
 // Keyed by the merchant's seat for this round. A decision alone never returns a crate.
 export type Inspection = {
   inspectorId: string
   returnedAt?: number
 } & (
-  | { decision: 'inspect'; cards: readonly GoodId[]; result: InspectionResult; settled: boolean }
+  | { decision: 'inspect'; cards: readonly GoodId[]; result: InspectionResult; payment?: Payment }
   | { decision: 'pass' | 'bribe' }
 )
 
@@ -17,7 +22,7 @@ export function inspectorBusy(game: Game, inspectorId: string) {
     record.inspectorId === inspectorId && record.returnedAt === undefined)
 }
 
-function validateCrate(game: Game, seatId: string, request: InspectionRequest | SettlementRequest | ReturnRequest) {
+function validateCrate(game: Game, seatId: string, request: InspectionRequest | SettlementRequest | PaymentRequest | ReturnRequest) {
   if (request?.gameId !== game.id || request.round !== game.round) {
     return { error: 'This decision belongs to a different round.' }
   }
@@ -68,7 +73,7 @@ export function decideInspection(game: Game, seatId: string, request: Inspection
     // Commit the card moves and verdict together. Reconnects only read this record.
     admitCrate(player, packed, admitted)
     game.discardPile.push(...confiscated)
-    game.inspections.set(seatId, { inspectorId, decision: 'inspect', cards: packed.map(c => c.good), result, settled: false })
+    game.inspections.set(seatId, { inspectorId, decision: 'inspect', cards: packed.map(c => c.good), result })
   } else {
     if (request.decision === 'pass') admitCrate(player, packed)
     game.inspections.set(seatId, { inspectorId, decision: request.decision })
@@ -80,6 +85,10 @@ export function decideInspection(game: Game, seatId: string, request: Inspection
 // the original declaration as a read-only record for the overview and retries.
 function admitCrate(player: Game['players'][number], packed: Card[], admitted = packed) {
   player.hand = player.hand.filter(card => !packed.includes(card))
+  deposit(player, admitted)
+}
+
+function deposit(player: Game['players'][number], admitted: Card[]) {
   for (const card of admitted) {
     const good = goods.find(g => g.id === card.good)!
     const side = good.category === 'legal' ? 'faceUp' : 'faceDown'
@@ -96,24 +105,52 @@ export function settleInspection(game: Game, seatId: string, request: Settlement
   if (request.type !== 'settle' || record?.decision !== 'inspect' || record.inspectorId !== assignment.inspectorId) {
     return { error: 'There is no inspection result to settle.' }
   }
-  if (record.settled) return { changed: false }
+  if (record.payment) return { changed: false }
 
   const merchant = game.players.find(p => p.id === seatId)!
   const inspector = game.players.find(p => p.id === record.inspectorId)!
   const { kind, amount } = record.result
   const [payer, recipient] = kind === 'fine' ? [merchant, inspector] : [inspector, merchant]
-  if (payer.silver < amount) {
-    // M19 will open the debtor's goods selection here.
-    return { error: 'Insufficient silver. Payment in goods is required.' }
+  const silver = Math.min(amount, payer.silver)
+  payer.silver -= silver
+  recipient.silver += silver
+  record.payment = silver === amount
+    ? { state: 'paid', silver, payerId: payer.id, goodsValue: 0, cardIds: [] }
+    : { state: 'pending', silver, payerId: payer.id }
+  return { changed: true }
+}
+
+export function confirmPayment(game: Game, seatId: string, request: PaymentRequest) {
+  // Validate the crate separately from the sender. A magistrate may be the debtor.
+  const assignment = validateCrate(game, request?.merchantId, request)
+  if (assignment.error !== undefined) return { error: assignment.error }
+  const record = game.inspections.get(request.merchantId)
+  if (request.type !== 'pay' || record?.decision !== 'inspect' ||
+      record.inspectorId !== assignment.inspectorId || record.payment?.payerId !== seatId) {
+    return { error: 'Only the player who owes this payment can confirm it.' }
   }
-  payer.silver -= amount
-  recipient.silver += amount
-  record.settled = true
+  const payment = record.payment
+  if (payment.state === 'paid') return { changed: false }
+
+  const payer = game.players.find(p => p.id === seatId)!
+  const recipientId = seatId === record.inspectorId ? request.merchantId : record.inspectorId
+  const recipient = game.players.find(p => p.id === recipientId)!
+  const { faceUp, faceDown } = payer.warehouse
+  const stock = [...faceUp, ...faceDown]
+  const quote = quotePayment(stock.map(c => c.good), request.goods, record.result.amount - payment.silver)
+  if (!quote?.canPay) return { error: 'Choose legal goods first and cover the balance or surrender all goods.' }
+
+  // Remove real copies in stock order. Already-cleared crate cards are in stock.
+  const moved = request.goods.map(id => stock.splice(stock.findIndex(c => c.good === id), 1)[0])
+  payer.warehouse.faceUp = faceUp.filter(c => !moved.includes(c))
+  payer.warehouse.faceDown = faceDown.filter(c => !moved.includes(c))
+  deposit(recipient, moved)
+  record.payment = { ...payment, state: 'paid', goodsValue: quote.value, cardIds: moved.map(c => c.id) }
   return { changed: true }
 }
 
 export function readyForReturn(record: Inspection) {
-  return record.decision === 'pass' || (record.decision === 'inspect' && record.settled)
+  return record.decision === 'pass' || (record.decision === 'inspect' && record.payment?.state === 'paid')
 }
 
 export function confirmReturn(game: Game, seatId: string, request: ReturnRequest) {

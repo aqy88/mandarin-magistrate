@@ -154,7 +154,7 @@ it.each(tableSizes)('settles cards and then silver exactly once at %i seats', ca
       expect(control({ type: 'phase', request: next })).toHaveProperty('phone.inspection', { state: 'returning' })
       expect(view.phone!.balances).toEqual(expectedBalances)
     }
-    const summary = { state: 'returned', remaining: capacity === 6 ? 3 : capacity - 2,
+    const summary = { state: 'returned', payment: { kind, silver: amount, goodsValue: 0, forgiven: 0 }, remaining: capacity === 6 ? 3 : capacity - 2,
       highlights: { faceUp: admitted, faceDown: [] } }
     expect(control({ type: 'phase', request: { ...request, type: 'return' } })).toHaveProperty('phone.inspection', summary)
     expect(control({ type: 'phase', request: next })).toHaveProperty('phone.inspection', summary)

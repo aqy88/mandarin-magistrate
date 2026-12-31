@@ -379,6 +379,7 @@ try {
   await choose(independent, 'Confirm')
   await independent.getByText('3 inspections remaining').waitFor()
   assert.ok(await independent.locator('.ledger-trigger').isEnabled())
+  assert.equal(await independent.locator('.payment-line').count(), 0)
   const stock = independent.locator('.warehouse-summary .stock-card')
   assert.equal(await stock.locator('b').innerText(), '×1')
   const actual = await stock.locator('img').getAttribute('alt')
@@ -429,8 +430,11 @@ try {
   await inspected.getByText('2 inspections remaining').waitFor()
   await sibling.locator('.inspection-actions button:enabled').first().waitFor()
   for (const p of inspectorsAtTable) assert.equal(await p.locator('.inspection-mark img').count(), 2)
+  const line = honest ? 'Compensation · +2 silver' : 'Fine · −' + Math.abs(delta) + ' silver'
+  assert.equal(await inspected.locator('.payment-line').textContent(), line)
   await inspected.reload()
   await inspected.getByText('2 inspections remaining').waitFor()
+  assert.equal(await inspected.locator('.payment-line').textContent(), line)
   await checkCoins()
   console.log('Passed: six phones, exchanges, claims, concurrent officials, payment, handoff and reload.')
 } finally {

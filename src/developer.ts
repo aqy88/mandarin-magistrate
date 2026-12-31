@@ -11,6 +11,11 @@ export const inspectionSamples = {
   honest: 'Three Tea',
   salt: 'Two Tea + Salt',
   none: 'No matches',
+  cleared: 'Fine · Newly cleared Tea',
+  mixed: 'Fine · Silk and Salt',
+  short: 'Fine · Partial forgiveness',
+  empty: 'Fine · Empty warehouse',
+  official: 'Compensation · Magistrate pays',
 } as const
 export type InspectionSample = keyof typeof inspectionSamples
 export type DeveloperAction =

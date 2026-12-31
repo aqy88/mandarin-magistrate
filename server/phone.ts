@@ -1,7 +1,7 @@
 import { inspectorBusy, readyForReturn } from './inspection.ts'
 import type { Game } from './game'
 import type { Card } from './deck'
-import type { PhoneView } from '../src/phone'
+import type { PhoneView, WarehouseSummary } from '../src/phone'
 
 // Construct the payload explicitly. No game, replay or player object crosses the wire.
 export function phoneView(game: Game, playerId: string): PhoneView {
@@ -13,7 +13,18 @@ export function phoneView(game: Game, playerId: string): PhoneView {
   const ownDeclaration = game.declarations.get(playerId)
   const inspectorId = assignments.find(a => a.merchants.includes(playerId))?.magistrate
   let inspection: PhoneView['inspection']
-  if (game.phase === 'Inspection' && inspectorId && ownDeclaration) {
+  if (game.phase === 'Inspection') {
+    for (const [merchantId, record] of game.inspections) {
+      if (record.decision !== 'inspect' || record.payment?.state !== 'pending') continue
+      if (playerId !== merchantId && playerId !== record.inspectorId) continue
+      inspection = {
+        state: 'payment', merchantId, inspectorId: record.inspectorId,
+        payerId: record.payment.payerId, silver: record.payment.silver, amount: record.result.amount,
+      }
+      break
+    }
+  }
+  if (!inspection && game.phase === 'Inspection' && inspectorId && ownDeclaration) {
     const record = game.inspections.get(playerId)
     if (!record) {
       inspection = { state: inspectorBusy(game, inspectorId) ? 'busy' : 'available' }
@@ -21,9 +32,17 @@ export function phoneView(game: Game, playerId: string): PhoneView {
       const completed = [...game.inspections.values()].filter(i => i.returnedAt !== undefined).length
       // Only the owner's summary receives arrivals. Match card IDs so existing
       // copies of the same good never contribute to the new count.
-      const added = (cards: Card[]) => cards.filter(c => ownDeclaration.cardIds.includes(c.id)).map(c => c.good)
+      const arrivals = new Set(ownDeclaration.cardIds)
+      let payment: WarehouseSummary['payment']
+      if (record.decision === 'inspect' && record.payment?.state === 'paid') {
+        const { silver, goodsValue, cardIds } = record.payment
+        const { kind, amount } = record.result
+        if (kind === 'compensation') cardIds.forEach(id => arrivals.add(id))
+        payment = { kind, silver, goodsValue, forgiven: Math.max(0, amount - silver - goodsValue) }
+      }
+      const added = (cards: Card[]) => cards.filter(c => arrivals.has(c.id)).map(c => c.good)
       inspection = {
-        state: 'returned', remaining: game.declarations.size - completed,
+        state: 'returned', ...(payment && { payment }), remaining: game.declarations.size - completed,
         highlights: { faceUp: added(player.warehouse.faceUp), faceDown: added(player.warehouse.faceDown) },
       }
     } else if (readyForReturn(record)) {

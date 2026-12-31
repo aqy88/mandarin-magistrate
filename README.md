@@ -4,6 +4,8 @@
 
 ## Inspection results and payment
 
+[Check M19 on one phone](docs/M19-test-plan.md). In `/dev-room`, choose six seats and **Fine · Silk and Salt**. Andy pays 2 coins, then covers the remaining 10 with Silk and Salt. Try **Compensation · Magistrate pays** to settle on Sam’s phone.
+
 [Check M18 on one phone](docs/M18-test-plan.md). With six seats and **Three Tea**, tap **Next** on the verdict. Andy should have 56 coins and Sam 44. Tap **Confirm** at handoff to view the warehouse.
 
 [Check M17 on one phone](docs/M17-test-plan.md). In `/dev-room`, choose **Three Tea** under **Inspection sample**, then **Load inspection sample → Preview phone → Take a Look-see → Yes**. Expect 6 silver in compensation. Reset and try **Two Tea + Salt** for a 4-silver fine.
@@ -98,7 +100,9 @@ Merchants select one to six cards from their refreshed hand and choose a legal l
 
 **Take a Look-see** reveals the packed cards on that merchant’s phone. Ship backs fly in and turn over individually. The parchment verdict shows the amount owed. An honest crate earns compensation for every card. Otherwise the merchant owes a fine for mismatches alone. Matching cards enter the warehouse face up and every mismatch goes to the discard pile. **Back** lets you enlarge any original card and check the ledger. **View Result** reopens the verdict. Reduce Motion, a live refresh or reopening a preview skips straight to the result.
 
-**Next** settles the inspection once. The assigned official pays an honest merchant or collects the fine for a mismatch. With enough silver, payment goes straight to the phone return prompt. The official stays busy until **Confirm** stamps the crate and opens the warehouse. Refreshing restores the current step. Payment in goods comes in M19.
+**Next** settles the inspection once. The assigned official pays an honest merchant or collects the fine for a mismatch. With enough silver, payment goes straight to the phone return prompt. The official stays busy until **Confirm** stamps the crate and opens the warehouse. Refreshing restores the current step. If silver runs out, the payer selects goods on their own phone. Use legal goods first, including newly cleared goods, then contraband. **Confirm Payment** transfers the chosen cards once. Overpayment earns no change. Any balance left after all assets are gone is forgiven.
+
+The merchant’s return summary shows the change in coins, goods value and any amount forgiven. The line stays through the summary and is absent from Trade Ledger warehouses. Only cards still present get NEW badges, including incoming compensation.
 
 **Bribe** still stops at **Decision Recorded**. Round transitions come in M22.
 
@@ -118,6 +122,8 @@ npm run test:developer
 npm run test:developer -- --webkit
 node tests/reveal.mjs
 node tests/reveal.mjs --webkit
+node tests/payment.mjs
+node tests/payment.mjs --webkit
 ```
 
 The test starts its own local server, uses isolated browser sessions, checks the gap between seat numbers and status dots, interrupts live connections and double-taps Start. To use an existing Chromium executable, set `CHROMIUM_PATH` to its full path.

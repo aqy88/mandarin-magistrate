@@ -1,6 +1,6 @@
 # M18 · Automatic silver payments
 
-**Back** lets you review the opened crate. **Next** pays the full amount once. **Confirm** completes the handoff and frees the official. M19 covers debts that require goods.
+**Back** lets you review the opened crate. **Next** pays the full amount once. **Confirm** completes the handoff and frees the official. Use [the M19 test plan](M19-test-plan.md) for payments in goods and the temporary warehouse line.
 
 ## One phone, three samples
 

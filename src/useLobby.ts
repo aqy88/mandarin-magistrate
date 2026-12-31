@@ -135,6 +135,7 @@ export function useLobby() {
       const channel = socket.timeout(timeout)
       let result
       if (request.type === 'decide') result = await channel.emitWithAck('decideInspection', request)
+      else if (request.type === 'pay') result = await channel.emitWithAck('confirmPayment', request)
       else if (request.type === 'settle') result = await channel.emitWithAck('settleInspection', request)
       else if (request.type === 'return') result = await channel.emitWithAck('confirmReturn', request)
       else result = await channel.emitWithAck('advanceDeclarations', request)

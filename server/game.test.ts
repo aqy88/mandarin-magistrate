@@ -513,9 +513,10 @@ it.each(['fine', 'compensation'] as const)('protects the %s transfer and accepts
   payer.silver = amount - 1
   recipient.silver = 100 - payer.silver
   const short = structuredClone(game)
-  expect(settleInspection(game, merchantId, next)).toHaveProperty('error')
-  expect(confirmReturn(game, merchantId, { ...next, type: 'return' })).toHaveProperty('error')
-  expect(game).toEqual(short)
+  expect(settleInspection(short, merchantId, next)).toEqual({ changed: true })
+  expect(phoneView(short, payer.id).inspection).toMatchObject({ state: 'payment', silver: amount - 1 })
+  expect(confirmReturn(short, merchantId, { ...next, type: 'return' })).toHaveProperty('error')
+  verifyGame(short)
   payer.silver++
   recipient.silver--
   // A phone cannot supply a different amount or payment direction.

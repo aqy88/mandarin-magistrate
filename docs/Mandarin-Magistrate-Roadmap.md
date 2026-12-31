@@ -1,8 +1,8 @@
 # Mandarin Magistrate • Milestone roadmap
 
-[Design v1.1](Mandarin-Magistrate-Design.md) · [PDF](Mandarin-Magistrate-Design.pdf) · [M15 + M16 test plan](M16-test-plan.md) · [M17 test plan](M17-test-plan.md) · [M18 test plan](M18-test-plan.md)
+[Design v1.1](Mandarin-Magistrate-Design.md) · [PDF](Mandarin-Magistrate-Design.pdf) · [M15 + M16 test plan](M16-test-plan.md) · [M17 test plan](M17-test-plan.md) · [M18 test plan](M18-test-plan.md) · [M19 test plan](M19-test-plan.md)
 
-M01–M18 are complete. M19 is next. Exchanges, recycling, private warehouses, packing, declarations and automatic phase changes also shipped before M13. This list replaces the earlier numbering. The server decides outcomes and the phone presents them. For each milestone include a repeatable developer scenario, automated coverage and manual checks. Test reconnects, retries, card conservation and total silver whenever state changes.
+M01–M19 are complete. M20 is next. Exchanges, recycling, private warehouses, packing, declarations and automatic phase changes also shipped before M13. This list replaces the earlier numbering. The server decides outcomes and the phone presents them. For each milestone include a repeatable developer scenario, automated coverage and manual checks. Test reconnects, retries, card conservation and total silver whenever state changes.
 
 ## A. A working lobby · M01–M06
 
@@ -40,7 +40,7 @@ M01–M18 are complete. M19 is next. Exchanges, recycling, private warehouses, p
 | M16 | Reveal sequence | Show 1–6 backs, sequential flips, pause and reduced motion. Refresh skips replay. | High |
 | M17 | Inspection results | Test three honest Tea versus one Salt substitution. Show 6 compensation or 4 fine and separate admitted and confiscated goods. | High |
 | M18 | Automatic silver | Next transfers sufficient silver in either direction exactly once. | Medium |
-| M19 | Insufficient funds | Debtor selects cleared legal goods first, then revealed contraband. Test overpayment, forgiveness and a magistrate debtor. | High |
+| M19 | Insufficient funds | Debtor selects cleared legal goods first, then revealed contraband. Test overpayment, forgiveness, a magistrate debtor and the temporary payment line. | High |
 | M20 | Bribe interface | Admit first, select goods and silver, validate input and itemize the 17-value example. | Medium |
 | M21 | Bribe settlement | Transfer once or explicitly confirm No Payment. Test voluntary disclosure and hidden contraband. | High |
 

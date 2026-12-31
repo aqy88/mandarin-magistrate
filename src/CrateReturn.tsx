@@ -24,6 +24,19 @@ export function ReturnCrate({ name, blocked, error, confirm, onExit }: {
   )
 }
 
+function PaymentLine({ payment }: { payment: NonNullable<WarehouseSummary['payment']> }) {
+  const { kind, silver, goodsValue, forgiven } = payment
+  const fine = kind === 'fine'
+  const sign = fine ? '−' : '+'
+  const parts = [fine ? 'Fine' : 'Compensation']
+  if (silver) parts.push(sign + silver + ' silver')
+  if (goodsValue) parts.push(sign + goodsValue + ' in goods')
+  if (forgiven) parts.push(forgiven + ' forgiven')
+  return <p className="payment-line" data-kind={kind}>
+    {parts.map((part, i) => <span key={part}>{i ? ' · ' : ''}{part}</span>)}
+  </p>
+}
+
 export function ReturnedWarehouse({ name, summary, stock }: {
   name: string
   summary: WarehouseSummary
@@ -34,6 +47,7 @@ export function ReturnedWarehouse({ name, summary, stock }: {
   return (
     <article className="warehouse-summary ledger" aria-labelledby="warehouse-title">
       <h2 id="warehouse-title"><bdi>{name}</bdi>’s Warehouse</h2>
+      {summary.payment && <PaymentLine payment={summary.payment} />}
       <WarehouseInventory stock={stock} highlights={summary.highlights} />
       <p role="status">{summary.remaining === 0 ? 'All inspections complete.'
         : summary.remaining === 1 ? '1 inspection remaining' : summary.remaining + ' inspections remaining'}</p>

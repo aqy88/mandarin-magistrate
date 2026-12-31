@@ -8,6 +8,7 @@ import './phone.css'
 import { TradeHonors } from './TradeHonors'
 import { ReturnCrate, ReturnedWarehouse } from './CrateReturn'
 import { Warehouses } from './Warehouses'
+import { DebtSettlement } from './DebtSettlement'
 import { Declaration } from './Declaration'
 import { image } from './cardArt'
 
@@ -28,6 +29,7 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
   const [draft, setDraft] = useState<string[]>([])
   const official = view.merchantIds.length > 0
   const { inspection, inspectorId } = view
+  const debt = inspection?.state === 'payment' ? inspection : undefined
   const returned = inspection?.state === 'returned'
   const returning = inspection?.state === 'returning'
   const revealed = inspection?.state === 'revealed'
@@ -61,7 +63,7 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
   }, [detail, ledgerLocked])
 
   return (
-    <main className={returned ? 'phone after-return' : 'phone'}>
+    <main className={returned || debt ? 'phone after-return' : 'phone'}>
       <div className="round-info">
         <header className="phase">
           <div>
@@ -84,7 +86,7 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
         {!error && offline.length > 0 && <p className="notice" role="status">
           Offline · {offline.map(p => p.name).join(', ')}
         </p>}
-        {!returned && !revealed && <div className="officials">
+        {!returned && !revealed && !debt && <div className="officials">
           {view.officials.map(official => {
             const self = official.id === view.playerId
             const assigned = view.inspectorId === official.id
@@ -98,7 +100,7 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
             )
           })}
         </div>}
-        {view.merchantIds.length > 0 &&
+        {!debt && view.merchantIds.length > 0 &&
           <p className="assignment phase-message">You are to inspect {new Intl.ListFormat('en').format(view.merchantIds.map(name))}.</p>}
       </div>
       {returning && inspectorId && <ReturnCrate name={name(view.playerId)}
@@ -107,7 +109,9 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
           type: 'return', gameId: view.gameId, round: view.round,
           merchantId: view.playerId, inspectorId,
         })} />}
-      {returned ? (
+      {debt ? (
+        <DebtSettlement key={debt.merchantId} debt={debt} view={view} name={name} blocked={blocked} onPhase={onPhase} />
+      ) : returned ? (
         <ReturnedWarehouse name={name(view.playerId)} summary={inspection}
           stock={view.warehouses.find(w => w.playerId === view.playerId)!} />
       ) : phase !== 'Discard' && !awaiting ? (
