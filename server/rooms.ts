@@ -10,7 +10,7 @@ function randomCode() {
   return Array.from({ length: 6 }, () => alphabet[randomInt(alphabet.length)]).join('')
 }
 
-export function createRoomStore(nextCode = randomCode, nextPlayerId: () => string = randomUUID) {
+export function createRoomStore(nextCode = randomCode, nextPlayerId: () => string = randomUUID, scheduleSeed?: number) {
   const rooms = new Map<string, RoomView>()
   const games = new Map<string, Game>()
 
@@ -77,7 +77,7 @@ export function createRoomStore(nextCode = randomCode, nextPlayerId: () => strin
     const error = startBlocker(room)
     if (error) return { error }
     // Check and commit synchronously so competing requests see the same game.
-    games.set(room.code, createGame(room))
+    games.set(room.code, createGame(room, scheduleSeed))
     return { room }
   }
 

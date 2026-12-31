@@ -22,7 +22,7 @@
 .developer > p { font-size: 13px; margin: 12px 0 22px; }
 .developer section { position: relative; left: auto; bottom: auto; width: 100%; max-height: none; }
 
-.deck {
+.inspector {
   background: #ffefc9;
   color: #402316;
   margin: 0 0 16px;
@@ -30,13 +30,15 @@
   border-radius: 5px;
   overflow: hidden;
 }
-.deck summary { padding: 13px 5px; background: #102d3f; color: #ffefc9; cursor: pointer; }
-.deck > div { padding: 4px 10px; }
-.deck p { margin: 8px 0; font-size: 13px; }
-.deck .pass { color: #135843; }
-.deck .fail { background: #95261b; color: white; }
-.deck table { width: 100%; font-size: clamp(11px, 3.3vw, 14px); border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.deck th, .deck td { padding: 7px 2px; border-bottom: 1px solid #bc955a80; }
-.deck th:first-child { text-align: left; padding-left: 6px; }
-.deck .legal th { border-left: 3px solid #a63526; }
-.deck .contraband th { border-left: 3px solid #242120; }
+.inspector summary { padding: 13px 5px; background: #102d3f; color: #ffefc9; cursor: pointer; }
+.inspector > div { padding: 4px 10px; }
+.inspector p { margin: 8px 0; font-size: 13px; }
+.inspector .pass { color: #135843; }
+.inspector .fail { background: #95261b; color: white; }
+.inspector table { width: 100%; font-size: clamp(11px, 3.3vw, 14px); border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.inspector th, .inspector td { padding: 7px 2px; border-bottom: 1px solid #bc955a80; }
+.inspector th:first-child { text-align: left; padding-left: 6px; }
+.inspector .legal th { border-left: 3px solid #a63526; }
+.inspector .contraband th { border-left: 3px solid #242120; }
+.schedule tbody th { background: #eacc96; }
+.schedule .selected { background: #155749; color: #fff3ce; }

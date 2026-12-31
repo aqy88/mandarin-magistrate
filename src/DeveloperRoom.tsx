@@ -1,3 +1,4 @@
+import { ScheduleInspector } from './ScheduleInspector'
 import { DeckInspector } from './DeckInspector'
 import { useEffect, useState } from 'react'
 import { io, type Socket } from 'socket.io-client'
@@ -66,6 +67,7 @@ export function DeveloperRoom() {
       </fieldset>
       <p>Changing the seat count resets this test table.</p>
       <DeckInspector room={room} deck={view.deck} />
+      <ScheduleInspector view={view} />
       <section>
         <Roster room={room} isHost={seat === 0} pending={pending || paused}
           error={error} onStart={() => send({ type: 'start' })} />

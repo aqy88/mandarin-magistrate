@@ -4,11 +4,12 @@ import type { DeveloperAction, DeveloperEvents, DeveloperView } from '../src/dev
 import { isTableSize, type TableSize } from '../src/tableSize.ts'
 import { createRoomStore } from './rooms.ts'
 
+const scheduleSeed = 42
 const names = ['Andy', 'Lin', 'Mei', 'Sam', 'Lily', 'Alex']
 
 function setup(capacity: TableSize) {
   let index = 0
-  const rooms = createRoomStore(() => 'DEV00' + capacity, () => 'seat-' + ++index)
+  const rooms = createRoomStore(() => 'DEV00' + capacity, () => 'seat-' + ++index, scheduleSeed)
   const result = rooms.create({ hostName: names[0], capacity })
   if ('error' in result) throw new Error(result.error)
   const { room } = result
@@ -19,6 +20,8 @@ function setup(capacity: TableSize) {
   const preview = inspectDeck(buildDeck(capacity))
   const view: DeveloperView = {
     room, seat: 0, paused: false,
+    scheduleSeed,
+    get schedule() { return rooms.gameFor(room)?.schedule },
     get deck() {
       const game = rooms.gameFor(room)
       return game ? inspectDeck(game.drawPile) : preview

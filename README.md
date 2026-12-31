@@ -1,6 +1,8 @@
 # Mandarin Magistrate
 
-## M08 · Goods catalog and deck
+## M09 · Single Magistrate schedule
+
+[Run the M09 test plan](docs/M09-test-plan.md) to check the three rotations, merchant assignments and repeatable resets.
 
 Use Node.js 22.12 or newer and npm. From the directory containing package.json, run
 

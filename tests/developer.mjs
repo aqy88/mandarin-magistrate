@@ -49,6 +49,7 @@ try {
   await view.selectOption('0')
   await start.tap()
   await page.getByText('Game started').waitFor()
+  await page.getByText('Six-player assignments arrive in M10.').waitFor()
   await page.locator('.deck summary').tap()
   await page.getByText('Draw pile · 144 legal · 60 contraband').waitFor()
   await page.locator('.deck summary').tap()
@@ -57,6 +58,25 @@ try {
   await start.waitFor()
   assert.equal(await view.inputValue(), '0')
   assert.deepEqual(await page.locator('li bdi').allTextContents(), names)
+  for (const order of [
+    ['Lin', 'Mei', 'Andy'],
+    ['Mei', 'Sam', 'Andy', 'Lin'],
+    ['Mei', 'Sam', 'Lily', 'Andy', 'Lin'],
+  ]) {
+    await seats.selectOption(String(order.length))
+    await page.getByText(order.length + '/' + order.length + ' seats filled').waitFor()
+    await start.tap()
+    await page.locator('.schedule summary').tap()
+    const officials = page.locator('.schedule tbody td:nth-child(2)')
+    assert.deepEqual(await officials.allTextContents(), [...order, ...order, ...order])
+    await view.selectOption('1')
+    await page.getByText(/Lin serves in rounds/).waitFor()
+    assert.deepEqual(await page.locator('.schedule .selected td:nth-child(2)').allTextContents(), ['Lin', 'Lin', 'Lin'])
+    assert.ok(await page.locator('.schedule').evaluate(el => el.scrollWidth <= el.clientWidth))
+    await button('Reset').tap()
+    await start.waitFor()
+    assert.equal(await page.locator('.schedule').count(), 0)
+  }
   assert.deepEqual(await live.timeout(3000).emitWithAck('createRoom', request), original)
   console.log('Passed: all sizes, perspective, pause, start, reset and live room isolation.')
 } finally {

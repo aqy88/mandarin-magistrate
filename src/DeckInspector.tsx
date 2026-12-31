@@ -11,7 +11,7 @@ export function DeckInspector({ room, deck }: Pick<DeveloperView, 'room' | 'deck
     && deck.total === rows.reduce((n, row) => n + row.expected, 0)
 
   return (
-    <details className="deck">
+    <details className="inspector deck">
       <summary>Deck composition · {deck.total} cards</summary>
       <div>
         <p className={valid ? 'pass' : 'fail'} role="status">
