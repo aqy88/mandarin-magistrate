@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import type { WarehouseSummary, WarehouseView } from './phone'
 import { WarehouseInventory } from './Warehouses'
 import './return.css'
@@ -29,18 +29,12 @@ export function ReturnedWarehouse({ name, summary, stock }: {
   summary: WarehouseSummary
   stock: WarehouseView
 }) {
-  const [highlights, setHighlights] = useState(summary.highlights)
-  useEffect(() => {
-    if (!highlights) return
-    const timer = window.setTimeout(() => setHighlights(undefined), highlights.durationMs)
-    return () => window.clearTimeout(timer)
-  }, [highlights])
   useLayoutEffect(() => { window.scrollTo(0, 0) }, [])
 
   return (
     <article className="warehouse-summary ledger" aria-labelledby="warehouse-title">
       <h2 id="warehouse-title"><bdi>{name}</bdi>’s Warehouse</h2>
-      <WarehouseInventory stock={stock} highlights={highlights} />
+      <WarehouseInventory stock={stock} highlights={summary.highlights} />
       <p role="status">{summary.remaining === 0 ? 'All inspections complete.'
         : summary.remaining === 1 ? '1 inspection remaining' : summary.remaining + ' inspections remaining'}</p>
     </article>

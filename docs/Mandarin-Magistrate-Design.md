@@ -56,7 +56,7 @@ Red borders identify legal exports. Black borders identify contraband smuggled i
 | Bribe | Negotiate aloud. The app keeps no offers, receipt or public history. |
 | Hand and packed crate | Only the owner sees the hand and packed cards. On inspection, the table watches the reveal on the merchant’s phone. |
 | Confirmed label | Merchants see only their own claim. Officials receive all labels and counts when everyone confirms. |
-| Warehouse | Everyone sees face-up cards and the number of face-down cards. Only the owner can inspect hidden cards. Lock the merchant’s Trade Ledger during handoff. |
+| Warehouse | Show face-up goods and their value to everyone. Show the number of face-down cards to everyone, but only the owner sees their faces and value. In Trade Ledger list coins above goods value. Show the owner the exact total. For others append + to the face-up subtotal only when hidden cards exist. Lock the ledger during handoff. |
 | Voluntary discards | Once all merchants finish, the current officials see each merchant's batch by display name. Other merchants see only their own cards. |
 
 ### Where cards live
@@ -175,7 +175,7 @@ Update **Total Bribe Value** as silver plus printed goods values. Tap it for an 
 
 ### Return and completion
 
-After Pass or final settlement, dim the background and show “Please hand the crate (phone) back to Andy!” with the actual merchant’s name. **Confirm** marks the crate complete, releases its official and displays the merchant’s warehouse with silver, Trade Ledger and the remaining inspection count. No receipt. On first viewing, mark new or increased stacks, including incoming payments, with a white **NEW** badge on shimmering gold for about four seconds without obscuring counts. Respect Reduce Motion. Advance automatically once every crate, payment and return is complete.
+After Pass or final settlement, dim the background and show “Please hand the crate (phone) back to Andy!” with the actual merchant’s name. **Confirm** marks the crate complete, releases its official and displays the merchant’s warehouse with silver, Trade Ledger and the remaining inspection count. No receipt. Keep each total count above the card. Below it, mark only the arrivals, including incoming payments, in white on shimmering gold for the full summary. Four Tea plus two more shows **×6** and **2 NEW**. Respect Reduce Motion. Advance automatically once every crate, payment and return is complete.
 
 ## 6. Gunboats and final scoring
 

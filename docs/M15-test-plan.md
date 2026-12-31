@@ -16,13 +16,13 @@ Choose **6** seats → **Load inspection sample** → **Preview phone**. Switch 
 | As Andy, choose **Pass → Yes**. Stop before **Confirm**. | A dimmed screen asks “Please hand the crate (phone) back to Andy!” Tapping outside cannot dismiss it. |
 | Switch to Lily, then Lin. | Lily’s three actions are disabled while Sam handles Andy. Lin’s are available because Alex is free. |
 | Switch to Sam. Open Andy’s warehouse from Trade Ledger. | Andy’s box is still empty on the overview. In the ledger, Tea ×2, Camphor ×1 and Silk ×2 are face up despite the six Tea claim. One card back hides the final good. Silver stays at 50. |
-| Return to Andy and tap **Confirm**. | The warehouse opens directly. Andy sees Opium ×1 face down and the same face-up stacks. Four **NEW** badges disappear after about four seconds. The ledger works and the count reads **3 inspections remaining**. |
+| Return to Andy and tap **Confirm**. | The warehouse opens directly. Andy sees Opium ×1 face down and the same face-up stacks. Four gold badges show **2 NEW**, **1 NEW**, **2 NEW** and **1 NEW** until the summary closes. The ledger works and the count reads **3 inspections remaining**. |
 | Check both officials, then Lily. | Only Andy has the red 可. Both officials still see his original claim. Lily can now act. |
 | Pass and confirm Lily, Lin and Mei in turn. Revisit Andy and both officials. | The count drops to 2, then 1, then **All inspections complete.** Both officials see four stamps. No extra cards or silver appear. |
 
 ## Already stocked warehouse
 
-Reset to six seats. Tap **Load inspection sample** and **Load sample warehouses** before previewing Andy. Pass and confirm. Tea increases from 12 to 14, Camphor from 4 to 5, Silk from 3 to 5 and face-down Opium from 2 to 3. Only those four stacks get **NEW**. Porcelain ×2 and the separate face-down Tea ×1 stay unchanged. Scroll the ruled area to see the lower rows. The count should stay visible. With Reduce Motion enabled the badges should stay still and disappear on schedule.
+Reset to six seats. Tap **Load inspection sample** and **Load sample warehouses** before previewing Andy. Pass and confirm. Tea increases from 12 to 14, Camphor from 4 to 5, Silk from 3 to 5 and face-down Opium from 2 to 3. Only those four stacks get **NEW**. Porcelain ×2 and the separate face-down Tea ×1 stay unchanged. Scroll the ruled area to see the lower rows. The count should stay visible. With Reduce Motion enabled the badges should stay still and visible.
 
 ## Live recovery · three phones or separate browser profiles
 

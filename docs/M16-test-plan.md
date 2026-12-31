@@ -15,8 +15,8 @@ Switch seats with **Back to developer room → View as → Preview phone**. Refr
 1. Tap **Pass → No**. All three choices should remain available.
 2. Tap **Pass → Yes**. At the dimmed handoff prompt, **wait before tapping Confirm**.
 3. Switch to **Lily**. Her buttons should be disabled while Sam handles Andy. **Lin** can act because Alex is free.
-4. As **Sam**, check that Andy’s box is empty. Open **Trade Ledger** and tap Andy’s crate. Expect Tea ×2, Camphor ×1 and Silk ×2 face up, plus one card back. Everyone still has 50 silver.
-5. Return to **Andy** and tap **Confirm**. His warehouse opens with Opium ×1 visible to him in the face-down row. All four stacks show **NEW** for about four seconds. Expect **3 inspections remaining**.
+4. As **Sam**, check that Andy’s box is empty. Open **Trade Ledger** and tap Andy’s crate. Expect Tea ×2, Camphor ×1 and Silk ×2 face up, plus one card back. Andy’s ledger row should show **50 silver (coins)** above **15+ silver (goods)**. The face-up heading shows 15 silver. The face-down heading has no value.
+5. Return to **Andy** and tap **Confirm**. His warehouse opens with Opium ×1 visible to him in the face-down row. Check the two subtotals of **15 silver** and **7 silver**. Andy sees **22 silver (goods)** in the ledger. After closing the ledger, the four arrival badges should still be visible under the card names. Expect **3 inspections remaining**.
 6. Both officials should see a red 可 beside Andy only. Lily can now act. Pass and confirm Lily, Lin and Mei to see **All inspections complete.** Round advancement comes in M22.
 
 ## M16 · Take a Look-see
@@ -31,7 +31,7 @@ Switch seats with **Back to developer room → View as → Preview phone**. Refr
 
 - **Layout.** Reset between runs. Select **Crate size** before loading. One to three cards form one centered row. Four form 2 + 2, five form 3 + 2 with the lower pair centered, and six form 3 + 3. Check for clipping.
 - **Reduce Motion.** Enable **Settings → Accessibility → Motion → Reduce Motion** on iPhone. Inspect a fresh sample. Expect the faces immediately. Restore your usual setting afterward.
-- **Existing stock.** Reset to six seats and six cards. Tap **Load inspection sample → Load sample warehouses → Preview phone**. Pass and confirm. Only Tea ×14, Camphor ×5, Silk ×5 and face-down Opium ×3 should get **NEW**.
+- **Existing stock.** Reset to six seats and six cards. Tap **Load inspection sample → Load sample warehouses → Preview phone**. Pass and confirm. Tea ×14 and Silk ×5 should each show **2 NEW**. Camphor ×5 and face-down Opium ×3 should each show **1 NEW**. No other stacks get a badge. Check for **127 silver (goods)** as Andy and **69+ silver (goods)** as Sam.
 
 ## Live refresh · three phones or separate browser profiles
 

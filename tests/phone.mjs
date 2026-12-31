@@ -96,7 +96,10 @@ try {
     assert.equal(await p.locator('dialog li').count(), 6)
     assert.equal(await p.locator('dialog h2, dialog .ledger-brand').count(), 0)
     assert.equal(await p.locator('dialog li span').filter({ hasText: '(You)' }).textContent(), names[i] + ' (You)')
-    assert.deepEqual(await p.locator('dialog li strong').allTextContents(), Array(6).fill('50 silver'))
+    assert.deepEqual(await p.locator('.ledger-list strong span').allTextContents(),
+      Array(6).fill(['50 silver (coins)', '0 silver (goods)']).flat())
+    assert.ok(await p.locator('.ledger-list li > span').evaluateAll(nodes => nodes.every(n =>
+      n.offsetHeight <= 2.3 * parseFloat(getComputedStyle(n).fontSize))))
     const sketches = p.locator('dialog li > span + strong + button img')
     assert.equal(await sketches.count(), 6)
     await sketches.first().evaluate(img => img.decode())
@@ -377,6 +380,7 @@ try {
   await independent.getByText('3 inspections remaining').waitFor()
   assert.equal(await stock.locator('b').innerText(), '×1')
   assert.equal(await stock.locator('img').getAttribute('alt'), actual)
+  assert.equal(await independent.locator('.warehouse-summary .stock-new').textContent(), '1 NEW')
   await choose(fourth, 'Bribe')
   await choose(fourth, 'Yes')
   await fourth.locator('.inspection-decision').waitFor()

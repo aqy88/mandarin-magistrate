@@ -42,7 +42,7 @@ export type InspectionChoice =
 export type WarehouseSummary = {
   state: 'returned'
   remaining: number
-  highlights?: { faceUp: GoodId[]; faceDown: GoodId[]; durationMs: number }
+  highlights: { faceUp: GoodId[]; faceDown: GoodId[] }
 }
 
 type CrateRequest = RoundRequest & { merchantId: string; inspectorId: string }

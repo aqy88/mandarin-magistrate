@@ -436,7 +436,7 @@ it.each(tableSizes)('admits packed goods once and releases the inspector only on
     expect(owner.ownDeclaration).toBeUndefined()
     expect(owner.warehouses.find(w => w.playerId === merchantId)?.ownHidden).toEqual(['salt', 'opium'])
     expect(owner.inspection).toEqual({ state: 'returned', remaining: merchants.length - 1,
-      highlights: { faceUp: ['tea', 'silk', 'tea'], faceDown: ['salt', 'opium'], durationMs: 4000 } })
+      highlights: { faceUp: ['tea', 'silk', 'tea'], faceDown: ['salt', 'opium'] } })
     for (const { id } of game.players.filter(p => p.id !== merchantId)) {
       const other = phoneView(game, id)
       expect(other.warehouses.find(w => w.playerId === merchantId)?.ownHidden).toBeUndefined()
@@ -444,12 +444,10 @@ it.each(tableSizes)('admits packed goods once and releases the inspector only on
     }
     expect(phoneView(game, peer).inspection).toEqual({ state: 'available' })
     if (second) expect(phoneView(game, second.merchants[1]).inspection).toEqual({ state: 'busy' })
-    vi.advanceTimersByTime(2000)
+    vi.advanceTimersByTime(60000)
     expect(confirmReturn(game, merchantId, handBack)).toEqual({ changed: false })
     expect(decideInspection(game, merchantId, pass)).toEqual({ changed: false })
-    expect(phoneView(game, merchantId).inspection).toHaveProperty('highlights.durationMs', 2000)
-    vi.advanceTimersByTime(2000)
-    expect(phoneView(game, merchantId).inspection).not.toHaveProperty('highlights')
+    expect(phoneView(game, merchantId).inspection).toEqual(owner.inspection)
     expect(game).toEqual(returned)
     expect(decideInspection(game, peer, { ...pass, merchantId: peer })).toEqual({ changed: true })
     expect(confirmReturn(game, merchantId, handBack)).toEqual({ changed: false })

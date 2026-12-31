@@ -170,10 +170,12 @@ try {
     await button('Silk').tap()
     if (seat === '0') {
       await button('Trade Ledger').tap()
+      assert.deepEqual(await page.locator('.ledger-list strong span:last-child').allTextContents(),
+        ['105 silver (goods)', '14+ silver (goods)', ...Array(4).fill('0 silver (goods)')])
       await page.locator('.ledger-list button').first().tap()
       const inventory = page.locator('.ledger-page')
       assert.equal(await page.locator('.ledger-nav p').textContent(), '50 silver')
-      assert.deepEqual(await inventory.locator('h3').allTextContents(), ['Face up', 'Face down'])
+      assert.deepEqual(await inventory.locator('h3').allTextContents(), ['Face up (54 silver)', 'Face down (51 silver)'])
       assert.equal(await page.locator('.ledger-notes').count(), 0)
       assert.equal(await page.locator('.ledger-brand').textContent(), 'Canton ◆ Customs')
       const fonts = await page.locator('.ledger-brand, .ledger-nav h2, .ledger h3').evaluateAll(nodes =>
@@ -189,6 +191,7 @@ try {
       await inventory.evaluate(el => el.scrollTop = el.scrollHeight)
       await button('Next warehouse').tap()
       assert.equal(await inventory.evaluate(el => el.scrollTop), 0)
+      assert.deepEqual(await inventory.locator('h3').allTextContents(), ['Face up (14 silver)', 'Face down'])
       assert.equal(await inventory.locator('img').last().getAttribute('alt'), 'Face-down cards')
       assert.equal(await inventory.locator('.stock-card b').last().innerText(), '×3')
       await button('Next warehouse').tap()
@@ -366,9 +369,12 @@ try {
   const summary = page.locator('.warehouse-summary')
   await summary.waitFor()
   assert.equal(await summary.locator('[role=status]').innerText(), '3 inspections remaining')
-  assert.equal(await summary.locator('.stock-new').count(), 4)
+  const arrivals = ['2 NEW', '1 NEW', '2 NEW', '1 NEW']
+  assert.deepEqual(await summary.locator('.stock-new').allTextContents(), arrivals)
+  assert.deepEqual(await summary.locator('h3').allTextContents(), ['Face up (15 silver)', 'Face down (7 silver)'])
   assert.ok(await summary.locator('.stock-new').evaluateAll(nodes => nodes.every(n =>
-    n.offsetHeight < 32 && n.offsetWidth <= n.parentElement.offsetWidth)))
+    n.offsetHeight < 32 && n.offsetWidth <= n.parentElement.offsetWidth &&
+    n.getBoundingClientRect().top >= n.parentElement.querySelector('img').getBoundingClientRect().bottom)))
   assert.ok(await summary.evaluate(el => {
     const box = el.getBoundingClientRect()
     return box.left >= 0 && box.right <= innerWidth && box.bottom <= document.querySelector('.phone-footer').getBoundingClientRect().top
@@ -377,7 +383,12 @@ try {
   assert.deepEqual(await inventoryImages(), ['Tea', 'Camphor', 'Silk', 'Opium'])
   assert.deepEqual(await summary.locator('.stock-card b').allTextContents(), ['×2', '×1', '×2', '×1'])
   assert.ok(await button('Trade Ledger').isEnabled())
-  await summary.locator('.stock-new').first().waitFor({ state: 'hidden' })
+  await button('Trade Ledger').tap()
+  assert.equal(await page.locator('.ledger-list strong span:last-child').first().textContent(), '22 silver (goods)')
+  await button('Open warehouse for Andy').tap()
+  assert.equal(await page.locator('dialog .stock-new').count(), 0)
+  await button('Close').tap()
+  assert.deepEqual(await summary.locator('.stock-new').allTextContents(), arrivals)
   await button('Back to developer room').tap()
   await page.setViewportSize({ width: 390, height: 844 })
   await view.selectOption('4')
@@ -390,15 +401,30 @@ try {
   assert.equal(await page.locator('.inspection-mark:empty').count(), 3)
   assert.equal(await page.locator('.inspection-mark:has(img)').locator('..').locator('bdi').innerText(), 'Andy')
   await button('Trade Ledger').tap()
+  assert.equal(await page.locator('.ledger-list strong span:last-child').first().textContent(), '15+ silver (goods)')
   await button('Open warehouse for Andy').tap()
+  assert.deepEqual(await page.locator('.ledger-page h3').allTextContents(), ['Face up (15 silver)', 'Face down'])
   assert.deepEqual(await inventoryImages(), ['Tea', 'Camphor', 'Silk', 'Face-down cards'])
   await button('Close').tap()
   await button('Back to developer room').tap()
   await button('Reset').tap()
   await button('Load inspection sample').tap()
+  await button('Load sample warehouses').tap()
+  await button('Sample warehouses loaded').waitFor()
   await button('Preview phone').tap()
   assert.ok(await button('Pass').isEnabled())
   assert.ok(await button('Trade Ledger').isDisabled())
+  await button('Pass').tap()
+  await button('Yes').tap()
+  await button('Confirm').tap()
+  await summary.waitFor()
+  // Increasing an existing stack counts only this shipment, separately on each side.
+  assert.deepEqual(await summary.locator('.stock-card b').allTextContents(),
+    ['×14', '×5', '×2', '×5', '×1', '×3', '×3', '×1', '×1'])
+  assert.deepEqual(await summary.locator('.stock-card').evaluateAll(nodes =>
+    nodes.map(n => n.querySelector('.stock-new')?.textContent ?? '')),
+    ['2 NEW', '1 NEW', '', '2 NEW', '', '', '1 NEW', '', ''])
+  assert.deepEqual(await summary.locator('h3').allTextContents(), ['Face up (69 silver)', 'Face down (58 silver)'])
   assert.deepEqual(await live.timeout(3000).emitWithAck('createRoom', request), original)
   console.log('Passed: all sizes, perspective, pause, start, reset and live room isolation.')
 } finally {

@@ -40,22 +40,33 @@
   overflow-x: hidden;
   overscroll-behavior: contain;
 }
+.phone dialog.ledger-dialog:has(.ledger-list) { max-width: 95vw; }
 .ledger-list { list-style: none; padding: 0; margin: 0; }
 /* Opening the dialog focuses the list. Tab moves to the first warehouse. */
 .ledger-list:focus { outline: none; }
 .ledger-list li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 60px;
+  grid-template-columns: minmax(0, 1fr) auto clamp(50px, 15vw, 60px);
   align-items: center;
-  gap: clamp(7px, 2.7vw, 14px);
+  gap: clamp(6px, 2vw, 10px);
   padding: 6px 4px;
   text-align: left;
   font-size: clamp(20px, 5.9vw, 24px);
 }
 .ledger-list li + li { border-top: 1px solid #af764476; }
-.ledger-list strong { color: #87281d; font-weight: inherit; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.ledger-list strong {
+  display: grid;
+  gap: 3px;
+  text-align: right;
+  color: #87281d;
+  font-size: clamp(17px, 5.1vw, 21px);
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+.ledger-list small { display: inline-block; min-width: 2.85em; text-align: left; color: #5a3523; font-size: .9em; }
+.ledger h3 span { text-transform: none; letter-spacing: normal; color: #5a3523; }
 .ledger-list .warehouse-link { display: grid; place-items: center; height: 56px; padding: 0; }
-.warehouse-link img { width: 40px; height: 40px; pointer-events: none; }
+.warehouse-link img { width: min(40px, 10vw); height: min(40px, 10vw); pointer-events: none; }
 .phone .ledger-list .warehouse-link:focus-visible { outline: 2px solid #823119; outline-offset: 2px; }
 .ledger-nav button {
   background: transparent;

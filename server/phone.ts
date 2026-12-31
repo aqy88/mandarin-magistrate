@@ -19,14 +19,12 @@ export function phoneView(game: Game, playerId: string): PhoneView {
       inspection = { state: inspectorBusy(game, inspectorId) ? 'busy' : 'available' }
     } else if (record.returnedAt !== undefined) {
       const completed = [...game.inspections.values()].filter(i => i.returnedAt !== undefined).length
-      inspection = { state: 'returned', remaining: game.declarations.size - completed }
-      // Only this seat receives highlights. A reconnect cannot restart the timer.
-      const durationMs = record.returnedAt + 4000 - Date.now()
-      if (durationMs > 0) {
-        const added = (cards: Card[]) => cards.filter(c => ownDeclaration.cardIds.includes(c.id)).map(c => c.good)
-        inspection.highlights = {
-          faceUp: added(player.warehouse.faceUp), faceDown: added(player.warehouse.faceDown), durationMs,
-        }
+      // Only the owner's summary receives arrivals. Match card IDs so existing
+      // copies of the same good never contribute to the new count.
+      const added = (cards: Card[]) => cards.filter(c => ownDeclaration.cardIds.includes(c.id)).map(c => c.good)
+      inspection = {
+        state: 'returned', remaining: game.declarations.size - completed,
+        highlights: { faceUp: added(player.warehouse.faceUp), faceDown: added(player.warehouse.faceDown) },
       }
     } else if (record.decision === 'pass') {
       inspection = { state: 'returning' }

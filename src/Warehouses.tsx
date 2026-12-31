@@ -3,6 +3,7 @@ import { Stack, Stock } from './StockCards'
 import type { PhoneView, WarehouseView, WarehouseSummary } from './phone'
 import type { RoomView } from './room'
 import { image } from './cardArt'
+import { warehouseValues } from './warehouseValues'
 import './warehouses.css'
 
 export function Warehouses({ room, view, close }: { room: RoomView; view: PhoneView; close: () => void }) {
@@ -16,16 +17,22 @@ export function Warehouses({ room, view, close }: { room: RoomView; view: PhoneV
     <div className="ledger">
       {seat === undefined || !player || !stock ? (
         <ul className="ledger-list" tabIndex={-1}>
-          {players.map((p, i) => (
-            <li key={p.id}>
-              <span><bdi>{p.name}</bdi>{p.id === view.playerId && ' (You)'}{!p.connected && ' · Offline'}</span>
-              <strong>{silver(p.id)} silver</strong>
-              <button className="warehouse-link" aria-label={'Open warehouse for ' + p.name}
-                title={'Open warehouse for ' + p.name} onClick={() => setSeat(i)}>
-                <img src={image('crates')} alt="" draggable={false} />
-              </button>
-            </li>
-          ))}
+          {players.map((p, i) => {
+            const values = warehouseValues(view.warehouses.find(w => w.playerId === p.id)!)
+            return (
+              <li key={p.id}>
+                <span><bdi>{p.name}</bdi>{p.id === view.playerId && ' (You)'}{!p.connected && ' · Offline'}</span>
+                <strong>
+                  <span>{silver(p.id)} silver <small>(coins)</small></span>
+                  <span>{values.total} silver <small>(goods)</small></span>
+                </strong>
+                <button className="warehouse-link" aria-label={'Open warehouse for ' + p.name}
+                  title={'Open warehouse for ' + p.name} onClick={() => setSeat(i)}>
+                  <img src={image('crates')} alt="" draggable={false} />
+                </button>
+              </li>
+            )
+          })}
         </ul>
       ) : <>
         <div className="ledger-brand">Canton <i aria-hidden="true">◆</i> Customs</div>
@@ -51,15 +58,16 @@ export function WarehouseInventory({ stock, highlights }: {
   stock: WarehouseView
   highlights?: WarehouseSummary['highlights']
 }) {
+  const { faceUp, faceDown } = warehouseValues(stock)
   return (
     <div className="ledger-page" role="region" aria-label="Warehouse inventory" tabIndex={0}>
       {!stock.faceUp.length && !stock.hiddenCount && <p className="ledger-empty">No goods stored yet.</p>}
       {stock.faceUp.length > 0 && <>
-        <h3>Face up</h3>
+        <h3>Face up <span>({faceUp} silver)</span></h3>
         <div className="stock-grid"><Stock cards={stock.faceUp} recent={highlights?.faceUp} /></div>
       </>}
       {stock.hiddenCount > 0 && <>
-        <h3>Face down</h3>
+        <h3>Face down{faceDown !== undefined && <> <span>({faceDown} silver)</span></>}</h3>
         <div className="stock-grid">
           {stock.ownHidden ? <Stock cards={stock.ownHidden} recent={highlights?.faceDown} /> :
             <Stack good="back" label="Face-down cards" count={stock.hiddenCount} />}
