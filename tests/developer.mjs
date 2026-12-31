@@ -74,7 +74,7 @@ try {
     await button('Preview phone').tap()
     await page.locator('.phone').waitFor()
     assert.equal(await page.locator('.hand-title h2').innerText(), 'Your Hand')
-    await page.locator('.purse').tap()
+    await button('Trade Ledger').tap()
     await page.getByText(player + ' (You)', { exact: true }).waitFor()
     await button('Close').tap()
     assert.equal(await page.locator('.official.featured bdi').innerText(), featured)
@@ -152,9 +152,10 @@ try {
     await cards.nth(1).tap()
     await button('Silk').tap()
     if (seat === '0') {
-      await page.locator('.purse').tap()
+      await button('Trade Ledger').tap()
       await page.locator('.ledger-list button').first().tap()
       const inventory = page.locator('.ledger-page')
+      assert.equal(await inventory.locator('.ledger-notes').count(), 0)
       assert.equal(await inventory.locator('.stock-card img').count(), 9)
       assert.equal(await inventory.locator('b').first().innerText(), '×12')
       assert.ok(await inventory.evaluate(el => el.scrollHeight > el.clientHeight))
@@ -168,9 +169,20 @@ try {
       await button('All players').tap()
       await button('Close').tap()
       assert.equal(await marked.count(), 1)
+      assert.equal(await page.locator('.packed-discards p').innerText(), 'Tea · Camphor × 2 · Silk')
+      // Pack a mixed hand. The public-facing claim must only illustrate Silk.
+      for (const index of [0, 2, 3, 4, 5]) await cards.nth(index).tap()
     }
     await button('Confirm Declaration').tap()
-    await page.getByText('Your Declaration').waitFor()
+    await page.locator('.personal').waitFor()
+    assert.equal(await page.locator('.personal h2').first().textContent(), names[Number(seat)] + '’s Declaration')
+    assert.equal(await page.locator('.declared-good b').innerText(), seat === '0' ? '×6' : '×1')
+    assert.equal(await page.locator('.declared-good img').getAttribute('alt'), 'Silk')
+    if (seat === '0') {
+      assert.deepEqual(await page.locator('.discard-stacks b').allTextContents(), ['×1', '×2', '×1'])
+      assert.deepEqual(await page.locator('.discard-stacks img').evaluateAll(images => images.map(img => img.alt)),
+        ['Tea', 'Camphor', 'Silk'])
+    }
     await button('Back to developer room').tap()
   }
   await view.selectOption('3')
@@ -180,7 +192,7 @@ try {
   assert.deepEqual(await manifest.locator('bdi').allTextContents(), ['Andy', 'Lin', 'Mei', 'Lily'])
   assert.deepEqual(await manifest.locator('p').allTextContents(),
     ['Discards · Tea · Camphor × 2 · Silk', ...Array(3).fill('Discards · Kept all')])
-  await page.locator('.purse').tap()
+  await button('Trade Ledger').tap()
   await page.locator('.ledger-list button').first().tap()
   assert.equal(await page.locator('.stock-card img').count(), 5)
   assert.equal(await page.locator('.stock-card b').last().innerText(), '×8')

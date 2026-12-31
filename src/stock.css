@@ -1,0 +1,23 @@
+.stock-card { position: relative; }
+.stock-card, .stock-card img {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.stock-card img { pointer-events: none; display: block; width: 100%; aspect-ratio: 5/7; border-radius: 6%; box-shadow: 0 3px 5px #4b271760; }
+.stock-card b {
+  white-space: nowrap;
+  width: max-content;
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #201712;
+  border: 1px solid #ffd985;
+  border-radius: 20px;
+  box-shadow: 0 1px 3px #160b07a6;
+  color: white;
+  font-size: clamp(16px, 4.6vw, 20px);
+  line-height: 1.25;
+  padding: 0 7px 1px;
+}

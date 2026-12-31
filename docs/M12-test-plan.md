@@ -8,7 +8,7 @@ The first screen after Start shows Round 1 and **Discard Phase**. This build sto
 2. To test a physical phone, connect it and the laptop to the same trusted Wi-Fi. Run `npm run dev -- --host` on the laptop and open the **Network** URL printed by Vite on the phone. Append `/dev-room` to the URL. Stop Vite with Ctrl+C when finished.
 3. Choose six seats, start as Andy and tap **Preview phone**. Check that Alex is Magistrate, Sam is Sub-Magistrate and Sam has the red **Your Inspector** label. It should overlap the lower border while both portraits and names stay aligned.
 4. Read the two rows from left to right. Expect Camphor, Tea, Camphor, then Silk, Camphor, Opium. Hold Opium for about half a second. Look for the open brass tin, glossy dark paste, pipe, value 7 and penalty 4. Check that the Close button appears without extra captions. Close it and verify the hand is unchanged.
-5. Tap **Warehouses** under the silver count. Verify that the list starts directly with the players, each with 50 silver. Check **(You)** beside Andy. Tap any row and verify the empty inventory. Close the modal.
+5. Tap **50 silver** and check that nothing opens. Tap **Trade Ledger** below it. The list should start with Andy **(You)**. Each row should show the player’s name, 50 silver and a red button with white crates. Check that the lines between rows are equally thin. Tap a crate button, verify the empty inventory and close the modal.
 6. Tap **Back to developer room**, choose another seat under **View as** and preview again. Use the table below. The room uses schedule seed 42 and deck seed 11. [All expected hands](M11-test-plan.md) are available for comparison.
 
 | Player | Round 1 role | What to check |
@@ -35,15 +35,15 @@ To see both flights in one preview, reset, start and have Lin, Mei and Lily keep
 ## Warehouse samples
 
 1. At six seats after Start, tap **Load sample warehouses** in the developer room. You can do this independently of discards. The samples move 37 cards out of the draw pile, leaving 131 before exchanges or 127 after the four-card example above. The deck inspector should still count 204 unique cards.
-2. Preview Andy. Make a selection, then tap **Warehouses** and your own row. Verify 21 face-up cards, including Tea ×12, and eight face-down cards. Scroll inside the ledger. You should see Tea ×1, Salt ×3, Opium ×2, Guns ×1 and Christian Literature ×1 in the face-down group. Check that two-digit badges fit on one line.
+2. Preview Andy. Make a selection, then tap **Trade Ledger** and the crate button beside your balance. The parchment should show ruled lines with no background writing. Verify 21 face-up cards, including Tea ×12, and eight face-down cards. Scroll inside the ledger. You should see Tea ×1, Salt ×3, Opium ×2, Guns ×1 and Christian Literature ×1 in the face-down group. Check that two-digit badges fit on one line.
 3. Tap the right arrow to Lin. Expect five visible cards and one ship back marked ×3. Advance to Mei for the empty state. Use **All players** to return to the list. Closing should preserve your selection.
 4. Preview Lin, then open Andy's warehouse. Only the face-up goods and a single ship back marked ×8 should appear. Both officials get this same view. Reset clears all sample goods.
 
 ## Declarations
 
-1. As Andy, verify that all six cards are available. Pack one of the new Tea cards and choose Silk. The discard line should still read **Tea · Camphor × 2 · Silk**. Check the automatic count. Browsing warehouses should preserve the selection and label.
-2. Tap **Confirm Declaration**. Andy's phone should show the claim and his discards, with no crate contents on that screen. Confirm as Lin and Mei. Verify that the officials still see no claims.
-3. As Lily, pack all six and declare Tea. After confirmation, each merchant sees all claims but only their own discard summary. Alex and Sam see all four claims with the corresponding discards and their two inspection assignments identified.
+1. As Andy, verify that all six cards are available. Pack one of the new Tea cards and choose Silk. **Your Discards** should match **Declare as** in size and typeface, with **Tea · Camphor × 2 · Silk** below. Check that there is no extra claim above **Confirm Declaration**. Browse warehouses and return. The selection and label should survive.
+2. Pack the other five cards and tap **Confirm Declaration**. Expect **Andy’s Declaration** and one Silk card marked ×6. The mixed contents must stay hidden. Under **Discards**, expect Tea ×1, Camphor ×2 and Silk ×1 pictured in that order. Confirm as Lin and Mei. Both phones should show **Kept all** under **Discards**. Verify that the officials still see no claims.
+3. As Lily, pack all six and declare Tea. Check for **All merchants have declared their goods.** On each official’s phone, compare the typeface, size and weight with the inspection assignment. They should match. Each merchant sees all claims but only their own discard summary. Alex and Sam see all four claims with the corresponding discards and their two inspection assignments identified.
 4. Reset to three seats. Confirm as Andy and Mei. Lin's **Process Declarations** alone opens the next phase. Porcelain must be absent.
 
 ## Readability and controls

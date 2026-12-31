@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { image, countGoods } from './cardArt'
 import { copiesFor, goods, type GoodId } from './goods'
+import { Stack, Stock } from './StockCards'
 import { HandCard } from './HandCard'
 import type { PhoneView, PhaseRequest } from './phone'
 import type { RoomView } from './room'
@@ -33,6 +34,12 @@ export function Declaration({ room, view, blocked, onPhase, enlarge }: Props) {
   const waiting = 'Waiting for ' + declarationsLeft + (declarationsLeft === 1 ? ' declaration' : ' declarations')
   const name = (id: string) => room.players.find(p => p.id === id)!.name
 
+  const confirmed = !!ownDeclaration
+  useLayoutEffect(() => {
+    // On a short phone the packing controls can be a full screen below the claim.
+    if (confirmed) window.scrollTo(0, 0)
+  }, [confirmed])
+
   if (!ownDeclaration && !view.merchantIds.length) {
     return (
       <div className="packing">
@@ -54,12 +61,15 @@ export function Declaration({ room, view, blocked, onPhase, enlarge }: Props) {
           {goods.filter(g => g.category === 'legal' && copiesFor(g, room.capacity)).map(g =>
             <button key={g.id} aria-pressed={g.id === label} onClick={() => setLabel(g.id)}>{g.name}</button>)}
         </fieldset>
-        <p role="status">{packed.length} {label ? goodName(label) : 'packed'}</p>
         <button className="confirm-discard" disabled={blocked || !label || !packed.length}
+          aria-description={label && packed.length ? packed.length + ' ' + goodName(label) : undefined}
           onClick={() => label && onPhase({
             type: 'declare', gameId: view.gameId, round: view.round, cardIds: packed, good: label,
           })}>Confirm Declaration</button>
-        <p className="packed-discards">Your discards · {describeBatch(discarded)}</p>
+        <div className="packed-discards">
+          <h3>Your Discards</h3>
+          <p>{describeBatch(discarded)}</p>
+        </div>
       </div>
     )
   }
@@ -67,17 +77,23 @@ export function Declaration({ room, view, blocked, onPhase, enlarge }: Props) {
   return (
     <div className="declarations">
       {ownDeclaration && <div className="manifest personal">
-        <h2>Your Declaration</h2>
-        <strong>{ownDeclaration.cardIds.length} {goodName(ownDeclaration.good)}</strong>
-        <p>Discards · {describeBatch(discarded)}</p>
+        <h2><bdi>{name(view.playerId)}</bdi>’s Declaration</h2>
+        <div className="declared-good">
+          <Stack good={ownDeclaration.good} label={goodName(ownDeclaration.good)}
+            count={ownDeclaration.cardIds.length} />
+        </div>
+        <h2 className="discard-heading">Discards</h2>
+        {discarded.length
+          ? <div className="discard-stacks"><Stock cards={discarded} /></div>
+          : <p>Kept all</p>}
       </div>}
-      <p role="status">{claims ? 'All merchants confirmed declarations.' : waiting}</p>
+      <p className="phase-message" role="status">{claims ? 'All merchants have declared their goods.' : waiting}</p>
       {claims && claims.filter(c => c.playerId !== view.playerId).map(claim => {
         const batch = discardReport?.find(b => b.playerId === claim.playerId)
         return (
           <div className="manifest" key={claim.playerId}>
             {view.merchantIds.includes(claim.playerId) && <small>Your inspection</small>}
-            <div><bdi>{name(claim.playerId)}</bdi><strong>{claim.count} {goodName(claim.good)}</strong></div>
+            <div className="claim-line"><bdi>{name(claim.playerId)}</bdi><strong>{claim.count} {goodName(claim.good)}</strong></div>
             {batch && <p>Discards · {describeBatch(batch.goods)}</p>}
           </div>
         )

@@ -72,9 +72,9 @@ After **Yes**, discarded cards fly off to the right and leave empty slots. The l
 
 In a live room, **Process Declarations** unlocks for officials when all replacement hands have landed. A suspended or disconnected phone can hold the table for at most three seconds after the deal. If everyone keeps all six cards, there is no animation delay. At six seats, the second official's tap moves everyone into **Declaration Phase**.
 
-Merchants select one to six cards from their refreshed hand and choose a legal label. The count is automatic. **Confirm Declaration** locks the choice. The merchant's phone shows its claim and discards together. When everyone confirms, claims appear together. Officials can compare all claims with discards. Other merchants only see their own discards. This preview stops before inspection.
+Merchants select one to six cards from their refreshed hand and choose a legal label. The count is automatic. **Confirm Declaration** locks the choice. The merchant’s phone shows their name, the declared card with its count, and their discards grouped by good. The packed cards stay private. When everyone confirms, claims appear together. Officials can compare all claims with discards. Other merchants only see their own discards. This preview stops before inspection.
 
-Tap **Warehouses** under the silver count and choose any name. For populated examples in `/dev-room`, start the game, tap **Load sample warehouses**, then **Preview phone**. Compare Andy, Lin and Mei. This moves undealt cards into the test warehouses, preserving the opening hands. **Reset** clears the samples. Ordinary rooms start empty.
+Tap **Trade Ledger** below your silver balance. Each row shows the player’s name, balance and a red crate button that opens their warehouse. For populated examples in `/dev-room`, start the game, tap **Load sample warehouses**, then **Preview phone**. Compare Andy, Lin and Mei. This moves undealt cards into the test warehouses, preserving the opening hands. **Reset** clears the samples. Ordinary rooms start empty.
 
 ### Checks
 

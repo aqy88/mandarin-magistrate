@@ -57,10 +57,12 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
             <div className="round">Round {view.round}</div>
             <h1 className={view.phase === 'Declaration' ? 'declaration-heading' : undefined}>{view.phase} Phase</h1>
           </div>
-          <button className="purse" onClick={() => setDetail('balances')}>
+          <div className="purse">
             <strong>{silver(view.playerId)} silver</strong>
-            <span>Warehouses ›</span>
-          </button>
+            <button className="ledger-trigger" aria-haspopup="dialog" onClick={() => setDetail('balances')}>
+              Trade Ledger
+            </button>
+          </div>
         </header>
         {error && <p className="notice" role="alert">{error}</p>}
         {!error && offline.length > 0 && <p className="notice" role="status">
@@ -81,7 +83,7 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
           })}
         </div>
         {view.merchantIds.length > 0 &&
-          <p className="assignment">You are to inspect {new Intl.ListFormat('en').format(view.merchantIds.map(name))}.</p>}
+          <p className="assignment phase-message">You are to inspect {new Intl.ListFormat('en').format(view.merchantIds.map(name))}.</p>}
       </div>
       {view.phase === 'Declaration' ? (
         <Declaration room={room} view={view} onPhase={onPhase} blocked={blocked} enlarge={setDetail} />
@@ -138,7 +140,7 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
         {onExit && <button onClick={onExit}>Back to developer room</button>}
       </div>
       <dialog ref={dialog} className={card ? 'zoom' : detail === 'balances' ? 'ledger-dialog' : undefined}
-        aria-label={detail === 'balances' ? 'Warehouses and silver balances' : card?.name}
+        aria-label={detail === 'balances' ? 'Trade Ledger' : card?.name}
         aria-labelledby={detail === 'confirm' ? 'detail-title' : undefined} onClose={() => setDetail(undefined)}
         onContextMenu={event => { if (card) event.preventDefault() }}
         onPointerDownCapture={() => { pressedInDialog.current = true }}

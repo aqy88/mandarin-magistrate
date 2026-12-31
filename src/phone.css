@@ -35,17 +35,32 @@ main.phone {
 .phone h1 { position: static; width: auto; font-size: clamp(26px, 15vw - 20px, 44px); }
 .phone button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .phone button:focus-visible { outline: 3px solid #efbf62; outline-offset: 2px; }
-.phone button.purse {
-  background: #0a2236cc;
-  border: 1px solid #daba7d;
-  box-shadow: inset 0 0 0 3px #0a2236, inset 0 0 0 4px #ae905980;
-  margin: 0;
-  width: auto;
-  flex-shrink: 0;
-  padding: 8px clamp(9px, 4vw, 16px);
+.purse {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
 }
-.purse strong { display: block; font-size: 19px; line-height: 1.2; }
-.purse span { color: #ffdb9a; font-size: 14px; }
+.purse strong {
+  font: 700 18px/1.1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 3px #051522;
+}
+.phone .ledger-trigger, .ledger-list .warehouse-link {
+  margin: 0;
+  min-height: 44px;
+  border: 1px solid #ffda8c;
+  box-shadow: inset 0 0 0 2px #692211, inset 0 0 0 3px #eab669, 0 2px 4px #1b0a0655;
+  background: linear-gradient(#ab3721, #801c12);
+  color: #fffaeb;
+  text-shadow: 0 1px 2px #600d04;
+}
+.phone .ledger-trigger {
+  padding: 7px 12px;
+  font-size: clamp(14px, 4vw, 16px);
+  font-weight: 700;
+}
+.phone .ledger-trigger:active, .ledger-list .warehouse-link:active { transform: translateY(1px); }
 .phone .notice { background: #822819; color: white; padding: 8px; margin: 8px 0; }
 .officials {
   display: grid;
@@ -111,7 +126,11 @@ main.phone {
 .official:only-child span, .official:only-child b { grid-column: 2; }
 .official:only-child b { justify-self: start; padding-inline: 8px; }
 .official.featured { box-shadow: 0 0 0 2px #ffcf7b, inset 0 0 0 3px #9c3621, 0 4px 10px #02132288; }
-.assignment { margin: 14px 0 0; text-shadow: 0 1px 3px black; }
+.phase-message {
+  font: 600 16px/1.4 system-ui, sans-serif;
+  text-shadow: 0 1px 3px #03111d;
+  margin: 14px 0 0;
+}
 .hand-title { margin: 0 0 12px; text-shadow: 0 2px 4px #061521; }
 .hand-title span { font-size: 14px; flex-shrink: 0; }
 .card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 9px; }

@@ -1,25 +1,19 @@
 import { useState } from 'react'
-import { countGoods, image } from './cardArt'
-import { goods, type GoodId } from './goods'
+import { Stack, Stock } from './StockCards'
 import type { PhoneView } from './phone'
 import type { RoomView } from './room'
 import './warehouses.css'
 
-function Stack({ good, label, count }: { good: GoodId | 'back'; label: string; count: number }) {
+function CratesIcon() {
   return (
-    <div className="stock-card">
-      <img src={image(good)} alt={label} draggable={false} />
-      <b>×{count}</b>
-    </div>
+    <svg viewBox="0 0 36 32" fill="none" stroke="currentColor" strokeWidth="2"
+      strokeLinejoin="round" strokeLinecap="round" aria-hidden="true" focusable="false">
+      <rect x="11" y="2" width="14" height="12" rx="1" />
+      <rect x="2" y="18" width="14" height="12" rx="1" />
+      <rect x="20" y="18" width="14" height="12" rx="1" />
+      <path d="M12 3l12 10m0-10L12 13M3 19l12 10m0-10L3 29m18-10 12 10m0-10L21 29" />
+    </svg>
   )
-}
-
-function Stock({ cards }: { cards: GoodId[] }) {
-  const counts = countGoods(cards)
-  return goods.map(({ id, name }) => {
-    const count = counts.get(id)
-    return count && <Stack key={id} good={id} label={name} count={count} />
-  })
 }
 
 export function Warehouses({ room, view, close }: { room: RoomView; view: PhoneView; close: () => void }) {
@@ -36,9 +30,11 @@ export function Warehouses({ room, view, close }: { room: RoomView; view: PhoneV
         <ul className="ledger-list">
           {players.map((p, i) => (
             <li key={p.id}>
-              <button onClick={() => setSeat(i)}>
-                <span><bdi>{p.name}</bdi>{p.id === view.playerId && ' (You)'}{!p.connected && ' · Offline'}</span>
-                <strong>{silver(p.id)} silver</strong>
+              <span><bdi>{p.name}</bdi>{p.id === view.playerId && ' (You)'}{!p.connected && ' · Offline'}</span>
+              <strong>{silver(p.id)} silver</strong>
+              <button className="warehouse-link" aria-label={'Open warehouse for ' + p.name}
+                title={'Open warehouse for ' + p.name} onClick={() => setSeat(i)}>
+                <CratesIcon />
               </button>
             </li>
           ))}
@@ -54,10 +50,6 @@ export function Warehouses({ room, view, close }: { room: RoomView; view: PhoneV
           <button aria-label="Next warehouse" onClick={() => setSeat((seat + 1) % players.length)}>›</button>
         </div>
         <div key={player.id} className="ledger-page" role="region" aria-label="Warehouse inventory" tabIndex={0}>
-          <div className="ledger-notes" aria-hidden="true">
-            Entered at the Customs House<br />By lighter from Whampoa<br />Freight to be paid on delivery<br />
-            Upon the morning tide<br />Examined and recorded<br />Received in good order
-          </div>
           {total === 0 && <p className="ledger-empty">No goods stored yet.</p>}
           {stock.faceUp.length > 0 && <>
             <h3>Face up · {stock.faceUp.length}</h3>

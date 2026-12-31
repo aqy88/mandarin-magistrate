@@ -72,13 +72,21 @@ try {
       merchants.push(p)
       inspectors.push(who)
     }
-    await p.locator('.purse').tap()
-    await p.locator('dialog[open]').waitFor()
+    const balance = p.locator('.purse strong')
+    assert.equal(await balance.innerText(), '50 silver')
+    await balance.tap()
+    assert.equal(await p.locator('dialog[open]').count(), 0)
+    await p.getByRole('button', { name: 'Trade Ledger', exact: true }).tap()
+    await p.getByRole('dialog', { name: 'Trade Ledger' }).waitFor()
     assert.equal(await p.locator('dialog li').count(), 6)
     assert.equal(await p.locator('dialog h2, dialog .ledger-brand').count(), 0)
     assert.equal(await p.locator('dialog li span').filter({ hasText: '(You)' }).textContent(), names[i] + ' (You)')
     assert.deepEqual(await p.locator('dialog li strong').allTextContents(), Array(6).fill('50 silver'))
-    await p.locator('dialog li button').first().tap()
+    assert.equal(await p.locator('dialog li > span + strong + button svg').count(), 6)
+    const crates = p.getByRole('button', { name: 'Open warehouse for Andy' })
+    const target = await crates.boundingBox()
+    assert.ok(target.width >= 44 && target.height >= 44)
+    await crates.tap()
     await p.getByText('No goods stored yet.').waitFor()
     await p.getByRole('button', { name: 'Close' }).tap()
     const card = p.locator('.goods-card').last()
@@ -226,8 +234,12 @@ try {
     assert.ok(await confirm.isDisabled())
     await p.locator('.goods-card').first().tap()
     await p.getByRole('button', { name: 'Tea', exact: true }).tap()
+    assert.equal(await p.locator('.packing [role=status]').count(), 0)
+    assert.equal(await p.locator('.packed-discards h3').innerText(), 'Your Discards')
+    const discard = exchanges.includes(p) ? prior[pages.indexOf(p)][0] : 'Kept all'
+    assert.equal(await p.locator('.packed-discards p').innerText(), discard)
     if (!i) {
-      await p.locator('.purse').tap()
+      await p.getByRole('button', { name: 'Trade Ledger', exact: true }).tap()
       await p.locator('.ledger-list button').first().tap()
       await p.getByRole('button', { name: 'Close' }).tap()
       assert.equal(await p.locator('.goods-card[data-selected]').count(), 1)
@@ -236,18 +248,34 @@ try {
     assert.equal(await first.locator('.manifest').count(), 0)
     await confirm.tap()
     await p.locator('.personal').waitFor()
-    assert.equal(await p.locator('.personal strong').innerText(), '1 Tea')
-    assert.equal(await p.locator('.personal p').innerText(), 'Discards · ' + (exchanges.includes(p) ? prior[pages.indexOf(p)][0] : 'Kept all'))
+    assert.equal(await p.locator('.personal h2').first().textContent(), names[pages.indexOf(p)] + '’s Declaration')
+    assert.equal(await p.locator('.declared-good img').getAttribute('alt'), 'Tea')
+    assert.equal(await p.locator('.declared-good b').innerText(), '×1')
+    if (exchanges.includes(p)) {
+      assert.equal(await p.locator('.discard-stacks img').getAttribute('alt'), discard)
+      assert.equal(await p.locator('.discard-stacks b').innerText(), '×1')
+    } else {
+      assert.equal(await p.locator('.personal p').innerText(), 'Kept all')
+    }
   }
   for (const p of pages) {
-    await p.getByText('All merchants confirmed declarations.').waitFor()
+    await p.getByText('All merchants have declared their goods.').waitFor()
     assert.equal(await p.locator('.manifest').count(), merchants.length)
-    assert.equal(await p.locator('.manifest p').count(), merchants.includes(p) ? 1 : merchants.length)
+    assert.equal(await p.locator('.claim-line + p').count(), merchants.includes(p) ? 0 : merchants.length)
+    if (!merchants.includes(p)) {
+      const typography = el => {
+        const { fontFamily, fontWeight, fontSize, lineHeight } = getComputedStyle(el)
+        return [fontFamily, fontWeight, fontSize, lineHeight]
+      }
+      assert.deepEqual(await p.locator('.assignment').evaluate(typography),
+        await p.locator('.declarations [role=status]').evaluate(typography))
+    }
     assert.equal(await p.locator('.manifest small').count(), merchants.includes(p) ? 0 : 2)
   }
   await merchants[0].reload()
-  await merchants[0].getByText('All merchants confirmed declarations.').waitFor()
-  assert.equal(await merchants[0].locator('.personal strong').innerText(), '1 Tea')
+  await merchants[0].getByText('All merchants have declared their goods.').waitFor()
+  assert.equal(await merchants[0].locator('.declared-good b').innerText(), '×1')
+  assert.equal(await merchants[0].locator('.declared-good img').getAttribute('alt'), 'Tea')
   console.log('Passed: six private phones, warehouses, hold, discard and redraw, joint readiness, claims and reload.')
 } finally {
   await browser?.close()
