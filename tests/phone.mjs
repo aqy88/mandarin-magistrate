@@ -101,6 +101,14 @@ try {
     const crates = p.getByRole('button', { name: 'Open warehouse for Andy' })
     const target = await crates.boundingBox()
     assert.ok(target.width >= 44 && target.height >= 44)
+    const sketch = await sketches.first().boundingBox()
+    assert.ok(target.width - sketch.width >= 16 && target.height - sketch.height >= 16)
+    assert.equal(await p.locator('.warehouse-link:focus').count(), 0)
+    if (i === 0) {
+      await p.keyboard.press('Tab')
+      assert.ok(await crates.evaluate(button =>
+        button === document.activeElement && getComputedStyle(button).outlineStyle !== 'none'))
+    }
     await crates.tap()
     await p.getByText('No goods stored yet.').waitFor()
     assert.ok(await p.locator('.ledger-brand').evaluate(el =>

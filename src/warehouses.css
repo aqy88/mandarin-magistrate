@@ -41,6 +41,8 @@
   overscroll-behavior: contain;
 }
 .ledger-list { list-style: none; padding: 0; margin: 0; }
+/* Opening the dialog focuses the list. Tab moves to the first warehouse. */
+.ledger-list:focus { outline: none; }
 .ledger-list li {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto 60px;
@@ -52,9 +54,9 @@
 }
 .ledger-list li + li { border-top: 1px solid #af764476; }
 .ledger-list strong { color: #87281d; font-weight: inherit; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
-.ledger-list .warehouse-link { display: grid; place-items: center; padding: 0; }
-.warehouse-link img { width: 48px; height: 48px; margin: 3px 0; pointer-events: none; }
-.phone .ledger-list .warehouse-link:focus-visible { outline: 2px solid #104c53; outline-offset: 2px; }
+.ledger-list .warehouse-link { display: grid; place-items: center; height: 56px; padding: 0; }
+.warehouse-link img { width: 40px; height: 40px; pointer-events: none; }
+.phone .ledger-list .warehouse-link:focus-visible { outline: 2px solid #823119; outline-offset: 2px; }
 .ledger-nav button {
   background: transparent;
   box-shadow: none;

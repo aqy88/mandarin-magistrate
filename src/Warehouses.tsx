@@ -15,7 +15,7 @@ export function Warehouses({ room, view, close }: { room: RoomView; view: PhoneV
   return (
     <div className="ledger">
       {seat === undefined || !player || !stock ? (
-        <ul className="ledger-list">
+        <ul className="ledger-list" tabIndex={-1}>
           {players.map((p, i) => (
             <li key={p.id}>
               <span><bdi>{p.name}</bdi>{p.id === view.playerId && ' (You)'}{!p.connected && ' · Offline'}</span>
