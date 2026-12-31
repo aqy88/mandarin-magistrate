@@ -25,7 +25,7 @@ export function ScheduleInspector({ view }: { view: DeveloperView }) {
                     <td>
                       {names.get(a.magistrate)}
                       {paired && <small>{a.role}</small>}
-                      {paired && a.merchants.includes(current.id) && <small className="inspector-label">Your inspector</small>}
+                      {paired && a.merchants.includes(current.id) && <small className="inspector-label">Your Inspector</small>}
                     </td>
                     <td>{a.merchants.map(id => names.get(id)).join(', ')}</td>
                   </tr>

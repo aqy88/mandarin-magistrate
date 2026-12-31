@@ -40,7 +40,10 @@ try {
       await document.fonts.ready
       await Promise.all([...document.images].map(image => image.decode()))
     })
-    assert.equal(await p.locator('.hand-title bdi').innerText(), names[i])
+    assert.equal(await p.locator('.hand-title h2').innerText(), 'Your Hand')
+    assert.equal(await p.locator('.hand-title span').innerText(), 'Tap to Enlarge')
+    assert.equal(await p.locator('.phase h1').innerText(), 'Discard Phase')
+    assert.equal(await p.locator('.goods-card span').count(), 0)
     assert.equal(await p.locator('.goods-card').count(), 6)
     assert.equal(await p.locator('.official img').count(), 2)
     assert.equal(await p.locator('.developer, .room, .inspector').count(), 0)
@@ -50,20 +53,31 @@ try {
     assert.ok(boxes.every(width => width >= 90))
     const featured = p.locator('.official.featured')
     const who = await featured.locator('bdi').innerText()
+    const panels = await p.locator('.official').evaluateAll(items => items.map(item => ({
+      bottom: item.getBoundingClientRect().bottom,
+      portrait: item.querySelector('img').getBoundingClientRect().top,
+      name: item.querySelector('strong').getBoundingClientRect().top,
+    })))
+    assert.deepEqual(panels[0], panels[1])
+    const ribbon = await featured.locator('b').boundingBox()
+    assert.ok(ribbon.y < panels[0].bottom && ribbon.y + ribbon.height > panels[0].bottom)
+    assert.ok(ribbon.y + ribbon.height <= (await p.locator('.hand-title').boundingBox()).y)
     if (who === names[i]) {
       assert.equal(await featured.locator('b').innerText(), 'You')
+      assert.match(await p.locator('.assignment').innerText(), /^You are to inspect .+ and .+\.$/)
       officials.push(who)
     } else {
-      assert.equal(await featured.locator('b').innerText(), 'Your inspector')
+      assert.equal(await featured.locator('b').innerText(), 'Your Inspector')
       inspectors.push(who)
     }
     await p.locator('.purse').tap()
     await p.locator('dialog[open]').waitFor()
     assert.equal(await p.locator('dialog li').count(), 6)
+    assert.equal(await p.locator('dialog li span').filter({ hasText: '(You)' }).textContent(), names[i] + ' (You)')
     assert.deepEqual(await p.locator('dialog li strong').allTextContents(), Array(6).fill('50 silver'))
     await p.getByRole('button', { name: 'Close' }).tap()
     const card = p.locator('.goods-card').last()
-    const label = await card.textContent()
+    const label = await card.locator('img').getAttribute('alt')
     await card.tap()
     await p.locator('dialog[open] img').waitFor()
     assert.equal(await p.locator('dialog h2').textContent(), label)
@@ -72,10 +86,11 @@ try {
   }
   assert.equal(officials.length, 2)
   assert.deepEqual(inspectors.sort(), [...officials, ...officials].sort())
-  const prior = await host.locator('.goods-card').allTextContents()
+  const hand = () => host.locator('.goods-card img').evaluateAll(images => images.map(img => img.alt))
+  const prior = await hand()
   await host.reload()
   await host.locator('.phone').waitFor()
-  assert.deepEqual(await host.locator('.goods-card').allTextContents(), prior)
+  assert.deepEqual(await hand(), prior)
   console.log('Passed: six private phones, both portraits, 2+2 inspectors, balances, zoom and reload.')
 } finally {
   await browser?.close()

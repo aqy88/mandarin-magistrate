@@ -101,14 +101,14 @@ try {
   }
   async function checkStarted(page) {
     await page.locator('.phone').waitFor()
-    assert.equal(await page.locator('.phase h1').innerText(), 'Discard')
+    assert.equal(await page.locator('.phase h1').innerText(), 'Discard Phase')
     assert.equal(await page.locator('.phone footer strong').innerText(), code)
     assert.equal(await page.locator('.goods-card').count(), 6)
     assert.equal(await page.locator('.official').count(), 1)
     assert.equal(await page.locator('select, button.remove, button.start').count(), 0)
   }
   for (const page of [host, returned, third]) await checkStarted(page)
-  const hand = p => p.locator('.goods-card').allTextContents()
+  const hand = p => p.locator('.goods-card img').evaluateAll(images => images.map(img => img.alt))
   const before = await hand(host)
   const thirdHand = await hand(third)
   await host.reload()

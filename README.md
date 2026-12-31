@@ -63,7 +63,7 @@ The server keeps rooms and reservations in memory until restart. Closing the hos
 
 1. Create a three-seat room. Only the host sees **Start Game**. It stays disabled until all three seats are occupied and connected.
 2. Fill the room and close a guest tab. The host still sees **3/3 seats filled**, the guest goes offline and Start becomes disabled.
-3. Restore the guest's seat and double-tap **Start Game**. Each phone shows **Round 1** and **Discard** with its own six cards. The server creates one game and locks the roster and table size.
+3. Restore the guest's seat and double-tap **Start Game**. Each phone shows **Round 1** and **Discard Phase** with its own six cards. The server creates one game and locks the roster and table size.
 4. Refresh the host and a guest. Both return to the same game. The size selector and removal buttons stay hidden. A new player cannot join.
 
 Tap a card to enlarge it or **All balances** to check the table. M12 is read-only. In the developer room, use **View as** and **Preview phone** to test this screen.

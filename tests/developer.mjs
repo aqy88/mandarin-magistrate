@@ -73,10 +73,13 @@ try {
     await view.selectOption(String(seat))
     await button('Preview phone').tap()
     await page.locator('.phone').waitFor()
-    assert.equal(await page.locator('.hand-title bdi').innerText(), player)
+    assert.equal(await page.locator('.hand-title h2').innerText(), 'Your Hand')
+    await page.locator('.purse').tap()
+    await page.getByText(player + ' (You)', { exact: true }).waitFor()
+    await button('Close').tap()
     assert.equal(await page.locator('.official.featured bdi').innerText(), featured)
     if (seat === 0) {
-      assert.deepEqual(await page.locator('.goods-card span').allTextContents(),
+      assert.deepEqual(await page.locator('.goods-card img').evaluateAll(images => images.map(img => img.alt)),
         ['Camphor', 'Tea', 'Camphor', 'Silk', 'Camphor', 'Opium'])
     }
     await button('Back to developer room').tap()

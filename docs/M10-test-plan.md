@@ -24,7 +24,7 @@ Each round occupies two rows on the phone. Check both names, both offices and al
 
 ## Manual checks
 
-1. **Andy** should have three highlighted rows, in rounds 3, 6 and 9. In round 1, Sam should be marked **Your inspector**. Each merchant round should have exactly one such label.
+1. **Andy** should have three highlighted rows, in rounds 3, 6 and 9. In round 1, Sam should be marked **Your Inspector**. Each merchant round should have exactly one such label.
 2. Switch **View as** to **Alex**. His highlighted rounds should be 1, 4 and 7. He handles Mei and Lin, then Sam and Andy, then Lily and Lin. Lin is the only repeat. His partners are Sam, Lily and Mei. In round 2 his inspector is Lily.
 3. Check the remaining views. Sam serves in 1, 6 and 8. Lily serves in 2, 4 and 9. Mei serves in 2, 5 and 7. Lin serves in 3, 5 and 8. Each player holds both offices and serves once per rotation.
 4. Pause, switch views and resume. All assignments must stay fixed. Reset and start again. The same nine rounds should return.

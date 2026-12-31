@@ -30,7 +30,7 @@ export function PlayerScreen({ room, view, error, onExit }: Props) {
       <header className="phase">
         <div>
           <div className="round">Round {view.round}</div>
-          <h1>{view.phase}</h1>
+          <h1>{view.phase} Phase</h1>
         </div>
         <button className="purse" onClick={() => setDetail('balances')}>
           <strong>{silver(view.playerId)} silver</strong>
@@ -50,16 +50,16 @@ export function PlayerScreen({ room, view, error, onExit }: Props) {
               <img src={image(official.role.toLowerCase())} alt="" />
               <span>{official.role}</span>
               <strong><bdi>{name(official.id)}</bdi></strong>
-              {(self || assigned) && <b>{self ? 'You' : 'Your inspector'}</b>}
+              {(self || assigned) && <b>{self ? 'You' : 'Your Inspector'}</b>}
             </div>
           )
         })}
       </div>
       {view.merchantIds.length > 0 &&
-        <p className="assignment">You inspect {new Intl.ListFormat('en').format(view.merchantIds.map(name))}</p>}
+        <p className="assignment">You are to inspect {new Intl.ListFormat('en').format(view.merchantIds.map(name))}.</p>}
       <div className="hand-title">
-        <h2><bdi>{name(view.playerId)}</bdi>’s hand</h2>
-        <span>Tap to enlarge</span>
+        <h2>Your Hand</h2>
+        <span>Tap to Enlarge</span>
       </div>
       <div className="card-grid">
         {view.hand.map(({ id, good }, i) => {
@@ -67,8 +67,7 @@ export function PlayerScreen({ room, view, error, onExit }: Props) {
           return (
             <button key={id} className="goods-card" onClick={() => setDetail(good)}
               aria-label={'Enlarge ' + label + ', card ' + (i + 1)}>
-              <img src={image(good)} alt="" />
-              <span>{label}</span>
+              <img src={image(good)} alt={label} />
             </button>
           )
         })}
@@ -89,7 +88,7 @@ export function PlayerScreen({ room, view, error, onExit }: Props) {
             <ul>
               {room.players.map(p => (
                 <li key={p.id}>
-                  <span><bdi>{p.name}</bdi>{p.id === view.playerId && ' (you)'}{!p.connected && ' · Offline'}</span>
+                  <span><bdi>{p.name}</bdi>{p.id === view.playerId && ' (You)'}{!p.connected && ' · Offline'}</span>
                   <strong>{silver(p.id)} silver</strong>
                 </li>
               ))}
