@@ -82,12 +82,20 @@ try {
     assert.equal(await p.locator('dialog h2, dialog .ledger-brand').count(), 0)
     assert.equal(await p.locator('dialog li span').filter({ hasText: '(You)' }).textContent(), names[i] + ' (You)')
     assert.deepEqual(await p.locator('dialog li strong').allTextContents(), Array(6).fill('50 silver'))
-    assert.equal(await p.locator('dialog li > span + strong + button svg').count(), 6)
+    const sketches = p.locator('dialog li > span + strong + button img')
+    assert.equal(await sketches.count(), 6)
+    await sketches.first().evaluate(img => img.decode())
+    assert.ok(await p.locator('.ledger-list').evaluate(list => {
+      const style = getComputedStyle(list)
+      return style.borderTopWidth === '0px' && style.borderBottomWidth === '0px'
+    }))
     const crates = p.getByRole('button', { name: 'Open warehouse for Andy' })
     const target = await crates.boundingBox()
     assert.ok(target.width >= 44 && target.height >= 44)
     await crates.tap()
     await p.getByText('No goods stored yet.').waitFor()
+    assert.ok(await p.locator('.ledger-brand').evaluate(el =>
+      el.scrollWidth <= el.clientWidth && el.offsetHeight < 30))
     await p.getByRole('button', { name: 'Close' }).tap()
     const card = p.locator('.goods-card').last()
     const label = await card.locator('img').getAttribute('alt')
@@ -105,9 +113,23 @@ try {
     await card.scrollIntoViewIfNeeded()
     if (browser.browserType() === chromium) {
       const session = await p.context().newCDPSession(p)
+      // The assignment adds a row when the shortest phone is an official.
+      // Measure where Close appears so the hold starts and ends over it for either role.
+      let closeTarget
+      if (i === 0) {
+        await card.press('Enter')
+        const close = zoom.locator('button')
+        await close.waitFor()
+        closeTarget = await close.boundingBox()
+        await close.tap()
+        await zoom.waitFor({ state: 'hidden' })
+        await p.evaluate(() => window.scrollTo(0, 0))
+      }
       const box = await card.boundingBox()
-      // On the shortest screen release over the newly opened Close button.
-      const touchPoints = [{ x: box.x + box.width / 2, y: box.y + box.height * (i === 0 ? 0.8 : 0.5) }]
+      const top = closeTarget ? Math.max(box.y, closeTarget.y) : box.y
+      const bottom = closeTarget ? Math.min(box.y + box.height, closeTarget.y + closeTarget.height) : box.y + box.height
+      assert.ok(bottom > top, JSON.stringify({ box, closeTarget }))
+      const touchPoints = [{ x: box.x + box.width / 2, y: (top + bottom) / 2 }]
       await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints })
       await zoom.waitFor()
       if (i === 0) {

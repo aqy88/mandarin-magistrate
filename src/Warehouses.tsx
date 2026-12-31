@@ -2,19 +2,8 @@ import { useState } from 'react'
 import { Stack, Stock } from './StockCards'
 import type { PhoneView } from './phone'
 import type { RoomView } from './room'
+import { image } from './cardArt'
 import './warehouses.css'
-
-function CratesIcon() {
-  return (
-    <svg viewBox="0 0 36 32" fill="none" stroke="currentColor" strokeWidth="2"
-      strokeLinejoin="round" strokeLinecap="round" aria-hidden="true" focusable="false">
-      <rect x="11" y="2" width="14" height="12" rx="1" />
-      <rect x="2" y="18" width="14" height="12" rx="1" />
-      <rect x="20" y="18" width="14" height="12" rx="1" />
-      <path d="M12 3l12 10m0-10L12 13M3 19l12 10m0-10L3 29m18-10 12 10m0-10L21 29" />
-    </svg>
-  )
-}
 
 export function Warehouses({ room, view, close }: { room: RoomView; view: PhoneView; close: () => void }) {
   const [seat, setSeat] = useState<number>()
@@ -33,12 +22,13 @@ export function Warehouses({ room, view, close }: { room: RoomView; view: PhoneV
               <strong>{silver(p.id)} silver</strong>
               <button className="warehouse-link" aria-label={'Open warehouse for ' + p.name}
                 title={'Open warehouse for ' + p.name} onClick={() => setSeat(i)}>
-                <CratesIcon />
+                <img src={image('crates')} alt="" draggable={false} />
               </button>
             </li>
           ))}
         </ul>
       ) : <>
+        <div className="ledger-brand">Canton <i aria-hidden="true">◆</i> Customs</div>
         <div className="ledger-nav">
           <button aria-label="Previous warehouse" onClick={() => setSeat((seat + players.length - 1) % players.length)}>‹</button>
           <div aria-live="polite">

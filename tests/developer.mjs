@@ -157,7 +157,14 @@ try {
       const inventory = page.locator('.ledger-page')
       assert.equal(await page.locator('.ledger-nav p').textContent(), '50 silver')
       assert.deepEqual(await inventory.locator('h3').allTextContents(), ['Face up', 'Face down'])
-      assert.equal(await page.locator('.ledger-brand, .ledger-notes').count(), 0)
+      assert.equal(await page.locator('.ledger-notes').count(), 0)
+      assert.equal(await page.locator('.ledger-brand').textContent(), 'Canton ◆ Customs')
+      const fonts = await page.locator('.ledger-brand, .ledger-nav h2, .ledger h3').evaluateAll(nodes =>
+        nodes.map(el => getComputedStyle(el).fontFamily))
+      assert.equal(new Set(fonts).size, 1)
+      const finishes = await page.locator('.ledger-actions button').evaluateAll(buttons =>
+        buttons.map(el => [getComputedStyle(el).backgroundColor, getComputedStyle(el).boxShadow]))
+      assert.deepEqual(finishes[0], finishes[1])
       assert.equal(await inventory.evaluate(el => getComputedStyle(el).backgroundImage), 'none')
       assert.equal(await inventory.locator('.stock-card img').count(), 9)
       assert.equal(await inventory.locator('b').first().innerText(), '×12')
