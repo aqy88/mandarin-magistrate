@@ -1,6 +1,8 @@
 # Mandarin Magistrate
 
-## M09 · Single Magistrate schedule
+## M10 · Six-player schedule
+
+[Run the M10 test plan](docs/M10-test-plan.md) to verify both officials and their merchant assignments.
 
 [Run the M09 test plan](docs/M09-test-plan.md) to check the three rotations, merchant assignments and repeatable resets.
 

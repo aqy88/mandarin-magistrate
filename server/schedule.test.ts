@@ -57,6 +57,46 @@ it('preserves the schedule and public seat order across a repeated Start', () =>
   expect(room).not.toHaveProperty('schedule')
 })
 
-it('leaves six seats for paired scheduling', () => {
-  expect(scheduleOfficials(['A', 'B', 'C', 'D', 'E', 'F'])).toBeUndefined()
+it('matches all nine section 3 pairs for developer seed 42', () => {
+  const control = createDeveloperRoom()
+  for (let run = 0; run < 2; run++) {
+    control({ type: 'reset', capacity: 6 })
+    const view = control({ type: 'start' })
+    if ('error' in view) throw new Error(view.error)
+    const names = new Map(view.room.players.map(p => [p.id, p.name]))
+    const letters = ['Alex', 'Sam', 'Lily', 'Mei', 'Andy', 'Lin']
+    const seat = (id: string) => 'ABCDEF'[letters.indexOf(names.get(id)!)]
+    expect(view.schedule!.map(row => row.assignments.map(a =>
+      [a.magistrate, ...a.merchants].map(seat).join('')).join(' '))).toEqual([
+      'ADF BCE', 'CAE DBF', 'EBD FAC',
+      'CDF ABE', 'DAC FBE', 'BDF EAC',
+      'ACF DBE', 'FCD BAE', 'EDF CAB',
+    ])
+  }
+})
+
+it.each([0, 1, 42, 1234, 9999])('balances partners, merchants and both offices for seed %i', seed => {
+  const ids = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6']
+  const rounds = scheduleOfficials(ids, seed)
+  expect(rounds).toHaveLength(9)
+  rounds.forEach(({ assignments, round, rotation }, i) => {
+    expect(round).toBe(i + 1)
+    expect(rotation).toBe(Math.floor(i / 3) + 1)
+    expect(assignments.map(a => a.role)).toEqual(['Magistrate', 'Sub-Magistrate'])
+    expect(assignments.flatMap(a => [a.magistrate, ...a.merchants]).sort()).toEqual(ids)
+    for (const a of assignments) expect(a.merchants).toHaveLength(2)
+  })
+  for (const id of ids) {
+    const turns = rounds.filter(r => r.assignments.some(a => a.magistrate === id))
+    expect(turns.map(t => t.rotation)).toEqual([1, 2, 3])
+    const mine = turns.map(t => t.assignments.find(a => a.magistrate === id)!)
+    expect(new Set(mine.map(a => a.role)).size).toBe(2)
+    expect(new Set(turns.map(t => t.assignments.find(a => a.magistrate !== id)!.magistrate)).size).toBe(3)
+    const merchants = mine.flatMap(a => a.merchants)
+    expect(new Set(merchants.slice(0, 4)).size).toBe(4)
+    expect(new Set(merchants).size).toBe(5)
+    const inspectors = rounds.flatMap(r => r.assignments.filter(a => a.merchants.includes(id)).map(a => a.magistrate))
+    expect(new Set(inspectors).size).toBe(5)
+    for (let i = 1; i < turns.length; i++) expect(turns[i].round - turns[i - 1].round).toBeGreaterThan(1)
+  }
 })

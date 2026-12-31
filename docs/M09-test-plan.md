@@ -20,7 +20,7 @@ The developer room uses seed 42 for seat order. Each sequence below repeats unch
 4. Select **Lin** under **View as**. Verify the three highlighted rounds against the table. Pause, switch to another player and resume. Only the highlighted turns and selected player's summary should change.
 5. Press **Reset**. The schedule should disappear. Start again and verify that all assignments match the earlier run.
 6. Repeat for **4** and **5** seats using the expected results above. In round 1, Mei handles everyone else.
-7. Start with **6** seats. Expect a notice about M10. No single-official schedule should appear.
+7. Start with **6** seats. Expect the [M10 paired schedule](M10-test-plan.md) with two officials per round.
 8. In a regular lobby at the root URL, start a full table. Verify that the developer inspector is absent. Live games shuffle independently, so matching the sample order is unnecessary.
 
 M09 generates the schedule at Start. It does not advance rounds, deal cards or increment completed service counts.

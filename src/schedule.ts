@@ -1,4 +1,5 @@
 export type Assignment = {
+  role: 'Magistrate' | 'Sub-Magistrate'
   magistrate: string
   merchants: string[]
 }
