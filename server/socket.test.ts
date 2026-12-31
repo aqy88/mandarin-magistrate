@@ -477,10 +477,11 @@ it('restores an unpaid fine and settles it once from the debtor’s new socket',
   const recipient = await delivered
   expect(recipient.warehouses[official].faceUp).toEqual(['silk'])
   expect(recipient.balances[official].silver).toBe(51)
-  const handoff = nextPhone(fresh)
+  expect(recipient.claims?.find(c => c.playerId === crate.merchantId)?.complete).toBe(true)
+  const summary = nextPhone(fresh)
   expect(await pay(fresh)).toEqual({})
-  const final = await handoff
-  expect(final.inspection).toEqual({ state: 'returning' })
+  const final = await summary
+  expect(final.inspection).toMatchObject({ state: 'returned', remaining: 1 })
   expect(final.warehouses[official].faceUp).toEqual(['silk'])
   expect(final.warehouses[payer].faceUp).toEqual([])
   expect(final.balances).toEqual(debt.balances)

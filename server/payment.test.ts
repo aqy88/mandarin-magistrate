@@ -43,7 +43,7 @@ const scenarios = [
 
 it.each(tableSizes)('settles goods and silver once in every debt sample at %i seats', capacity => {
   for (const { sample, goods, silver, value, forgiven } of scenarios) {
-    const { table, crate, view, merchant, payer, recipient, next, confirm, pay } = setup(sample, capacity)
+    const { table, crate, view, merchant, inspector, payer, recipient, next, confirm, pay } = setup(sample, capacity)
     const before = view(payer)
     const stock = before.warehouses[payer]
     const discard = table.deal!.discard
@@ -64,12 +64,15 @@ it.each(tableSizes)('settles goods and silver once in every debt sample at %i se
     next()
     expect(view(payer)).toEqual(pending)
     expect(pay(offer)).not.toHaveProperty('error')
-    expect(view(merchant).inspection).toEqual({ state: 'returning' })
+    const compensation = sample === 'official'
+    const complete = () => view(inspector).claims?.find(c => c.playerId === crate.merchantId)?.complete
+    expect(complete()).toBe(!compensation)
+    expect(view(merchant).inspection?.state).toBe(compensation ? 'returning' : 'returned')
     expect(view(payer).warehouses[payer]).toMatchObject({ faceUp: [], hiddenCount: 0 })
     expect(view(payer).balances).toEqual(pending.balances)
-    confirm()
+    if (compensation) confirm()
+    expect(complete()).toBe(true)
     const returned = view(merchant)
-    const compensation = sample === 'official'
     expect(returned.inspection).toMatchObject({
       state: 'returned', payment: { kind: compensation ? 'compensation' : 'fine', silver, goodsValue: value, forgiven },
       highlights: compensation ? { faceUp: ['tea', 'tea', 'tea', 'camphor'], faceDown: ['salt'] }
@@ -107,7 +110,7 @@ it('rejects forged, incomplete, stale and out-of-order payments without changing
   expect(view(5).inspection).toBeUndefined()
   expect(view(5).warehouses[payer].ownHidden).toBeUndefined()
   expect(pay(['silk', 'salt'])).not.toHaveProperty('error')
-  expect(view(4).inspection).toEqual({ state: 'busy' })
+  expect(view(4).inspection).toEqual({ state: 'available' })
   expect(view(5).warehouses[inspector]).toMatchObject({ faceUp: ['silk'], hiddenCount: 1 })
   expect(view(5).warehouses[inspector].ownHidden).toBeUndefined()
 })

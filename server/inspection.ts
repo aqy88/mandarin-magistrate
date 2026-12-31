@@ -146,6 +146,8 @@ export function confirmPayment(game: Game, seatId: string, request: PaymentReque
   payer.warehouse.faceDown = faceDown.filter(c => !moved.includes(c))
   deposit(recipient, moved)
   record.payment = { ...payment, state: 'paid', goodsValue: quote.value, cardIds: moved.map(c => c.id) }
+  // A merchant confirming their own payment has already taken the phone back.
+  if (seatId === request.merchantId) record.returnedAt = Date.now()
   return { changed: true }
 }
 

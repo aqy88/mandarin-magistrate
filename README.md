@@ -100,9 +100,11 @@ Merchants select one to six cards from their refreshed hand and choose a legal l
 
 **Take a Look-see** reveals the packed cards on that merchant’s phone. Ship backs fly in and turn over individually. The parchment verdict shows the amount owed. An honest crate earns compensation for every card. Otherwise the merchant owes a fine for mismatches alone. Matching cards enter the warehouse face up and every mismatch goes to the discard pile. **Back** lets you enlarge any original card and check the ledger. **View Result** reopens the verdict. Reduce Motion, a live refresh or reopening a preview skips straight to the result.
 
-**Next** settles the inspection once. The assigned official pays an honest merchant or collects the fine for a mismatch. With enough silver, payment goes straight to the phone return prompt. The official stays busy until **Confirm** stamps the crate and opens the warehouse. Refreshing restores the current step. If silver runs out, the payer selects goods on their own phone. Use legal goods first, including newly cleared goods, then contraband. **Confirm Payment** transfers the chosen cards once. Overpayment earns no change. Any balance left after all assets are gone is forgiven.
+**Next** settles the inspection once. The assigned official pays an honest merchant or collects the fine for a mismatch. With enough silver, payment goes straight to the phone return prompt. The official stays busy until **Confirm** stamps the crate and opens the warehouse. Refreshing restores the current step. If silver runs out, the payer selects goods on their own phone. Use legal goods first, including newly cleared goods, then contraband. **Confirm Payment** transfers the chosen cards once. The recipient keeps their full value and gives no change. Any balance left after all assets are gone is forgiven.
 
-The merchant’s return summary shows the change in coins, goods value and any amount forgiven. The line stays through the summary and is absent from Trade Ledger warehouses. Only cards still present get NEW badges, including incoming compensation.
+When the merchant confirms their own fine, the phone is already back in their hands. **Confirm Payment** stamps the crate, frees the official and opens the warehouse in one step. If the official pays compensation on their own phone, the merchant’s phone still shows the return prompt.
+
+The first ruled entry in the merchant’s return summary shows the change in coins, goods value and any amount forgiven. The line stays through the summary and is absent from Trade Ledger warehouses. Only cards still present get NEW badges, including incoming compensation.
 
 **Bribe** still stops at **Decision Recorded**. Round transitions come in M22.
 

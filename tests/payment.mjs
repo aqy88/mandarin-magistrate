@@ -25,8 +25,8 @@ try {
   for (const [sample, line] of [
     ['cleared', 'Fine · −4 in goods'],
     ['mixed', 'Fine · −2 silver · −10 in goods'],
-    ['short', 'Fine · −2 silver · −4 in goods · 6 forgiven'],
-    ['empty', 'Fine · 12 forgiven'],
+    ['short', 'Fine · −2 silver · −4 in goods · 6 silver forgiven'],
+    ['empty', 'Fine · 12 silver forgiven'],
     ['official', 'Compensation · +1 silver · +9 in goods'],
   ]) {
     await tap('Reset')
@@ -58,12 +58,14 @@ try {
       await tap('Add Tea')
       assert.ok(await button('Add Tea').isDisabled())
     } else if (sample === 'empty') {
-      await page.getByText('12 silver will be forgiven.').waitFor()
+      assert.equal(await page.locator('.ledger-page .payment-notice').textContent(),
+        'Insufficient funds! Remaining 12 silver penalty forgiven.')
     } else {
       const good = official ? 'Camphor' : 'Silk'
       await tap('Add ' + good)
       if (sample === 'short') {
-        await page.getByText('6 silver will be forgiven.').waitFor()
+        assert.equal(await page.locator('.payment-notice').textContent(),
+          'Insufficient funds! Remaining 6 silver penalty forgiven.')
       } else {
         assert.ok(await pay.isDisabled())
         await tap('Add Salt')
@@ -74,7 +76,10 @@ try {
         assert.equal(await page.locator('.payment-totals b').first().textContent(), '0 silver')
         await tap('Add ' + good)
         await tap('Add Salt')
-        if (official) await page.getByText('Over by 4 silver. No change given.').waitFor()
+        if (official) {
+          assert.equal(await page.locator('.payment-notice').textContent(),
+            'Overpayment of 4 silver Andy keeps goods worth 9 silver. You get no change.')
+        } else assert.equal(await page.locator('.payment-notice').count(), 0)
       }
     }
     assert.ok(await pay.isEnabled())
@@ -85,11 +90,13 @@ try {
     if (official) {
       await page.locator('.assignment').waitFor()
       await switchTo(0)
+      await page.locator('.crate-return[open]').waitFor()
+      await tap('Confirm')
     }
-    await tap('Confirm')
     const summary = page.locator('.warehouse-summary')
     await summary.waitFor()
-    assert.equal(await summary.locator('.payment-line').textContent(), line)
+    assert.equal(await page.locator('.crate-return').count(), 0)
+    assert.equal((await summary.locator('.ledger-page .payment-line span').allTextContents()).join(' · '), line)
     assert.deepEqual(await summary.locator('.stock-new').allTextContents(), official ? ['3 NEW', '1 NEW', '1 NEW'] : [])
     assert.equal(await page.locator('.purse strong').textContent(), official ? '51 silver' : '0 silver')
     await tap('Trade Ledger')

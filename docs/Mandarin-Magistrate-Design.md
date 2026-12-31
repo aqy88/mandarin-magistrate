@@ -163,7 +163,7 @@ Admit matching cards and discard every mismatch. The merchant owes penalties on 
 
 1. Deduct available silver first. If it covers the debt, transfer it once and skip manual settlement.
 2. Otherwise the debtor selects legal goods on their own phone, including newly admitted matching goods. Display the original amount, silver applied, remaining debt, eligible goods, selected value and outstanding balance. The other party waits.
-3. Exhaust legal goods before revealing and surrendering contraband. Give no change and forgive any shortfall after exhausting all assets. **Confirm Payment** transfers the goods using normal warehouse orientation.
+3. Exhaust legal goods before revealing and surrendering contraband. Before confirmation, show any excess and explain that the recipient keeps the full value of the goods without giving change. If every asset is exhausted, show the amount forgiven in place of the outstanding balance. For an empty warehouse, put this notice in the ruled goods area. **Confirm Payment** transfers the goods using normal warehouse orientation.
 
 **Example** — A merchant with no silver or stored goods declares three Tea. Two Tea match and one Salt is confiscated. The two newly cleared Tea, worth 2 each, can pay the entire 4-silver fine.
 
@@ -175,7 +175,11 @@ Update **Total Bribe Value** as silver plus printed goods values. Tap it for an 
 
 ### Return and completion
 
-After Pass or final settlement, dim the background and show “Please hand the crate (phone) back to Andy!” with the actual merchant’s name. **Confirm** marks the crate complete, releases its official and displays the merchant’s warehouse with silver, Trade Ledger and the remaining inspection count. No receipt. Keep each total count above the card. Below it, mark only the arrivals, including incoming payments, in white on shimmering gold for the full summary. Four Tea plus two more shows **×6** and **2 NEW**. Respect Reduce Motion. Advance automatically once every crate, payment and return is complete.
+When the merchant confirms payment of their own fine, the phone is already back. **Confirm Payment** completes the crate, releases its official and opens the warehouse immediately.
+
+Otherwise, after Pass or final settlement, dim the background and show “Please hand the crate (phone) back to Andy!” with the actual merchant’s name. **Confirm** marks the crate complete, releases its official and displays the merchant’s warehouse with silver, Trade Ledger and the remaining inspection count.
+
+On the warehouse summary, show the fine or compensation on the first ruled line above the goods. Show actual silver paid or received, goods value and any amount forgiven. Omit the entry from Trade Ledger. Keep each total count above the card. Below it, mark only the arrivals, including incoming payments, in white on shimmering gold for the full summary. Four Tea plus two more shows **×6** and **2 NEW**. Respect Reduce Motion. Advance automatically once every crate, payment and return is complete.
 
 ## 6. Gunboats and final scoring
 
@@ -229,7 +233,7 @@ The lobby gives the group one place to gather and start. Once play starts, one s
 
 ### One decision at a time per official
 
-For each crate, store the assigned official, the accepted decision if any, its result, any outstanding settlement and the return confirmation. A confirmed return is the only completion signal for the overview. Derive official availability from unresolved decisions. Opening a dialog, negotiating and watching an animation leave game state unchanged.
+For each crate, store the assigned official, the accepted decision if any, its result, any outstanding settlement and the return confirmation. The overview uses the recorded return as its completion signal. Record it either on handoff confirmation or as part of the merchant’s own fine payment. Derive official availability from unresolved decisions. Opening a dialog, negotiating and watching an animation leave game state unchanged.
 
 Process decisions in order within each game. Check the seat, round, phase and affected crate before accepting an action. Reject stale decisions. If the same confirmation arrives twice, return the already recorded result. Resolve a payment and its card movements together before publishing updated views.
 

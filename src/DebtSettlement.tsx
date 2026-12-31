@@ -44,6 +44,18 @@ export function DebtSettlement({ debt, view, blocked, name, onPhase }: Props) {
   const quote = quotePayment(stock, selected, due)!
   const hasHidden = goods.some(g => g.category === 'contraband' && held.has(g.id))
   const extra = quote.value - due
+  const recipient = name(fine ? inspectorId : merchantId)
+  const notice = quote.forgiven ? (
+    <div className="payment-notice" role="status">
+      <strong>Insufficient funds!</strong>{' '}
+      Remaining {quote.forgiven} silver {fine ? 'penalty' : 'compensation'} forgiven.
+    </div>
+  ) : extra > 0 ? (
+    <div className="payment-notice" role="status">
+      <strong>Overpayment of {extra} silver</strong>{' '}
+      <bdi>{recipient}</bdi> keeps goods worth {quote.value} silver. You get no change.
+    </div>
+  ) : null
   function remove(id: GoodId) {
     const index = selected.lastIndexOf(id)
     // Undoing a legal good also undoes any contraband that depended on it.
@@ -55,14 +67,14 @@ export function DebtSettlement({ debt, view, blocked, name, onPhase }: Props) {
   return (
     <article className="payment-panel payment-form ledger">
       <h2>{fine ? 'Pay Fine' : 'Pay Compensation'}</h2>
-      <p>To <bdi>{name(fine ? inspectorId : merchantId)}</bdi></p>
+      <p>To <bdi>{recipient}</bdi></p>
       <div className="debt-amounts">
         <span>Owed<b>{amount} silver</b></span>
         <span>Applied<b>{silver} silver</b></span>
         <span>Due<b>{due} silver</b></span>
       </div>
       <div className="ledger-page" role="region" aria-label="Payment goods" tabIndex={0}>
-        {!stock.length && <p className="ledger-empty">No goods available.</p>}
+        {!stock.length && notice}
         {goods.map(({ id, name, value, category }) => {
           const count = held.get(id)
           if (!count || (category === 'contraband' && !quote.showContraband)) return null
@@ -79,14 +91,13 @@ export function DebtSettlement({ debt, view, blocked, name, onPhase }: Props) {
           </div>
         })}
       </div>
-      <div className="payment-totals" aria-live="polite">
+      {stock.length > 0 && <div className="payment-totals" aria-live="polite">
         <p>Selected <b>{quote.value} silver</b></p>
-        <p>Outstanding <b>{quote.outstanding} silver</b></p>
-        {quote.forgiven ? <small>{quote.forgiven} silver will be forgiven.</small>
-          : extra > 0 ? <small>Over by {extra} silver. No change given.</small>
-          : !quote.canPay && hasHidden && <small>{quote.showContraband
-            ? 'Select contraband for the balance.' : 'Use all legal goods before contraband.'}</small>}
-      </div>
+        {!notice && <p>Outstanding <b>{quote.outstanding} silver</b></p>}
+        {!quote.canPay && hasHidden && <small>{quote.showContraband
+          ? 'Select contraband for the balance.' : 'Use all legal goods before contraband.'}</small>}
+      </div>}
+      {stock.length > 0 && notice}
       <button disabled={blocked || !quote.canPay} onClick={() => onPhase({
         type: 'pay', gameId: view.gameId, round: view.round, merchantId, inspectorId, goods: selected,
       })}>Confirm Payment</button>

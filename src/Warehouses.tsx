@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Stack, Stock } from './StockCards'
 import type { PhoneView, WarehouseView, WarehouseSummary } from './phone'
 import type { RoomView } from './room'
@@ -54,13 +54,15 @@ export function Warehouses({ room, view, close }: { room: RoomView; view: PhoneV
   )
 }
 
-export function WarehouseInventory({ stock, highlights }: {
+export function WarehouseInventory({ stock, highlights, children }: {
+  children?: ReactNode
   stock: WarehouseView
   highlights?: WarehouseSummary['highlights']
 }) {
   const { faceUp, faceDown } = warehouseValues(stock)
   return (
     <div className="ledger-page" role="region" aria-label="Warehouse inventory" tabIndex={0}>
+      {children}
       {!stock.faceUp.length && !stock.hiddenCount && <p className="ledger-empty">No goods stored yet.</p>}
       {stock.faceUp.length > 0 && <>
         <h3>Face up <span>({faceUp} silver)</span></h3>

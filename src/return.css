@@ -50,10 +50,20 @@
   .warehouse-summary h3 { margin: 6px 0 14px; }
 }
 .warehouse-summary .payment-line {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 6px;
+  padding: 0 6px 0 7%;
   color: #8d2415;
-  font-size: clamp(18px, 5.2vw, 22px);
-  text-wrap: balance;
-  font-variant-numeric: lining-nums;
+  font-size: clamp(18px, 5.4vw, 22px);
+  line-height: 30px;
+  text-align: right;
 }
-.payment-line span { white-space: nowrap; }
+.payment-kind { display: flex; align-items: baseline; gap: 6px; }
+.payment-kind::after { content: ""; flex: 1; border-bottom: 2px dotted #9b7656a0; }
+.payment-details { grid-column: 1 / -1; }
 .warehouse-summary .payment-line[data-kind=compensation] { color: #185945; }
+.warehouse-summary .ledger-page:has(.payment-line + .ledger-empty) {
+  grid-template-rows: auto 1fr;
+  justify-items: stretch;
+}

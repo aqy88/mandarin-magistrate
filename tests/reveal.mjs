@@ -155,16 +155,16 @@ try {
     assert.deepEqual(await page.locator('.warehouse-summary .stock-new').allTextContents(),
       id === 'none' ? [] : [id === 'honest' ? '3 NEW' : '2 NEW'])
     await tap('Trade Ledger')
-    const line = page.locator('.warehouse-summary .payment-line')
-    const label = id === 'honest' ? 'Compensation · +6 silver' : 'Fine · −' + amount + ' silver'
-    assert.equal(await line.textContent(), label)
+    const line = page.locator('.warehouse-summary .ledger-page > .payment-line:first-child span')
+    const label = id === 'honest' ? ['Compensation', '+6 silver'] : ['Fine', '−' + amount + ' silver']
+    assert.deepEqual(await line.allTextContents(), label)
     const coins = await page.locator('.ledger-list strong span:first-child').allTextContents()
     assert.deepEqual(coins, [50 + delta, 50, 50, 50 - delta, 50, 50].map(n => n + ' silver (coins)'))
     await tap('Open warehouse for Andy')
     await page.locator('dialog .ledger-nav').waitFor()
     assert.equal(await page.locator('dialog .payment-line').count(), 0)
     await tap('Close')
-    assert.equal(await line.textContent(), label)
+    assert.deepEqual(await line.allTextContents(), label)
     await tap('Back to developer room')
   }
   console.log('Passed: timing, layout, verdicts, review, Reduce Motion, payment in both directions and warehouse return.')

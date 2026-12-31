@@ -430,11 +430,11 @@ try {
   await inspected.getByText('2 inspections remaining').waitFor()
   await sibling.locator('.inspection-actions button:enabled').first().waitFor()
   for (const p of inspectorsAtTable) assert.equal(await p.locator('.inspection-mark img').count(), 2)
-  const line = honest ? 'Compensation · +2 silver' : 'Fine · −' + Math.abs(delta) + ' silver'
-  assert.equal(await inspected.locator('.payment-line').textContent(), line)
+  const line = honest ? ['Compensation', '+2 silver'] : ['Fine', '−' + Math.abs(delta) + ' silver']
+  assert.deepEqual(await inspected.locator('.ledger-page .payment-line span').allTextContents(), line)
   await inspected.reload()
   await inspected.getByText('2 inspections remaining').waitFor()
-  assert.equal(await inspected.locator('.payment-line').textContent(), line)
+  assert.deepEqual(await inspected.locator('.ledger-page .payment-line span').allTextContents(), line)
   await checkCoins()
   console.log('Passed: six phones, exchanges, claims, concurrent officials, payment, handoff and reload.')
 } finally {

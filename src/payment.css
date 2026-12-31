@@ -34,8 +34,25 @@
 .payment-form button:disabled { opacity: .62; }
 .payment-totals p { display: flex; justify-content: space-between; }
 .payment-totals small { display: block; font-size: 18px; margin-top: 6px; }
+.payment-notice {
+  font-size: clamp(19px, 5.3vw, 22px);
+  text-wrap: balance;
+  line-height: 1.14;
+  padding-top: 8px;
+  border-top: 1px solid #ad774a;
+}
+.payment-notice strong {
+  display: block;
+  color: #8a2818;
+  font-size: 1.22em;
+  margin-bottom: 4px;
+}
+.payment-form .ledger-page:has(.payment-notice) { display: grid; place-items: center; min-height: 150px; }
+.ledger-page .payment-notice { border: 0; padding: 14px; }
 @media (max-height: 700px), (max-width: 350px) {
   .phone .payment-form { padding: 16px; gap: 8px; font-size: 18px; }
+  .payment-form:has(.payment-notice) { max-height: max(445px, 100svh - 140px); }
+  .payment-notice { font-size: 19px; padding-top: 5px; }
   .payment-good { gap: 5px; grid-template-columns: 44px 1fr auto; padding: 13px 0 5px; }
   .payment-good small { font-size: 16px; }
   .quantity { grid-template-columns: 44px 24px 44px; }
