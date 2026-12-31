@@ -60,6 +60,26 @@ it.each(tableSizes)('stocks repeatable warehouses without leaking hidden identit
   expect(control({ type: 'start' })).toHaveProperty('deal.draw', draw)
 })
 
+it.each([1, 2, 3, 4, 5, 6])('packs %i real cards for the first inspection sample merchant', crateSize => {
+  const control = createDeveloperRoom()
+  control({ type: 'reset', capacity: 6 })
+  const sample = control({ type: 'sampleInspection', crateSize })
+  if ('error' in sample) throw new Error(sample.error)
+  const { hand, ownDeclaration, phase } = sample.phone!
+  expect(phase).toBe('Inspection')
+  expect(hand).toHaveLength(6)
+  expect(ownDeclaration).toEqual({ good: 'tea', cardIds: hand.slice(0, crateSize).map(c => c.id) })
+  expect(control({ type: 'view', seat: 1 })).toHaveProperty('phone.ownDeclaration.cardIds.length', 1)
+})
+
+it('rejects an invalid inspection sample size before starting the game', () => {
+  const control = createDeveloperRoom()
+  for (const crateSize of [0, 7, 2.5]) {
+    expect(control({ type: 'sampleInspection', crateSize })).toHaveProperty('error')
+  }
+  expect(control({ type: 'sampleInspection' })).toHaveProperty('phone.ownDeclaration.cardIds.length', 6)
+})
+
 it.each(tableSizes)('passes every sample crate and updates all summaries at %i seats', capacity => {
   const control = createDeveloperRoom()
   control({ type: 'reset', capacity })

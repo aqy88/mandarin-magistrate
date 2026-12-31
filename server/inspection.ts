@@ -1,13 +1,16 @@
-import { goods } from '../src/goods.ts'
-import { decisions, type Decision, type InspectionRequest, type ReturnRequest } from '../src/phone.ts'
+import { goods, type GoodId } from '../src/goods.ts'
+import { decisions, type InspectionRequest, type ReturnRequest } from '../src/phone.ts'
+import type { Card } from './deck'
 import type { Game } from './game'
 
 // Keyed by the merchant's seat for this round. A decision alone never returns a crate.
 export type Inspection = {
   inspectorId: string
-  decision: Decision
   returnedAt?: number
-}
+} & (
+  | { decision: 'inspect'; cards: readonly GoodId[] }
+  | { decision: 'pass' | 'bribe' }
+)
 
 export function inspectorBusy(game: Game, inspectorId: string) {
   return Array.from(game.inspections.values()).some(record =>
@@ -45,27 +48,32 @@ export function decideInspection(game: Game, seatId: string, request: Inspection
   }
   // Keep the check and write synchronous. Both sockets use the same in-memory game.
   if (inspectorBusy(game, inspectorId)) return { error: 'Your inspector is handling another crate.' }
-  if (request.decision === 'pass' && !admitCrate(game, seatId)) {
+  const player = game.players.find(p => p.id === seatId)!
+  const { cardIds } = game.declarations.get(seatId)!
+  const packed = cardIds.map(id => player.hand.find(c => c.id === id)).filter(c => c !== undefined)
+  if (!packed.length || new Set(packed).size !== cardIds.length) {
     return { error: 'The packed cards do not match the locked crate.' }
   }
-  game.inspections.set(seatId, { inspectorId, decision: request.decision })
+  if (request.decision === 'inspect') {
+    // Snapshot just the faces in locked order. A retry or reconnect uses this
+    // same reveal, even once settlement starts moving the physical cards.
+    game.inspections.set(seatId, { inspectorId, decision: 'inspect', cards: packed.map(c => c.good) })
+  } else {
+    if (request.decision === 'pass') admitCrate(player, packed)
+    game.inspections.set(seatId, { inspectorId, decision: request.decision })
+  }
   return { changed: true }
 }
 
 // Packing reserves cards in the hand. Admission moves the actual cards, leaving
 // the original declaration as a read-only record for the overview and retries.
-function admitCrate(game: Game, seatId: string) {
-  const player = game.players.find(p => p.id === seatId)!
-  const { cardIds } = game.declarations.get(seatId)!
-  const packed = player.hand.filter(card => cardIds.includes(card.id))
-  if (!packed.length || packed.length !== cardIds.length) return false
-  player.hand = player.hand.filter(card => !cardIds.includes(card.id))
+function admitCrate(player: Game['players'][number], packed: Card[]) {
+  player.hand = player.hand.filter(card => !packed.includes(card))
   for (const card of packed) {
     const good = goods.find(g => g.id === card.good)!
     const side = good.category === 'legal' ? 'faceUp' : 'faceDown'
     player.warehouse[side].push(card)
   }
-  return true
 }
 
 export function confirmReturn(game: Game, seatId: string, request: ReturnRequest) {

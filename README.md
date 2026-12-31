@@ -2,9 +2,9 @@
 
 [Design v1.1](docs/Mandarin-Magistrate-Design.md) · [PDF](docs/Mandarin-Magistrate-Design.pdf) · [Milestone roadmap](docs/Mandarin-Magistrate-Roadmap.md)
 
-## Pass and phone return
+## Pass and inspection reveal
 
-[Run the M15 test plan](docs/M15-test-plan.md). In `/dev-room`, choose six seats and tap **Load inspection sample** → **Preview phone**. Pass Andy’s crate and confirm the phone return. Andy sees the whole shipment. Sam sees a completion stamp, three legal stacks and one card back in Andy’s warehouse.
+[Check M15 and M16 on one phone](docs/M16-test-plan.md). In `/dev-room`, choose six seats and tap **Load inspection sample** → **Preview phone**. Try **Pass** with Andy’s six Tea claim, then reset and try **Take a Look-see** on the same shipment. Change **Crate size** before loading to try one to six cards.
 
 Tap **Bonuses** beside the round number for **Canton Trade Honors**. The panel lists silver awards and tie rules for the goods in play. It stays available while the handoff scroll is visible and Trade Ledger is locked.
 
@@ -88,7 +88,9 @@ The server opens **Declaration Phase** automatically when all replacement hands 
 
 Merchants select one to six cards from their refreshed hand and choose a legal label. The count is automatic. **Confirm Declaration** locks the choice. The merchant’s phone shows their name, the declared card with its count, and their discards grouped by good. The packed cards stay private. When everyone confirms, the server opens **Inspection Phase** and sends all claims to the officials. Merchants see only their own claim and discards. On the merchant’s phone, Trade Ledger locks at confirmation. Pass, Take a Look-see and Bribe appear after all claims are in. Each official can handle one crate at a time. Live reconnects restore the same decisions.
 
-**Pass** deposits every packed card once. Legal goods go face up even when declared as a different type. Contraband stays face down. **Confirm** on the return prompt frees the official, stamps the declaration and opens the merchant’s warehouse with Trade Ledger available. New and increased stacks carry **NEW** for about four seconds. **Take a Look-see** and **Bribe** still stop at **Decision Recorded**. Round transitions come in M22.
+**Pass** deposits every packed card once. Legal goods go face up even when declared as a different type. Contraband stays face down. **Confirm** on the return prompt frees the official, stamps the declaration and opens the merchant’s warehouse with Trade Ledger available. New and increased stacks carry **NEW** for about four seconds.
+
+**Take a Look-see** reveals the packed cards on that merchant’s phone. Ship backs fly in and turn over individually. Tap any face to enlarge it after the reveal. Reduce Motion, a live refresh or reopening a preview goes straight to the open crate. The declaration remains visible underneath. M17 adds the verdict. Until settlement, that official stays busy and the box remains empty. **Bribe** still stops at **Decision Recorded**. Round transitions come in M22.
 
 Tap **Trade Ledger** below your silver balance. Each row shows the player’s name, balance and a red crate button that opens their warehouse. For populated examples in `/dev-room`, start the game, tap **Load sample warehouses**, then **Preview phone**. Compare Andy, Lin and Mei. This moves undealt cards into the test warehouses, preserving the opening hands. **Reset** clears the samples. Ordinary rooms start empty.
 
@@ -104,6 +106,8 @@ npm run test:reconnect
 npm run test:reconnect -- --webkit
 npm run test:developer
 npm run test:developer -- --webkit
+node tests/reveal.mjs
+node tests/reveal.mjs --webkit
 ```
 
 The test starts its own local server, uses isolated browser sessions, checks the gap between seat numbers and status dots, interrupts live connections and double-taps Start. To use an existing Chromium executable, set `CHROMIUM_PATH` to its full path.

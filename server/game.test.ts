@@ -314,7 +314,9 @@ it.each(tableSizes)('binds irreversible decisions to the assigned inspector and 
   expect(decideInspection(game, merchantId, { ...choice, decision: 'bribe' })).toHaveProperty('error')
   expect(decideInspection(game, peer, { ...choice, merchantId: peer })).toHaveProperty('error')
   expect(game).toEqual(locked)
-  expect(phoneView(game, merchantId).inspection).toEqual({ state: 'decided', decision: 'inspect' })
+  expect(phoneView(game, merchantId).inspection).toEqual({
+    state: 'revealed', cards: [phoneView(before, merchantId).hand[0].good],
+  })
   expect(phoneView(game, peer).inspection).toEqual({ state: 'busy' })
   expect(phoneView(game, first.magistrate).inspection).toBeUndefined()
   if (second) {
@@ -326,6 +328,39 @@ it.each(tableSizes)('binds irreversible decisions to the assigned inspector and 
     expect(phoneView(game, sibling).inspection).toEqual({ state: 'busy' })
   }
   expect(game.inspections.size).toBe(second ? 2 : 1)
+  expect({ ...game, inspections: before.inspections }).toEqual(before)
+  verifyGame(game)
+})
+
+it.each([1, 2, 3, 4, 5, 6])('reveals only the %i locked cards on the inspected merchant’s phone', count => {
+  const { game } = start(6)
+  const [first, second] = game.schedule[0].assignments
+  const [merchantId, peer] = first.merchants
+  const base = { gameId: game.id, round: game.round }
+  const merchants = [...first.merchants, ...second.merchants]
+  for (const id of merchants) confirmDiscard(game, id, { ...base, cardIds: [] })
+  const hand = phoneView(game, merchantId).hand
+  const cargo = hand.slice(-count)
+  for (const id of merchants) {
+    const cardIds = id === merchantId ? cargo.map(c => c.id).reverse() : [phoneView(game, id).hand[0].id]
+    expect(advanceDeclarations(game, id, { ...base, type: 'declare', good: 'tea', cardIds })).toEqual({ changed: true })
+  }
+  const before = structuredClone(game)
+  const request = { ...base, merchantId, inspectorId: first.magistrate, type: 'decide', decision: 'inspect' } as const
+  expect(decideInspection(game, merchantId, request)).toEqual({ changed: true })
+  const reveal = phoneView(game, merchantId).inspection
+  // The server stores the declaration in hand order irrespective of tap order.
+  const expected = { state: 'revealed', cards: cargo.map(c => c.good) }
+  expect(reveal).toEqual(expected)
+  if (reveal?.state === 'revealed') reveal.cards.pop()
+  expect(decideInspection(game, merchantId, request)).toEqual({ changed: false })
+  expect(phoneView(game, merchantId).inspection).toEqual(expected)
+  for (const { id } of game.players) {
+    if (id === merchantId) continue
+    const oldView = phoneView(before, id)
+    if (id === peer) oldView.inspection = { state: 'busy' }
+    expect(phoneView(game, id)).toEqual(oldView)
+  }
   expect({ ...game, inspections: before.inspections }).toEqual(before)
   verifyGame(game)
 })

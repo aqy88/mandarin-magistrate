@@ -19,7 +19,7 @@
 .developer select { display: block; width: 100%; margin-top: 4px; min-height: 42px;
   font: 600 16px system-ui; color: #402316; background: #fff2cd; border: 0; border-radius: 5px; padding: 6px; }
 .developer fieldset button { margin: 0; }
-.developer fieldset button:last-child { background: #123649; border: 1px solid #f4d399; box-shadow: none; }
+.developer fieldset .reset { background: #123649; border: 1px solid #f4d399; box-shadow: none; }
 .developer > p { font-size: 13px; margin: 12px 0 22px; }
 .developer section { position: relative; left: auto; bottom: auto; width: 100%; max-height: none; }
 

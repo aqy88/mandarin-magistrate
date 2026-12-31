@@ -16,11 +16,15 @@ export function DeveloperRoom() {
   const [pending, setPending] = useState(false)
   const [viewedDeals, setViewedDeals] = useState<string[]>([])
   const [preview, setPreview] = useState(false)
+  const [crateSize, setCrateSize] = useState(6)
   const [error, setError] = useState('')
 
   function send(action: DeveloperAction) {
     if (!socket.connected) return
-    if (action.type === 'reset') setViewedDeals([])
+    if (action.type === 'reset') {
+      setViewedDeals([])
+      setCrateSize(6)
+    }
     setPending(true)
     setError('')
     socket.timeout(5000).emit('control', action, (err, result) => {
@@ -81,11 +85,18 @@ export function DeveloperRoom() {
           </select>
         </label>
         <button onClick={() => send({ type: 'pause', paused: !paused })}>{paused ? 'Resume' : 'Pause'}</button>
-        <button onClick={() => send({ type: 'reset', capacity: room.capacity })}>Reset</button>
+        <button className="reset" onClick={() => send({ type: 'reset', capacity: room.capacity })}>Reset</button>
       </fieldset>
       <p>Changing the seat count resets this test table.</p>
-      {!view.phone && <button className="preview" disabled={pending || paused}
-        onClick={() => send({ type: 'sampleInspection' })}>Load inspection sample</button>}
+      {!view.phone && <fieldset className="preview" disabled={pending || paused}>
+        <label>Crate size
+          <select aria-label="Crate size" value={crateSize} onChange={event => setCrateSize(Number(event.target.value))}>
+            {[1, 2, 3, 4, 5, 6].map(size =>
+              <option key={size} value={size}>{size} {size === 1 ? 'card' : 'cards'}</option>)}
+          </select>
+        </label>
+        <button onClick={() => send({ type: 'sampleInspection', crateSize })}>Load inspection sample</button>
+      </fieldset>}
       {view.phone && <button className="preview" disabled={pending} onClick={() => setPreview(true)}>Preview phone</button>}
       {view.phone && <button className="preview" disabled={pending || stocked}
         onClick={() => send({ type: 'sampleWarehouses' })}>

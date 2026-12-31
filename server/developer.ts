@@ -68,7 +68,10 @@ function setup(capacity: TableSize) {
       return game ? inspectDeck(activeCards(game)) : preview
     },
   }
-  function sampleInspection() {
+  function sampleInspection(crateSize = 6) {
+    if (!Number.isInteger(crateSize) || crateSize < 1 || crateSize > 6) {
+      return { error: 'Choose a crate size from 1 to 6.' }
+    }
     const started = rooms.start(room)
     if ('error' in started) return started
     const game = rooms.gameFor(room)!
@@ -82,7 +85,7 @@ function setup(capacity: TableSize) {
     }
     for (const id of game.pendingRedraws) redrawLanded(game, id, round)
     for (const [i, player] of merchants.entries()) {
-      const cardIds = player.hand.slice(0, i ? 1 : 6).map(c => c.id)
+      const cardIds = player.hand.slice(0, i ? 1 : crateSize).map(c => c.id)
       const result = advanceDeclarations(game, player.id, {
         ...round, type: 'declare', cardIds, good: i ? 'silk' : 'tea',
       })
@@ -114,7 +117,7 @@ export function createDeveloperRoom() {
         break
       case 'sampleInspection': {
         if (view.paused || view.room.gameId) return { error: 'Reset the test table first.' }
-        const result = table.sampleInspection()
+        const result = table.sampleInspection(action.crateSize)
         if (result?.error) return { error: result.error }
         break
       }

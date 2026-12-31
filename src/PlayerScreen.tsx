@@ -30,7 +30,8 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
   const { inspection, inspectorId } = view
   const returned = inspection?.state === 'returned'
   const returning = inspection?.state === 'returning'
-  const ledgerLocked = !!view.ownDeclaration && view.inspection?.state !== 'decided'
+  const revealed = inspection?.state === 'revealed'
+  const ledgerLocked = !!view.ownDeclaration && !revealed && inspection?.state !== 'decided'
   const locked = view.ownDiscard !== undefined
   const selected = locked ? [] : draft
   const { grid, flight } = useRedraw(view, onLanded, previewArrival)
@@ -83,7 +84,7 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
         {!error && offline.length > 0 && <p className="notice" role="status">
           Offline · {offline.map(p => p.name).join(', ')}
         </p>}
-        {!returned && <div className="officials">
+        {!returned && !revealed && <div className="officials">
           {view.officials.map(official => {
             const self = official.id === view.playerId
             const assigned = view.inspectorId === official.id

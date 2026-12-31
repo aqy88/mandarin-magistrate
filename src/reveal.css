@@ -1,0 +1,127 @@
+.phone:has(.crate-reveal) { isolation: isolate; }
+.crate-reveal {
+  --fade: 300ms;
+  --flight: 350ms;
+  --flip: 450ms;
+  --first-flip: calc(var(--fade) + var(--count) * var(--flight) + 400ms);
+  --show-claim: calc(var(--first-flip) + var(--count) * var(--flip) + 1200ms);
+  --spacing: clamp(7px, 2.5vw, 12px);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: clamp(12px, 4svh, 38px);
+}
+/* A filtered copy of the harbor keeps the cards in color, even on WebKit
+   builds without backdrop-filter. */
+.phone:has(.crate-reveal)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: inherit;
+  filter: grayscale(1) brightness(.68);
+  pointer-events: none;
+}
+.phone:has(.crate-reveal[data-stage=loading])::before { opacity: 0; }
+.phone:has(.crate-reveal[data-stage=playing])::before { animation: crate-fade 300ms both; }
+.phone .crate-reveal h2 {
+  display: flex;
+  width: 94%;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-size: clamp(30px, 9.6vw, 44px);
+  text-shadow: 0 2px 5px #000;
+}
+.crate-reveal h2::before, .crate-reveal h2::after {
+  content: "";
+  flex: 1 0 20px;
+  height: 10px;
+  background: linear-gradient(90deg, transparent, #efc587) left center / calc(100% - 6px) 1px no-repeat,
+    linear-gradient(45deg, #ffdf99, #bf8644) right center / 10px 100% no-repeat;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, calc(100% - 10px) 50%, calc(100% - 5px) 0, 100% 50%,
+    calc(100% - 5px) 100%, calc(100% - 10px) 50%, calc(100% - 10px) 100%, 0 100%);
+}
+.crate-reveal h2::after { transform: scaleX(-1); }
+.reveal-grid {
+  --limit: min(290px, 43svh);
+  width: min(100%, calc(var(--columns) * (var(--limit) + var(--spacing)) - var(--spacing)));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--spacing);
+}
+.reveal-grid:has(:nth-child(4)) { --limit: max(90px, calc((100svh - 340px) / 2.8)); }
+.phone button.reveal-slot {
+  flex: none;
+  width: calc((100% + var(--spacing)) / var(--columns) - var(--spacing));
+  aspect-ratio: 5 / 7;
+  margin: 0;
+  border: 0;
+  border-radius: 6%;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  perspective: 800px;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.reveal-card, .reveal-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.reveal-card {
+  box-shadow: 0 4px 8px #0009, 0 12px 23px #0005;
+}
+/* Rotate one flat card. Explicitly switch its artwork edge-on so WebKit
+   never paints a mirrored front through a face-down card. */
+.reveal-back { transform: scaleX(-1); }
+.reveal-claim {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  margin: 0;
+  padding: 12px 28px;
+  color: #482416;
+  font-size: clamp(20px, 5.6vw, 24px);
+  border: 2px solid #58311c;
+  outline: 1px solid #e5b86f;
+  background: radial-gradient(ellipse, #fff2ce 30%, #ebc58c);
+  box-shadow: inset 0 0 0 3px #f6dbab, inset 0 0 0 4px #99572c, 0 5px 14px #0007;
+}
+.reveal-claim strong { font-size: 1.25em; color: #8d2112; }
+@media (max-height: 700px) {
+  .crate-reveal { gap: 12px; }
+  .reveal-claim { padding: 8px 18px; }
+}
+.crate-reveal[data-stage=loading] :is(.reveal-grid, .reveal-claim) { visibility: hidden; }
+.crate-reveal[data-stage=playing] .reveal-slot {
+  animation: crate-fly var(--flight) calc(var(--fade) + var(--index) * var(--flight)) both;
+}
+.crate-reveal[data-stage=playing] .reveal-card {
+  --turn-at: calc(var(--first-flip) + var(--index) * var(--flip));
+  animation: crate-turn var(--flip) ease-in-out var(--turn-at) both;
+}
+.crate-reveal[data-stage=playing] .reveal-card img {
+  animation: crate-fade 1ms linear calc(var(--turn-at) + var(--flip) / 2) both;
+}
+.crate-reveal[data-stage=playing] img.reveal-back { animation-direction: reverse; }
+.crate-reveal[data-stage=playing] .reveal-claim {
+  animation: crate-fade var(--fade) var(--show-claim) both;
+}
+@keyframes crate-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes crate-fly {
+  from { transform: translate3d(-110vw, -12px, 0) rotate(-9deg); }
+  83% { transform: translate3d(3px, 0, 0) rotate(.7deg); }
+  to { transform: none; }
+}
+@keyframes crate-turn {
+  from { transform: translateZ(0) rotateY(-180deg); }
+  50% { transform: translateZ(44px) rotateY(-90deg); box-shadow: 0 8px 21px #000b; }
+  to { transform: translateZ(0) rotateY(0); }
+}

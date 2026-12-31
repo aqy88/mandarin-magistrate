@@ -1,4 +1,6 @@
 import { useLayoutEffect, useState } from 'react'
+import { preload } from 'react-dom'
+import { CrateReveal } from './CrateReveal'
 import { image, countGoods } from './cardArt'
 import { copiesFor, goods, type GoodId } from './goods'
 import { Stack, Stock } from './StockCards'
@@ -28,6 +30,9 @@ function describeBatch(batch: GoodId[]) {
 const goodName = (id: GoodId) => goods.find(g => g.id === id)!.name
 
 export function Declaration({ room, view, blocked, onPhase, enlarge }: Props) {
+  // Only a local confirmation can start the animation. Restoring an inspected
+  // seat (including a developer preview) goes straight to its open crate.
+  const [revealRequested, setRevealRequested] = useState(false)
   const [packed, setPacked] = useState<string[]>([])
   const [label, setLabel] = useState<GoodId>()
   const { ownDeclaration, claims, discardReport, inspection, inspectorId } = view
@@ -36,13 +41,23 @@ export function Declaration({ room, view, blocked, onPhase, enlarge }: Props) {
   const name = (id: string) => room.players.find(p => p.id === id)!.name
 
   const inspecting = view.phase === 'Inspection'
-  const choice = inspection?.state === 'returning' || inspection?.state === 'returned' ? undefined : inspection
   const confirmed = !!ownDeclaration
   useLayoutEffect(() => {
     // On a short phone the packing controls can be a full screen below the claim.
     if (confirmed) window.scrollTo(0, 0)
   }, [confirmed])
 
+  if (inspection?.state === 'revealed' && ownDeclaration) {
+    return <CrateReveal cards={inspection.cards} declared={goodName(ownDeclaration.good)}
+      name={name(view.playerId)} animate={revealRequested} enlarge={enlarge} />
+  }
+
+  const choice = inspection?.state === 'available' || inspection?.state === 'busy' || inspection?.state === 'decided'
+    ? inspection : undefined
+  const waitingForDecision = !inspection || (choice && choice.state !== 'decided')
+  if (!official && waitingForDecision && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    preload(image('back'), { as: 'image' })
+  }
   if (!ownDeclaration && !official) {
     return (
       <div className="packing">
@@ -79,7 +94,7 @@ export function Declaration({ room, view, blocked, onPhase, enlarge }: Props) {
 
   return (
     <div className="declarations">
-      {ownDeclaration && (!inspection || inspection.state === 'available' || inspection.state === 'busy') && <p className="crate-notice">
+      {ownDeclaration && waitingForDecision && <p className="crate-notice">
         Place your crate (phone) down <span>for potential inspection!</span>
       </p>}
       {ownDeclaration && <div className="manifest personal">
@@ -91,10 +106,11 @@ export function Declaration({ room, view, blocked, onPhase, enlarge }: Props) {
           </div>
           {choice && inspectorId && <InspectionActions
             name={name(view.playerId)} inspector={name(inspectorId)} inspection={choice} blocked={blocked}
-            onConfirm={decision => onPhase({
-              type: 'decide', gameId: view.gameId, round: view.round,
-              merchantId: view.playerId, inspectorId, decision,
-            })} />}
+            onConfirm={decision => {
+              setRevealRequested(decision === 'inspect')
+              onPhase({ type: 'decide', gameId: view.gameId, round: view.round,
+                merchantId: view.playerId, inspectorId, decision })
+            }} />}
         </div>
         <h2 className="discard-heading">Discards</h2>
         {discarded.length
