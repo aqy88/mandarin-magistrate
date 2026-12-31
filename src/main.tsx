@@ -36,7 +36,7 @@ function LobbyScreen() {
             {joining ? (
               <>
                 <h2>Join a room</h2>
-                <label htmlFor="code">Room code</label>
+                <label htmlFor="code">Room Code</label>
                 <input id="code" placeholder="Six-character code" autoComplete="off"
                   required value={code} disabled={disabled} autoCapitalize="characters"
                   onChange={event => setCode(event.target.value.trim().toUpperCase())} />
@@ -63,7 +63,7 @@ function LobbyScreen() {
                 </div>
               </fieldset>
             )}
-            <label htmlFor="name">{joining ? 'Your name' : 'Host Name'}</label>
+            <label htmlFor="name">{joining ? 'Your Name' : 'Host Name'}</label>
             <input id="name" autoComplete="nickname" placeholder="Enter your name"
               required value={name} disabled={disabled}
               onChange={event => setName(event.target.value)} />

@@ -28,9 +28,8 @@ try {
   }
   await checkType(host, 'legend, .choices span, form input, form button, form > label')
   assert.equal(await host.locator('label[for=name]').textContent(), 'Host Name')
-  for (const label of ['form legend', 'label[for=name]']) {
-    assert.equal(await host.locator(label).evaluate(el => getComputedStyle(el).textAlign), 'center')
-  }
+  assert.equal(await host.locator('form legend').evaluate(el => getComputedStyle(el).textAlign), 'center')
+  assert.equal(await host.locator('label[for=name]').evaluate(el => getComputedStyle(el).textAlign), 'left')
   await host.getByRole('radio', { name: '6' }).tap()
   await host.getByLabel('Host Name').fill(names[0])
   await host.getByText('Create room', { exact: true }).tap()

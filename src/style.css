@@ -101,7 +101,6 @@ section::before {
 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 legend { padding: 4px 0 14px; font-size: clamp(24px, 7.6vw, 32px); }
 form > fieldset > legend { width: 100%; text-align: center; }
-form > fieldset + label { text-align: center; }
 .choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
 label { position: relative; }
 .choices input {
