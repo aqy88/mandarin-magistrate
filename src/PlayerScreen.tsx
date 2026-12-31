@@ -32,11 +32,13 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onExit }: 
   }
 
   const dialog = useRef<HTMLDialogElement>(null)
+  const pressedInDialog = useRef(false)
   const name = (id: string) => room.players.find(p => p.id === id)!.name
   const silver = (id: string) => view.balances.find(p => p.id === id)!.silver
   const offline = room.players.filter(p => !p.connected)
   const card = goods.find(g => g.id === detail)
   useEffect(() => {
+    pressedInDialog.current = false
     if (detail) dialog.current?.showModal()
   }, [detail])
 
@@ -106,6 +108,11 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onExit }: 
       </div>
       <dialog ref={dialog} className={card ? 'zoom' : undefined}
         aria-label={card?.name} aria-labelledby={card ? undefined : 'detail-title'} onClose={() => setDetail(undefined)}
+        onPointerDownCapture={() => { pressedInDialog.current = true }}
+        onClickCapture={event => {
+          // Touch browsers can send the opening hold's click to the new Close button.
+          if (card && event.detail && !pressedInDialog.current) event.stopPropagation()
+        }}
         onClick={event => { if (event.target === event.currentTarget) dialog.current?.close() }}>
         <div className={card ? undefined : 'detail-body'}>
           {card && <img src={image(card.id)} alt={card.name + ', ' + card.category +

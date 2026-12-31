@@ -94,9 +94,14 @@ try {
     if (browser.browserType() === chromium) {
       const session = await p.context().newCDPSession(p)
       const box = await card.boundingBox()
-      const touchPoints = [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }]
+      // On the shortest screen release over the newly opened Close button.
+      const touchPoints = [{ x: box.x + box.width / 2, y: box.y + box.height * (i === 0 ? 0.8 : 0.5) }]
       await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints })
       await zoom.waitFor()
+      if (i === 0) {
+        const close = await zoom.locator('button').boundingBox()
+        assert.ok(touchPoints[0].y >= close.y && touchPoints[0].y < close.y + close.height)
+      }
       await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
       await session.detach()
     } else {
