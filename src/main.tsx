@@ -21,7 +21,7 @@ function LobbyScreen() {
 
   return (
     <main>
-      <h1>Mandarin <span>Magistrate</span></h1>
+      <h1 className="game-title">Mandarin <span>Magistrate</span></h1>
       <section>
         <div className="ornament" aria-hidden="true">◆</div>
         {room ? (
