@@ -1,3 +1,4 @@
+import { buildDeck, inspectDeck } from './deck.ts'
 import type { Server } from 'socket.io'
 import type { DeveloperAction, DeveloperEvents, DeveloperView } from '../src/developer'
 import { isTableSize, type TableSize } from '../src/tableSize.ts'
@@ -15,7 +16,15 @@ function setup(capacity: TableSize) {
     const joined = rooms.join({ code: room.code, name })
     if ('error' in joined) throw new Error(joined.error)
   }
-  return { rooms, view: { room, seat: 0, paused: false } as DeveloperView }
+  const preview = inspectDeck(buildDeck(capacity))
+  const view: DeveloperView = {
+    room, seat: 0, paused: false,
+    get deck() {
+      const game = rooms.gameFor(room)
+      return game ? inspectDeck(game.drawPile) : preview
+    },
+  }
+  return { rooms, view }
 }
 
 export function createDeveloperRoom() {

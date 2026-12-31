@@ -81,5 +81,9 @@ export function createRoomStore(nextCode = randomCode, nextPlayerId: () => strin
     return { room }
   }
 
-  return { create, join, removeGuest, resize, start }
+  function gameFor(room: RoomView) {
+    return games.get(room.code)
+  }
+
+  return { create, join, removeGuest, resize, start, gameFor }
 }

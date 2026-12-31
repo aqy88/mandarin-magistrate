@@ -1,6 +1,6 @@
 # Mandarin Magistrate
 
-## M07 · Repeatable developer room
+## M08 · Goods catalog and deck
 
 Use Node.js 22.12 or newer and npm. From the directory containing package.json, run
 
@@ -22,6 +22,17 @@ Append `/dev-room` to the Vite URL, usually [localhost:5173/dev-room](http://loc
 4. Start as the host. Switch to a guest and verify **Game started**. **Reset** returns to the host with the same seats, ready to start a new game.
 
 Each developer tab has a separate server-side test room. Its code cannot be used to join from the lobby. Changing size rebuilds the table. Refreshing or reconnecting opens a fresh three-seat setup. Developer controls are absent from production builds and the preview server. Scheduling and dealing come later.
+
+### Verify deck composition
+
+Open **Deck composition** in the developer room. Change **Seats** to compare the built deck with the catalog. Before Start the panel counts a preview deck. After Start it counts the actual server draw pile. Both show the unique card ID count, quantities by good, values and fines.
+
+| Seats | Legal | Contraband | Total | Porcelain |
+| --- | ---: | ---: | ---: | ---: |
+| 3 | 108 | 48 | 156 | 0 |
+| 4–6 | 144 | 60 | 204 | 36 |
+
+Run `npm test -- server/deck.test.ts` for independent checks against the rulebook quantities and the larger deck in `assets/deck.csv`. Each game gets fresh card IDs. The deck stays in catalog order until shuffling and dealing are implemented.
 
 ### Test the roster in two tabs
 

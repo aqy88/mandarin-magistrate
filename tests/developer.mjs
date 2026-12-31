@@ -27,10 +27,18 @@ try {
   const view = page.getByLabel('View as')
   const start = button('Start Game')
   await start.waitFor()
+  await page.locator('.deck summary').tap()
   for (const count of [3, 4, 5, 6]) {
     await seats.selectOption(String(count))
     await page.getByText(count + '/' + count + ' seats filled').waitFor()
+    const total = count === 3 ? 156 : 204
+    await page.getByText('Counts match · ' + total + ' unique IDs').waitFor()
+    const expected = count === 3 ? [48, 36, 0, 24, 18, 16, 9, 5] : [48, 36, 36, 24, 22, 21, 12, 5]
+    const actual = await page.locator('.deck tbody td:first-of-type').allTextContents()
+    assert.deepEqual(actual.map(Number), expected)
+    assert.ok(await page.locator('.deck').evaluate(el => el.scrollWidth <= el.clientWidth))
   }
+  await page.locator('.deck summary').tap()
   const names = await page.locator('li bdi').allTextContents()
   await button('Pause').tap()
   await button('Resume').waitFor()
@@ -41,6 +49,9 @@ try {
   await view.selectOption('0')
   await start.tap()
   await page.getByText('Game started').waitFor()
+  await page.locator('.deck summary').tap()
+  await page.getByText('Draw pile · 144 legal · 60 contraband').waitFor()
+  await page.locator('.deck summary').tap()
   await view.selectOption('3')
   await button('Reset').tap()
   await start.waitFor()

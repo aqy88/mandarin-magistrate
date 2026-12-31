@@ -1,3 +1,4 @@
+import { buildDeck, type Card } from './deck.ts'
 import { randomUUID } from 'node:crypto'
 import type { RoomView } from '../src/room'
 
@@ -5,6 +6,8 @@ import type { RoomView } from '../src/room'
 export function createGame(room: RoomView) {
   return {
     id: randomUUID(),
+    drawPile: buildDeck(room.capacity),
+    discardPile: [] as Card[],
     roster: Object.freeze({
       capacity: room.capacity,
       playerIds: Object.freeze(room.players.map(player => player.id)),

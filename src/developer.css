@@ -21,3 +21,22 @@
 .developer fieldset button:last-child { background: #123649; border: 1px solid #f4d399; box-shadow: none; }
 .developer > p { font-size: 13px; margin: 12px 0 22px; }
 .developer section { position: relative; left: auto; bottom: auto; width: 100%; max-height: none; }
+
+.deck {
+  background: #ffefc9;
+  color: #402316;
+  margin: 0 0 16px;
+  border: 1px solid #e4b16b;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.deck summary { padding: 13px 5px; background: #102d3f; color: #ffefc9; cursor: pointer; }
+.deck > div { padding: 4px 10px; }
+.deck p { margin: 8px 0; font-size: 13px; }
+.deck .pass { color: #135843; }
+.deck .fail { background: #95261b; color: white; }
+.deck table { width: 100%; font-size: clamp(11px, 3.3vw, 14px); border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.deck th, .deck td { padding: 7px 2px; border-bottom: 1px solid #bc955a80; }
+.deck th:first-child { text-align: left; padding-left: 6px; }
+.deck .legal th { border-left: 3px solid #a63526; }
+.deck .contraband th { border-left: 3px solid #242120; }
