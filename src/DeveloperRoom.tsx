@@ -45,8 +45,10 @@ export function DeveloperRoom() {
 
   if (!view) return <p className="dev-loading" role="status">{error || 'Opening developer room…'}</p>
   const { room, seat, paused } = view
+  const stocked = view.phone?.warehouses.some(w => w.faceUp.length > 0)
   if (preview && view.phone) {
     return <PlayerScreen room={room} view={view.phone} error={error} blocked={pending || paused}
+      onPhase={request => send({ type: 'phase', request })}
       onDiscard={request => send({ type: 'discard', request })} onExit={() => setPreview(false)} />
   }
   return (
@@ -75,6 +77,10 @@ export function DeveloperRoom() {
       </fieldset>
       <p>Changing the seat count resets this test table.</p>
       {view.phone && <button className="preview" disabled={pending} onClick={() => setPreview(true)}>Preview phone</button>}
+      {view.phone && <button className="preview" disabled={pending || stocked}
+        onClick={() => send({ type: 'sampleWarehouses' })}>
+        {stocked ? 'Sample warehouses loaded' : 'Load sample warehouses'}
+      </button>}
       <DealInspector view={view} pending={pending} retry={() => send({ type: 'start' })} />
       <DeckInspector room={room} deck={view.deck} />
       <ScheduleInspector view={view} />

@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto'
+import type { PhoneView } from '../src/phone'
+import type { GoodId } from '../src/goods'
 import type { RoomView } from '../src/room'
 import type { ScheduledRound } from '../src/schedule'
 import { buildDeck, type Card } from './deck.ts'
@@ -14,7 +16,10 @@ export type Opening = {
 
 export function dealOpening(opening: Opening) {
   const drawPile = [...opening.deck]
-  const players = opening.playerIds.map(id => ({ id, silver: 50, hand: [] as Card[] }))
+  const players = opening.playerIds.map(id => ({
+    id, silver: 50, hand: [] as Card[],
+    warehouse: { faceUp: [] as Card[], faceDown: [] as Card[] },
+  }))
   for (let pass = 0; pass < 6; pass++) {
     for (const player of players) {
       const card = drawPile.pop()
@@ -36,7 +41,9 @@ export function createGame(room: RoomView, scheduleSeed?: number, deckSeed?: num
   const game = {
     id: randomUUID(),
     round: 1,
-    phase: 'Discard' as const,
+    phase: 'Discard' as PhoneView['phase'],
+    readyOfficials: new Set<string>(),
+    declarations: new Map<string, { cardIds: string[]; good: GoodId }>(),
     // Records reference the selected cards independently of their playable location.
     discardChoices: new Map<string, readonly Card[]>(),
     schedule,
@@ -51,7 +58,9 @@ export function createGame(room: RoomView, scheduleSeed?: number, deckSeed?: num
 export type Game = ReturnType<typeof createGame>
 
 export function activeCards(game: Game) {
-  return [...game.drawPile, ...game.discardPile, ...game.players.flatMap(p => p.hand)]
+  return [...game.drawPile, ...game.discardPile, ...game.players.flatMap(p => [
+    ...p.hand, ...p.warehouse.faceUp, ...p.warehouse.faceDown,
+  ])]
 }
 
 export function verifyGame(game: Game) {

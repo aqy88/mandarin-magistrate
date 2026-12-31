@@ -8,6 +8,13 @@ export function phoneView(game: Game, playerId: string): PhoneView {
   const { assignments } = game.schedule[game.round - 1]
   const official = assignments.find(a => a.magistrate === playerId)
   const waiting = game.players.length - assignments.length - game.discardChoices.size
+  const ownDeclaration = game.declarations.get(playerId)
+  const declarationsLeft = game.players.length - assignments.length - game.declarations.size
+  // No other player's label or packed IDs leave the server before the simultaneous reveal.
+  const claims = declarationsLeft === 0 ? game.players.flatMap(({ id }) => {
+    const claim = game.declarations.get(id)
+    return claim ? [{ playerId: id, count: claim.cardIds.length, good: claim.good }] : []
+  }) : undefined
   // Both officials see every merchant in seat order, including Keep All.
   const discardReport = official && waiting === 0
     ? game.players.flatMap(({ id }) => {
@@ -20,10 +27,20 @@ export function phoneView(game: Game, playerId: string): PhoneView {
     playerId,
     round: game.round,
     phase: game.phase,
+    readyOfficials: [...game.readyOfficials],
+    ownDeclaration: ownDeclaration && { good: ownDeclaration.good, cardIds: [...ownDeclaration.cardIds] },
+    declarationsLeft,
+    claims,
     confirmedIds: game.discardChoices.get(playerId)?.map(card => card.id),
     waiting,
     discardReport,
     hand: player.hand.map(({ id, good }) => ({ id, good })),
+    warehouses: game.players.map(({ id, warehouse }) => ({
+      playerId: id,
+      faceUp: warehouse.faceUp.map(card => card.good),
+      hiddenCount: warehouse.faceDown.length,
+      ...(id === playerId && { ownHidden: warehouse.faceDown.map(card => card.good) }),
+    })),
     balances: game.players.map(({ id, silver }) => ({ id, silver })),
     officials: assignments.map(({ magistrate, role }) => ({ id: magistrate, role })),
     inspectorId: assignments.find(a => a.merchants.includes(playerId))?.magistrate,

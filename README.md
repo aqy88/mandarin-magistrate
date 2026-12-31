@@ -1,8 +1,8 @@
 # Mandarin Magistrate
 
-## M12 · Private phone views
+## Private phones, warehouses and declarations
 
-[Run the M12 phone test plan](docs/M12-test-plan.md) to check private hands, inspector assignments, card enlargement, discard confirmation and silver balances.
+[Run the M12 phone test plan](docs/M12-test-plan.md) to check private hands, inspector assignments, card enlargement, warehouses, silver balances and the transition from discards to declarations.
 
 [Run the M11 test plan](docs/M11-test-plan.md) to verify every starting hand, balance, pile and retry.
 
@@ -33,7 +33,7 @@ Each developer tab has a separate server-side test room. Its code cannot be used
 
 ### Verify deck composition
 
-Open **Deck composition** in the developer room. Change **Seats** to compare the built deck with the catalog. Before Start the panel counts a preview deck. After Start it counts all active cards across the draw pile, discard pile and hands. Both show the unique card ID count, quantities by good, values and fines.
+Open **Deck composition** in the developer room. Change **Seats** to compare the built deck with the catalog. Before Start the panel counts a preview deck. After Start it counts all active cards across the draw pile, discard pile, hands and warehouses. Both show the unique card ID count, quantities by good, values and fines.
 
 | Seats | Legal | Contraband | Total | Porcelain |
 | --- | ---: | ---: | ---: | ---: |
@@ -66,7 +66,11 @@ The server keeps rooms and reservations in memory until restart. Closing the hos
 3. Restore the guest's seat and double-tap **Start Game**. Each phone shows **Round 1** and **Discard Phase** with its own six cards. The server creates one game and locks the roster and table size.
 4. Refresh the host and a guest. Both return to the same game. The size selector and removal buttons stay hidden. A new player cannot join.
 
-Tap or click up to five cards to toggle their gold outlines. Hold a card to enlarge it. Merchants choose **Confirm Discard** or **Keep All** and review the choice before locking it in. Officials can enlarge their cards. Once all merchants confirm, **View Discards** opens the full report for both officials. This preview stops at the report, with no card exchange or phase change. In the developer room, use **View as** and **Preview phone** to test this screen.
+Tap or click up to five cards to toggle their gold outlines. Hold a card to enlarge it. Merchants choose **Confirm Discard** or **Keep All** and review the choice before locking it in. Officials can enlarge their cards. Once all merchants confirm, each official taps **Process Declarations**. At six seats, the second official's tap moves everyone into **Declaration Phase**.
+
+Merchants select one to six kept cards and a legal label. The count is automatic. **Confirm Declaration** locks the choice. The merchant's phone shows its claim and discards together. When everyone confirms, claims appear together. Officials can compare all claims with discards. Other merchants only see their own discards. This preview stops before inspection. There is no exchange yet, so marked discards are unavailable for packing and no replacements are dealt.
+
+Tap **Warehouses** under the silver count and choose any name. For populated examples in `/dev-room`, start the game, tap **Load sample warehouses**, then **Preview phone**. Compare Andy, Lin and Mei. This moves undealt cards into the test warehouses, preserving the opening hands. **Reset** clears the samples. Ordinary rooms start empty.
 
 ### Checks
 

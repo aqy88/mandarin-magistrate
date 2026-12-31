@@ -1,6 +1,8 @@
+import { advanceDeclarations } from './declaration.ts'
 import { confirmDiscard } from './discard.ts'
 import { phoneView } from './phone.ts'
-import { activeCards, verifyGame } from './game.ts'
+import type { GoodId } from '../src/goods'
+import { activeCards, verifyGame, type Game } from './game.ts'
 import { buildDeck, inspectDeck } from './deck.ts'
 import type { Server } from 'socket.io'
 import type { DeveloperAction, DeveloperEvents, DeveloperView } from '../src/developer'
@@ -10,6 +12,25 @@ import { createRoomStore } from './rooms.ts'
 const scheduleSeed = 42
 const deckSeed = 11
 const names = ['Andy', 'Lin', 'Mei', 'Sam', 'Lily', 'Alex']
+
+// Use actual undealt cards so previews exercise the same privacy and conservation
+// checks as a live game. Reset restores the untouched seeded deal.
+function stockSamples(game: Game) {
+  if (game.players.some(p => p.warehouse.faceUp.length || p.warehouse.faceDown.length)) return
+  const stock = (seat: number, side: 'faceUp' | 'faceDown', counts: Partial<Record<GoodId, number>>) => {
+    for (const [good, count] of Object.entries(counts)) {
+      for (let i = 0; i < count; i++) {
+        const index = game.drawPile.findIndex(card => card.good === good)
+        if (index < 0) throw new Error('Missing sample card: ' + good)
+        game.players[seat].warehouse[side].push(game.drawPile.splice(index, 1)[0])
+      }
+    }
+  }
+  stock(0, 'faceUp', { tea: 12, camphor: 4, porcelain: game.roster.capacity === 3 ? 0 : 2, silk: 3 })
+  stock(0, 'faceDown', { tea: 1, salt: 3, opium: 2, guns: 1, 'christian-literature': 1 })
+  stock(1, 'faceUp', { tea: 3, silk: 2 })
+  stock(1, 'faceDown', { camphor: 1, opium: 2 })
+}
 
 function setup(capacity: TableSize) {
   let index = 0
@@ -67,11 +88,21 @@ export function createDeveloperRoom() {
         if (typeof action.paused !== 'boolean') return { error: 'Invalid pause state.' }
         view.paused = action.paused
         break
+      case 'sampleWarehouses': {
+        const game = rooms.gameFor(view.room)
+        if (!game) return { error: 'Start the game first.' }
+        stockSamples(game)
+        break
+      }
+      case 'phase':
       case 'discard': {
         if (view.paused) return { error: 'Resume the room first.' }
         const game = rooms.gameFor(view.room)
         if (!game) return { error: 'Start the game first.' }
-        const result = confirmDiscard(game, view.room.players[view.seat].id, action.request)
+        const seatId = view.room.players[view.seat].id
+        const result = action.type === 'discard'
+          ? confirmDiscard(game, seatId, action.request)
+          : advanceDeclarations(game, seatId, action.request)
         if (result.error) return { error: result.error }
         break
       }

@@ -13,10 +13,10 @@ function LobbyScreen() {
   const [name, setName] = useState('')
   const [joining, setJoining] = useState(false)
   const [code, setCode] = useState('')
-  const { room, phone, isHost, ready, pending, error, setError, enterRoom, manageSeats, startGame, discard } = useLobby()
+  const { room, phone, isHost, ready, pending, error, setError, enterRoom, manageSeats, startGame, discard, advanceDeclarations } = useLobby()
   const disabled = pending || !ready
   if (room && phone && room.gameId === phone.gameId) {
-    return <PlayerScreen room={room} view={phone} error={error} blocked={disabled} onDiscard={discard} />
+    return <PlayerScreen room={room} view={phone} error={error} blocked={disabled} onDiscard={discard} onPhase={advanceDeclarations} />
   }
 
   return (

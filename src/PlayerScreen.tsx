@@ -1,37 +1,32 @@
 import { useEffect, useRef, useState } from 'react'
 import { goods, type GoodId } from './goods'
-import type { DiscardRequest, PhoneView } from './phone'
+import type { DiscardRequest, PhaseRequest, PhoneView } from './phone'
 import type { RoomView } from './room'
 import { HandCard } from './HandCard'
 import './phone.css'
-
-const art = import.meta.glob('../assets/mobile/*.webp', { eager: true, import: 'default' }) as Record<string, string>
-const image = (key: string) => art['../assets/mobile/' + key + '.webp']
-
-function describeBatch(batch: GoodId[]) {
-  if (!batch.length) return 'Kept all'
-  return goods.flatMap(({ id, name }) => {
-    const count = batch.filter(good => good === id).length
-    return count ? [count === 1 ? name : name + ' × ' + count] : []
-  }).join(' · ')
-}
+import { Warehouses } from './Warehouses'
+import { Declaration } from './Declaration'
+import { image } from './cardArt'
 
 type Props = {
   room: RoomView
   view: PhoneView
   error?: string
   blocked: boolean
+  onPhase: (request: PhaseRequest) => void
   onDiscard: (choice: DiscardRequest) => void
   onExit?: () => void
 }
 
-export function PlayerScreen({ room, view, error, blocked, onDiscard, onExit }: Props) {
-  const [detail, setDetail] = useState<GoodId | 'balances' | 'confirm' | 'discards'>()
+export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, onExit }: Props) {
+  const [detail, setDetail] = useState<GoodId | 'balances' | 'confirm'>()
   const [draft, setDraft] = useState<string[]>([])
   const official = view.merchantIds.length > 0
   const locked = view.confirmedIds !== undefined
   const selected = view.confirmedIds ?? draft
   const canChoose = !official && !locked && !blocked
+  const ready = view.readyOfficials.includes(view.playerId)
+  const partner = view.officials.find(o => !view.readyOfficials.includes(o.id))
 
   function toggle(id: string) {
     setDraft(current => current.includes(id)
@@ -56,11 +51,11 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onExit }: 
         <header className="phase">
           <div>
             <div className="round">Round {view.round}</div>
-            <h1>{view.phase} Phase</h1>
+            <h1 className={view.phase === 'Declaration' ? 'declaration-heading' : undefined}>{view.phase} Phase</h1>
           </div>
           <button className="purse" onClick={() => setDetail('balances')}>
             <strong>{silver(view.playerId)} silver</strong>
-            <span>All balances ›</span>
+            <span>Warehouses ›</span>
           </button>
         </header>
         {error && <p className="notice" role="alert">{error}</p>}
@@ -84,44 +79,53 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onExit }: 
         {view.merchantIds.length > 0 &&
           <p className="assignment">You are to inspect {new Intl.ListFormat('en').format(view.merchantIds.map(name))}.</p>}
       </div>
-      <div className="hand-area">
-        <div className="hand-title">
-          <h2>Your Hand</h2>
-          <div className="gestures">
-            {!official && !locked && <span>Tap to Discard</span>}
-            <span>Hold to Enlarge</span>
+      {view.phase === 'Declaration' ? (
+        <Declaration room={room} view={view} onPhase={onPhase} blocked={blocked} enlarge={setDetail} />
+      ) : <>
+        <div className="hand-area">
+          <div className="hand-title">
+            <h2>Your Hand</h2>
+            <div className="gestures">
+              {!official && !locked && <span>Tap to Discard</span>}
+              <span>Hold to Enlarge</span>
+            </div>
+          </div>
+          <div className={official ? 'card-grid inactive' : 'card-grid'}>
+            {view.hand.map(({ id, good }, i) => {
+              const label = goods.find(g => g.id === good)!.name
+              return (
+                <HandCard key={id} src={image(good)} label={label} position={i + 1}
+                  selected={selected.includes(id)} onTap={canChoose ? () => toggle(id) : undefined} onEnlarge={() => setDetail(good)} />
+              )
+            })}
           </div>
         </div>
-        <div className={official ? 'card-grid inactive' : 'card-grid'}>
-          {view.hand.map(({ id, good }, i) => {
-            const label = goods.find(g => g.id === good)!.name
-            return (
-              <HandCard key={id} src={image(good)} label={label} position={i + 1}
-                selected={selected.includes(id)} onTap={canChoose ? () => toggle(id) : undefined} onEnlarge={() => setDetail(good)} />
-            )
-          })}
+        <div className="discard-actions">
+          <p role="status">
+            {ready && partner ? 'Waiting for ' + name(partner.id) + ' to proceed.' :
+              view.waiting === 0 ? 'All merchants confirmed discards.' :
+              official || locked ? 'Waiting for ' + view.waiting + (view.waiting === 1 ? ' merchant' : ' merchants') :
+                selected.length + ' of 5 selected'}
+          </p>
+          {official ? (
+            <button className="confirm-discard" disabled={blocked || view.waiting > 0 || ready}
+              onClick={() => onPhase({ type: 'processDeclarations', gameId: view.gameId, round: view.round })}>
+              Process Declarations
+            </button>
+          ) : (
+            <button className="confirm-discard" disabled={!canChoose} onClick={() => setDetail('confirm')}>
+              {locked ? 'Confirmed' : selected.length ? 'Confirm Discard' : 'Keep All'}
+            </button>
+          )}
         </div>
-      </div>
-      <div className="discard-actions">
-        <p role="status">
-          {view.waiting === 0 ? 'All merchants confirmed discards.' :
-            official || locked ? 'Waiting for ' + view.waiting + (view.waiting === 1 ? ' merchant' : ' merchants') :
-              selected.length + ' of 5 selected'}
-        </p>
-        {official ? (
-          <button className="confirm-discard" disabled={!view.discardReport} onClick={() => setDetail('discards')}>
-            View Discards
-          </button>
-        ) : (
-          <button className="confirm-discard" disabled={!canChoose} onClick={() => setDetail('confirm')}>
-            {locked ? 'Confirmed' : selected.length ? 'Confirm Discard' : 'Keep All'}
-          </button>
-        )}
+      </>}
+      <div className="phone-footer">
         <footer>Room <strong>{room.code}</strong></footer>
         {onExit && <button onClick={onExit}>Back to developer room</button>}
       </div>
-      <dialog ref={dialog} className={card ? 'zoom' : undefined}
-        aria-label={card?.name} aria-labelledby={card ? undefined : 'detail-title'} onClose={() => setDetail(undefined)}
+      <dialog ref={dialog} className={card ? 'zoom' : detail === 'balances' ? 'ledger-dialog' : undefined}
+        aria-label={detail === 'balances' ? 'Warehouses and silver balances' : card?.name}
+        aria-labelledby={detail === 'confirm' ? 'detail-title' : undefined} onClose={() => setDetail(undefined)}
         onContextMenu={event => { if (card) event.preventDefault() }}
         onPointerDownCapture={() => { pressedInDialog.current = true }}
         onClickCapture={event => {
@@ -129,31 +133,11 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onExit }: 
           if (card && event.detail && !pressedInDialog.current) event.stopPropagation()
         }}
         onClick={event => { if (event.target === event.currentTarget) dialog.current?.close() }}>
+        {detail === 'balances' ?
+          <Warehouses room={room} view={view} close={() => dialog.current?.close()} /> :
         <div className={card ? undefined : 'detail-body'}>
           {card && <img draggable={false} src={image(card.id)} alt={card.name + ', ' + card.category +
             ', value ' + card.value + ', penalty ' + card.penalty + ' silver'} />}
-          {detail === 'discards' && view.discardReport && <>
-            <h2 id="detail-title">Merchant Discards</h2>
-            <ul className="discard-report">
-              {view.discardReport.map(batch => (
-                <li key={batch.playerId}>
-                  <strong><bdi>{name(batch.playerId)}</bdi></strong>
-                  <span>{describeBatch(batch.goods)}</span>
-                </li>
-              ))}
-            </ul>
-          </>}
-          {detail === 'balances' && <>
-            <h2 id="detail-title">Silver balances</h2>
-            <ul>
-              {room.players.map(p => (
-                <li key={p.id}>
-                  <span><bdi>{p.name}</bdi>{p.id === view.playerId && ' (You)'}{!p.connected && ' · Offline'}</span>
-                  <strong>{silver(p.id)} silver</strong>
-                </li>
-              ))}
-            </ul>
-          </>}
           {detail === 'confirm' ? <>
             <h2 id="detail-title">{selected.length
               ? 'Are you sure you want to discard these cards?'
@@ -170,7 +154,7 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onExit }: 
               }}>Yes</button>
             </div>
           </> : <button onClick={() => dialog.current?.close()}>Close</button>}
-        </div>
+        </div>}
       </dialog>
     </main>
   )

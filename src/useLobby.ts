@@ -1,4 +1,4 @@
-import type { DiscardRequest, PhoneView } from './phone'
+import type { DiscardRequest, PhaseRequest, PhoneView } from './phone'
 import { useEffect, useState } from 'react'
 import { io, type Socket } from 'socket.io-client'
 import type { LobbyEvents, RoomEvents, RoomResult, RoomView, SeatChange, SeatResult } from './room'
@@ -126,9 +126,16 @@ export function useLobby() {
     })
   }
 
+  function advanceDeclarations(request: PhaseRequest) {
+    return submit(async () => {
+      const result = await socket.timeout(timeout).emitWithAck('advanceDeclarations', request)
+      if (result.error) setError(result.error)
+    })
+  }
+
   function startGame() {
     return submit(async () => updateRoom(await socket.timeout(timeout).emitWithAck('startGame')))
   }
 
-  return { room, phone, isHost, pending, ready, error, setError, enterRoom, manageSeats, startGame, discard }
+  return { room, phone, isHost, pending, ready, error, setError, enterRoom, manageSeats, startGame, discard, advanceDeclarations }
 }

@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import { advanceDeclarations } from './declaration'
 import { confirmDiscard } from './discard'
 import { phoneView } from './phone'
 import { tableSizes } from '../src/tableSize'
@@ -111,4 +112,56 @@ it.each(tableSizes)('locks private choices once at %i seats without exchanging c
   for (const a of assignments) expect(phoneView(game, a.magistrate).discardReport).toEqual(report)
   for (const merchant of merchants) expect(phoneView(game, merchant).discardReport).toBeUndefined()
   expect(game).toEqual({ ...before, discardChoices: game.discardChoices })
+})
+
+it.each(tableSizes)('requires every official and reveals only completed claims at %i seats', capacity => {
+  const { game } = start(capacity)
+  const original = structuredClone(activeCards(game))
+  const officials = game.schedule[0].assignments.map(a => a.magistrate)
+  const merchants = game.players.filter(p => !officials.includes(p.id))
+  const [first, second] = merchants
+  const base = { gameId: game.id, round: game.round }
+  const proceed = { ...base, type: 'processDeclarations' } as const
+  const declare = { ...base, type: 'declare' as const, good: 'silk' as const,
+    cardIds: first.hand.slice(1, 4).map(c => c.id) }
+  const discarded = first.hand[0].id
+  expect(advanceDeclarations(game, officials[0], proceed)).toHaveProperty('error')
+  expect(advanceDeclarations(game, first.id, declare)).toHaveProperty('error')
+  for (const p of merchants) {
+    confirmDiscard(game, p.id, { ...base, cardIds: p === first ? [discarded] : [] })
+  }
+  expect(advanceDeclarations(game, first.id, proceed)).toHaveProperty('error')
+  expect(advanceDeclarations(game, officials[0], { ...proceed, round: 2 })).toHaveProperty('error')
+  for (const id of officials) {
+    expect(game.phase).toBe('Discard')
+    expect(advanceDeclarations(game, id, proceed)).toEqual({ changed: true })
+    expect(advanceDeclarations(game, id, proceed)).toEqual({ changed: false })
+  }
+  expect(game.phase).toBe('Declaration')
+  expect(advanceDeclarations(game, officials[0], declare)).toHaveProperty('error')
+  for (const cardIds of [[], [discarded], [second.hand[0].id], Array(2).fill(first.hand[1].id)]) {
+    expect(advanceDeclarations(game, first.id, { ...declare, cardIds })).toHaveProperty('error')
+  }
+  expect(advanceDeclarations(game, first.id, { ...declare, good: 'salt' })).toHaveProperty('error')
+  if (capacity === 3) expect(advanceDeclarations(game, first.id, { ...declare, good: 'porcelain' })).toHaveProperty('error')
+  expect(advanceDeclarations(game, first.id, declare)).toEqual({ changed: true })
+  expect(advanceDeclarations(game, first.id, declare)).toEqual({ changed: false })
+  expect(advanceDeclarations(game, first.id, { ...declare, good: 'tea' })).toHaveProperty('error')
+  for (const p of game.players) {
+    const phone = phoneView(game, p.id)
+    expect(phone.claims).toBeUndefined()
+    expect(phone.ownDeclaration?.cardIds).toEqual(p === first ? declare.cardIds : undefined)
+  }
+  for (const p of merchants.slice(1)) {
+    expect(advanceDeclarations(game, p.id, { ...declare, good: 'tea', cardIds: p.hand.map(c => c.id) })).toEqual({ changed: true })
+  }
+  for (const p of game.players) {
+    const phone = phoneView(game, p.id)
+    expect(phone.claims).toEqual(merchants.map(m => ({
+      playerId: m.id, count: m === first ? 3 : 6, good: m === first ? 'silk' : 'tea',
+    })))
+    if (p !== first) expect(JSON.stringify(phone)).not.toContain(declare.cardIds[0])
+    if (!officials.includes(p.id)) expect(phone.discardReport).toBeUndefined()
+  }
+  expect(activeCards(game)).toEqual(original)
 })

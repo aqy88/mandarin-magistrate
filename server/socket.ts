@@ -1,3 +1,5 @@
+import { advanceDeclarations } from './declaration.ts'
+import type { Game } from './game'
 import { confirmDiscard } from './discard.ts'
 import { phoneView } from './phone.ts'
 import type { Server as HttpServer } from 'node:http'
@@ -105,18 +107,21 @@ export function attachRoomServer(server: HttpServer | Http2SecureServer) {
       reply(result)
     })
 
-    socket.on('confirmDiscard', (request, reply) => {
+    function play<T>(request: T, reply: (response: { error?: string }) => void,
+      apply: (game: Game, id: string, request: T) => { error?: string; changed?: boolean }) {
       if (typeof reply !== 'function') return
       const seat = socket.data.seat
       if (!seat || seat.socketId !== socket.id) return reply({ error: 'No active seat.' })
       const game = rooms.gameFor(seat.room)
       if (!game) return reply({ error: 'Start the game first.' })
-      const result = confirmDiscard(game, seat.player.id, request)
+      const result = apply(game, seat.player.id, request)
       if (result.error) return reply({ error: result.error })
       if (result.changed) sendPhones(seat.room)
       else sendPhone(socket)
       reply({})
-    })
+    }
+    socket.on('confirmDiscard', (request, reply) => play(request, reply, confirmDiscard))
+    socket.on('advanceDeclarations', (request, reply) => play(request, reply, advanceDeclarations))
 
     socket.on('manageSeats', (change, reply) => {
       if (typeof reply !== 'function') return
