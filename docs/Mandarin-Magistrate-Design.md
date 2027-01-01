@@ -129,7 +129,7 @@ Show the merchant’s name above the declared card and exact count on the left a
 
 Finish every crate, debt and required acknowledgment. Record the round once. Credit one turn to each official who served, including both officials in a six-player game.
 
-If Gunboats triggered this round or everyone has served three times, score once and end the game. Otherwise advance to the next scheduled round. Hands refill only when that round opens.
+If Gunboats triggered this round or everyone has served three times, score once and end the game. Otherwise show **Round Complete** for eight seconds so the last merchant can read their warehouse summary. The server then opens the next scheduled round automatically. Deal one card at a time in seat order, skipping full hands, until everyone has six. Keep silver, warehouse contents and unplayed cards. Clear the previous round’s decisions and highlights.
 
 ## 5. Inspection and settlement
 
@@ -173,7 +173,7 @@ Admit matching cards and discard every mismatch. The merchant owes penalties on 
 
 Pass the whole crate first. Prompt the official to return the phone before the merchant opens **Settle Bribe**. Keep the ledger locked until then. Reloading restores this prompt and clears the private draft. Identify the assigned official as recipient. Use the shared settlement layout with a numeric keypad, available balance and quantity selectors for legal goods and contraband. Goods just admitted are eligible. A blank amount means zero. Entered amounts must be positive whole numbers within the balance. Reject invalid quantities or holdings on the server.
 
-Update **Total Bribe Value** as silver plus printed goods values. Tap it for a read-only breakdown with a single **Back** button. Three silver, two Tea, one Silk and one Salt total 17. Only **Pay Bribe** opens **Confirm Bribe**, where **Confirm Payment** transfers once. An empty transfer requires a separate **No Payment** confirmation. For disputed promises, **Show Goods** temporarily reveals the entire combined inventory on that phone until **Hide Goods** closes the view. It leaves the selection intact. Players resolve disputes aloud. No second approval, notification or bribe record.
+Update **Total Bribe Value** as silver plus printed goods values. Tap it for a read-only breakdown with a single **Back** button. Three silver, two Tea, one Silk and one Salt total 17. Only **Pay Bribe** opens **Confirm Bribe**, where **Confirm Payment** transfers once. An empty transfer requires a separate **No Payment** confirmation. For disputed promises, **Reveal Inventory** temporarily reveals the entire combined inventory on that phone until **Hide Goods** closes the view. It leaves the selection intact. Players resolve disputes aloud. No second approval, notification or bribe record.
 
 ### Return and completion
 
@@ -181,7 +181,7 @@ When the merchant confirms their own fine, bribe or **No Payment**, the phone is
 
 Otherwise, after Pass or final settlement, dim the background and show “Please hand the crate (phone) back to Andy!” with the actual merchant’s name. **Confirm** marks the crate complete, releases its official and displays the merchant’s warehouse with silver, Trade Ledger and the remaining inspection count.
 
-On the warehouse summary, show the fine or compensation on the second ruled line above the goods. Leave the first line and one line below the entry blank. Show actual silver paid or received and goods value. Put any forgiven amount on its own line in parentheses. Omit the entry from Trade Ledger. Keep each total count above the card. Below it, mark only the arrivals, including incoming payments, in white on shimmering gold for the full summary. Four Tea plus two more shows **×6** and **2 NEW**. Respect Reduce Motion. Advance automatically once every crate, payment and return is complete.
+On the warehouse summary, show the fine or compensation on the second ruled line above the goods. Leave the first line and one line below the entry blank. Show actual silver paid or received and goods value. Put any forgiven amount on its own line in parentheses. Omit the entry from Trade Ledger. Keep each total count above the card. Below it, mark only the arrivals, including incoming payments, in white on shimmering gold for the full summary. Four Tea plus two more shows **×6** and **2 NEW**. Respect Reduce Motion.
 
 ## 6. Gunboats and final scoring
 

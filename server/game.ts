@@ -18,7 +18,7 @@ export type Opening = {
 export function dealOpening(opening: Opening) {
   const drawPile = [...opening.deck]
   const players = opening.playerIds.map(id => ({
-    id, silver: 50, hand: [] as Card[],
+    id, silver: 50, turnsServed: 0, hand: [] as Card[],
     warehouse: { faceUp: [] as Card[], faceDown: [] as Card[] },
   }))
   for (let pass = 0; pass < 6; pass++) {
@@ -30,6 +30,8 @@ export function dealOpening(opening: Opening) {
   }
   return { players, drawPile, discardPile: [] as Card[] }
 }
+
+type DiscardChoices = Map<string, readonly { card: Card; slot: number }[]>
 
 export function createGame(room: RoomView, scheduleSeed?: number, deckSeed?: number) {
   const playerIds = Object.freeze(room.players.map(player => player.id))
@@ -47,7 +49,9 @@ export function createGame(room: RoomView, scheduleSeed?: number, deckSeed?: num
     pendingRedraws: new Set<string>(),
     declarations: new Map<string, { cardIds: string[]; good: GoodId }>(),
     // Records reference the selected cards independently of their playable location.
-    discardChoices: new Map<string, readonly { card: Card; slot: number }[]>(),
+    discardChoices: new Map() as DiscardChoices,
+    discardHistory: new Map<number, DiscardChoices>(),
+    roundEnd: undefined as PhoneView['roundEnd'],
     schedule,
     opening,
     ...dealOpening(opening),

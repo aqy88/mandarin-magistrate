@@ -13,6 +13,7 @@ export type PhoneView = {
   gameId: string
   playerId: string
   round: number
+  roundEnd?: 'next' | 'finished' | 'shortage'
   phase: 'Discard' | 'Declaration' | 'Inspection'
   ownDeclaration?: { cardIds: string[]; good: GoodId }
   inspection?: InspectionChoice | { state: 'bribe' } | DebtView | { state: 'revealed'; cards: GoodId[]; result: InspectionResult } | { state: 'returning' } | WarehouseSummary

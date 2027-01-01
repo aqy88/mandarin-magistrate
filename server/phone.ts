@@ -73,6 +73,7 @@ export function phoneView(game: Game, playerId: string): PhoneView {
     playerId,
     round: game.round,
     phase: game.phase,
+    roundEnd: game.roundEnd,
     ownDeclaration: inspection?.state === 'returned' ? undefined : ownDeclaration && { good: ownDeclaration.good, cardIds: [...ownDeclaration.cardIds] },
     inspection,
     claims,

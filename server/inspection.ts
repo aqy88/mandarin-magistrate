@@ -1,4 +1,5 @@
 import { goods, type GoodId } from '../src/goods.ts'
+import { markReturned } from './rounds.ts'
 import { quoteBribe } from '../src/bribe.ts'
 import { quotePayment } from '../src/payment.ts'
 import { decisions, type BribeRequest, type PaymentRequest, type InspectionRequest, type InspectionResult, type ReturnRequest, type SettlementRequest } from '../src/phone.ts'
@@ -144,7 +145,7 @@ export function confirmPayment(game: Game, seatId: string, request: PaymentReque
   const moved = transferGoods(payer, recipient, stock, request.goods)
   record.payment = { ...payment, state: 'paid', goodsValue: quote.value, cardIds: moved.map(c => c.id) }
   // A merchant confirming their own payment has already taken the phone back.
-  if (seatId === request.merchantId) record.returnedAt = Date.now()
+  if (seatId === request.merchantId) markReturned(game, record)
   return { changed: true }
 }
 
@@ -183,7 +184,7 @@ export function settleBribe(game: Game, seatId: string, request: BribeRequest) {
   recipient.silver += quote.silver
   // The merchant already holds the phone. A return stamp is enough for
   // retries and releases the inspector without saving any negotiated terms.
-  record.returnedAt = Date.now()
+  markReturned(game, record)
   return { changed: true }
 }
 
@@ -200,6 +201,6 @@ export function confirmReturn(game: Game, seatId: string, request: ReturnRequest
     return { error: 'This crate is not ready for return.' }
   }
   if (record.returnedAt !== undefined) return { changed: false }
-  record.returnedAt = Date.now()
+  markReturned(game, record)
   return { changed: true }
 }

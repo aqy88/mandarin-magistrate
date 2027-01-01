@@ -2,7 +2,7 @@ import type { DiscardRequest, RoundRequest } from '../src/phone.ts'
 import { verifyGame, type Game } from './game.ts'
 import { shuffled } from './shuffle.ts'
 
-function recycleIfEmpty(game: Game) {
+export function recycleIfEmpty(game: Game) {
   if (!game.drawPile.length && game.discardPile.length) {
     game.drawPile = shuffled(game.discardPile)
     game.discardPile = []

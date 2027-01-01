@@ -76,7 +76,7 @@ try {
   await check(17)
   await tap('Remove Tea')
   await check(15)
-  await tap('Show Goods')
+  await tap('Reveal Inventory')
   const disclosure = page.getByRole('dialog', { name: 'Andy’s Goods' })
   await disclosure.waitFor()
   assert.deepEqual(await disclosure.locator('.stock-card b').allTextContents(), ['×2', '×1', '×1'])

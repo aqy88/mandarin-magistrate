@@ -2,6 +2,7 @@ import { confirmPayment, confirmReturn, decideInspection, settleBribe, settleIns
 import { advanceDeclarations } from './declaration.ts'
 import type { Game } from './game'
 import { confirmDiscard, watchRedraws, redrawLanded } from './discard.ts'
+import { scheduleNextRound } from './rounds.ts'
 import { phoneView } from './phone.ts'
 import type { Server as HttpServer } from 'node:http'
 import type { Http2SecureServer } from 'node:http2'
@@ -118,6 +119,7 @@ export function attachRoomServer(server: HttpServer | Http2SecureServer) {
       const result = apply(game, seat.player.id, request)
       if (result.error) return reply({ error: result.error })
       if (result.changed) {
+        scheduleNextRound(game, () => sendPhones(seat.room))
         if (game.pendingRedraws.size) watchRedraws(game, () => sendPhones(seat.room))
         sendPhones(seat.room)
       } else sendPhone(socket)

@@ -60,7 +60,7 @@ export function BribeSettlement({ merchant, recipient, warehouse, balance, block
         Total Bribe Value <span aria-live="polite">{quote.error ? '—' : quote.total + ' silver'}</span>
       </button>
       <div className="ledger-actions bribe-actions">
-        <button aria-haspopup="dialog" onClick={() => setPanel('goods')}>Show Goods</button>
+        <button aria-haspopup="dialog" onClick={() => setPanel('goods')}>Reveal Inventory</button>
         <button aria-haspopup="dialog" disabled={blocked || !!quote.error}
           onClick={() => setPanel(quote.total === 0 ? 'empty' : 'confirm')}>
           {quote.total === 0 ? 'No Payment' : 'Pay Bribe'}

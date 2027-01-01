@@ -122,7 +122,7 @@ export function Declaration({ room, view, blocked, error, onPhase, enlarge }: Pr
           ? <div className="discard-stacks"><Stock cards={discarded} /></div>
           : <p>Kept all</p>}
       </div>}
-      {official && inspecting && <p className="phase-message" role="status">All merchants have declared their goods.</p>}
+      {official && inspecting && !view.roundEnd && <p className="phase-message" role="status">All merchants have declared their goods.</p>}
       {official && claims?.map(claim => {
         const batch = discardReport?.find(b => b.playerId === claim.playerId)
         return (

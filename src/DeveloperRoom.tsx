@@ -4,12 +4,12 @@ import { ScheduleInspector } from './ScheduleInspector'
 import { DeckInspector } from './DeckInspector'
 import { useEffect, useState } from 'react'
 import { io, type Socket } from 'socket.io-client'
-import { inspectionSamples, type DeveloperAction, type DeveloperEvents, type DeveloperView, type InspectionSample } from './developer'
+import { inspectionSamples, type DeveloperAction, type DeveloperEvents, type DeveloperUpdates, type DeveloperView, type InspectionSample } from './developer'
 import { isTableSize, tableSizes } from './tableSize'
 import { Roster } from './Roster'
 import './developer.css'
 
-const socket: Socket<{}, DeveloperEvents> = io('/developer', { autoConnect: false })
+const socket: Socket<DeveloperUpdates, DeveloperEvents> = io('/developer', { autoConnect: false })
 
 export function DeveloperRoom() {
   const [view, setView] = useState<DeveloperView>()
@@ -45,8 +45,10 @@ export function DeveloperRoom() {
       setPreview(false)
       setError('Disconnected. Reconnecting will reset the test table.')
     }
+    socket.on('roundChanged', setView)
     socket.on('connect', reset).on('disconnect', offline).on('connect_error', offline).connect()
     return () => {
+      socket.off('roundChanged', setView)
       socket.off('connect', reset).off('disconnect', offline).off('connect_error', offline).disconnect()
     }
   }, [])
@@ -57,7 +59,7 @@ export function DeveloperRoom() {
   if (preview && view.phone) {
     // Show arrivals once when returning to a merchant who was offscreen during the deal.
     const deal = [view.phone.gameId, view.phone.round, seat].join('/')
-    return <PlayerScreen room={room} view={view.phone} error={error} blocked={pending || paused}
+    return <PlayerScreen key={deal} room={room} view={view.phone} error={error} blocked={pending || paused}
       previewArrival={!viewedDeals.includes(deal)}
       onPhase={request => send({ type: 'phase', request })}
       onDiscard={request => send({ type: 'discard', request })} onExit={() => {
@@ -103,9 +105,11 @@ export function DeveloperRoom() {
           </select>
         </label>
         <button onClick={() => send({ type: 'sampleInspection', sample, crateSize })}>Load inspection sample</button>
+        <button onClick={() => send({ type: 'sampleRound', final: false })}>Last crate · Round 1</button>
+        <button onClick={() => send({ type: 'sampleRound', final: true })}>Last crate · Final round</button>
       </fieldset>}
       {view.phone && <button className="preview" disabled={pending} onClick={() => setPreview(true)}>Preview phone</button>}
-      {view.phone && <button className="preview" disabled={pending || stocked}
+      {view.phone && <button className="preview" disabled={pending || stocked || !!view.phone.roundEnd}
         onClick={() => send({ type: 'sampleWarehouses' })}>
         {stocked ? 'Sample warehouses loaded' : 'Load sample warehouses'}
       </button>}

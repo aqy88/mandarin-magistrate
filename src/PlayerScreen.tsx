@@ -43,6 +43,11 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
   const canChoose = !official && !locked && !blocked
   const phase = flight ? 'Discard' : view.phase
   const awaiting = official && phase === 'Declaration'
+  const heading = view.roundEnd === 'finished' ? 'Game Over'
+    : view.roundEnd ? 'Round Complete' : phase + ' Phase'
+  const result = view.roundEnd === 'finished' ? 'Everyone has served three turns.'
+    : view.roundEnd === 'next' ? 'Round ' + (view.round + 1) + ' begins shortly.'
+    : view.roundEnd === 'shortage' ? 'Too few cards to refill every hand.' : undefined
 
   function toggle(id: string) {
     setDraft(current => current.includes(id)
@@ -76,7 +81,7 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
                 Bonuses
               </button>
             </div>
-            <h1 className={phase !== 'Discard' ? 'declaration-heading' : undefined}>{phase} Phase</h1>
+            <h1 className={phase !== 'Discard' ? 'declaration-heading' : undefined}>{heading}</h1>
           </div>
           <div className="purse">
             <strong>{silver(view.playerId)} silver</strong>
@@ -103,7 +108,8 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
             )
           })}
         </div>}
-        {!debt && view.merchantIds.length > 0 &&
+        {result && <p className="phase-message round-result" role="status">{result}</p>}
+        {!result && !debt && view.merchantIds.length > 0 &&
           <p className="assignment phase-message">You are to inspect {new Intl.ListFormat('en').format(view.merchantIds.map(name))}.</p>}
       </div>
       {returning && inspectorId && <ReturnCrate name={name(view.playerId)}

@@ -2,7 +2,7 @@
 
 > For the current game, use the [combined M15 and M16 walkthrough](M16-test-plan.md).
 
-Use **Pass** for every merchant to finish the sample. **Take a Look-see** and **Bribe** still stop at **Decision Recorded**. M22 adds the next round.
+Use **Pass** for every merchant to finish the sample. The [M22 walkthrough](M22-test-plan.md) covers the next round.
 
 ## One phone · six seats
 

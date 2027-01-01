@@ -1,12 +1,14 @@
 import { confirmPayment, confirmReturn, decideInspection, settleBribe, settleInspection } from './inspection.ts'
 import { advanceDeclarations } from './declaration.ts'
 import { confirmDiscard, redrawLanded } from './discard.ts'
+import { prepareLastCrate } from './roundSample.ts'
+import { scheduleNextRound } from './rounds.ts'
 import { phoneView } from './phone.ts'
 import type { GoodId } from '../src/goods'
 import { activeCards, verifyGame, type Game } from './game.ts'
 import { buildDeck, inspectDeck } from './deck.ts'
 import type { Server } from 'socket.io'
-import type { DeveloperAction, DeveloperEvents, DeveloperView, InspectionSample } from '../src/developer'
+import type { DeveloperAction, DeveloperEvents, DeveloperUpdates, DeveloperView, InspectionSample } from '../src/developer'
 import { isTableSize, type TableSize } from '../src/tableSize.ts'
 import { createRoomStore } from './rooms.ts'
 
@@ -93,7 +95,7 @@ function setup(capacity: TableSize) {
       if (!game) return undefined
       return {
         seed: deckSeed, retries, draw: game.drawPile.length, discard: game.discardPile.length,
-        hands: game.players.map(p => ({ id: p.id, count: p.hand.length, silver: p.silver })),
+        hands: game.players.map(p => ({ id: p.id, count: p.hand.length, silver: p.silver, turnsServed: p.turnsServed })),
         selectedHand: game.players[view.seat].hand.map(card => card.good),
       }
     },
@@ -142,13 +144,26 @@ function setup(capacity: TableSize) {
   return { rooms, view, sampleInspection, recordRetry: () => { retries++ } }
 }
 
-export function createDeveloperRoom() {
+export function createDeveloperRoom(onRound?: (view: DeveloperView) => void) {
   let table = setup(3)
+  let timer: ReturnType<typeof scheduleNextRound>
+  function schedule(game: Game) {
+    if (!onRound || timer) return
+    timer = scheduleNextRound(game, () => {
+      timer = undefined
+      onRound(table.view)
+    })
+  }
+  function stopTimer() {
+    clearTimeout(timer)
+    timer = undefined
+  }
   return (action: DeveloperAction) => {
     const { view, rooms } = table
     switch (action?.type) {
       case 'reset':
         if (!isTableSize(action.capacity)) return { error: 'Choose 3 to 6 players.' }
+        stopTimer()
         table = setup(action.capacity)
         break
       case 'view':
@@ -160,7 +175,15 @@ export function createDeveloperRoom() {
       case 'pause':
         if (typeof action.paused !== 'boolean') return { error: 'Invalid pause state.' }
         view.paused = action.paused
+        if (view.paused) stopTimer()
         break
+      case 'sampleRound': {
+        if (view.paused || view.room.gameId || typeof action.final !== 'boolean') return { error: 'Reset the test table first.' }
+        const started = rooms.start(view.room)
+        if ('error' in started) return started
+        view.seat = prepareLastCrate(rooms.gameFor(view.room)!, action.final)
+        break
+      }
       case 'sampleInspection': {
         if (view.paused || view.room.gameId) return { error: 'Reset the test table first.' }
         const result = table.sampleInspection(action.crateSize, action.sample)
@@ -170,6 +193,7 @@ export function createDeveloperRoom() {
       case 'sampleWarehouses': {
         const game = rooms.gameFor(view.room)
         if (!game) return { error: 'Start the game first.' }
+        if (game.roundEnd) return { error: 'This round has ended.' }
         stockSamples(game)
         break
       }
@@ -206,15 +230,19 @@ export function createDeveloperRoom() {
         return { error: 'Unknown developer action.' }
     }
     const game = table.rooms.gameFor(table.view.room)
-    if (game) verifyGame(game)
+    if (game) {
+      verifyGame(game)
+      if (!table.view.paused) schedule(game)
+    }
     return table.view
   }
 }
 
 // Each connection owns a private store. No action accepts a live room code.
-export function attachDeveloperRooms(io: Server<DeveloperEvents>) {
+export function attachDeveloperRooms(io: Server<DeveloperEvents, DeveloperUpdates>) {
   io.of('/developer').on('connection', socket => {
-    const control = createDeveloperRoom()
+    const control = createDeveloperRoom(view => socket.emit('roundChanged', view))
+    socket.on('disconnect', () => control({ type: 'pause', paused: true }))
     socket.on('control', (action, reply) => {
       if (typeof reply === 'function') reply(control(action))
     })
