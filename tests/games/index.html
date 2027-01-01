@@ -95,7 +95,7 @@ function show() {
     '<details><summary>Check hands</summary>Discard' + picture(r.before[m.seat],m.discard) +
     'Pack' + picture(r.after[m.seat],m.slots) + '</details></article>').join('')
   $('content').innerHTML = '<p>' + officials + '</p>' +
-    (r.gunboats ? '<h2>Gunboats · Final Round</h2><p>Acknowledge on each phone, then finish advancing.</p>' : '') +
+    (last ? '<h2>Gunboats · Final Round</h2><p>Acknowledge on each phone, then finish advancing.</p>' : '') +
     '<div class="grid">' + actions + '</div><h2>End of round</h2><p>' +
     r.end.map((p,i) => names[i] + ' ' + p.coins).join(' · ') + ' silver</p><small>Draw ' + r.draw +
     ' · Discard ' + r.discard + ' · Reshuffles ' + r.recycles + ' · Extra cards ' + r.extras + '</small>' +

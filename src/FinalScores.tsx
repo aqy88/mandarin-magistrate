@@ -2,6 +2,7 @@ import { useLayoutEffect } from 'react'
 import type { Score, WarehouseView } from './phone'
 import type { TableAction } from './room'
 import { goods } from './goods'
+import { HonorMedal } from './HonorMedal'
 import { Stock } from './StockCards'
 
 type Props = {
@@ -14,6 +15,7 @@ type Props = {
 
 export function FinalScores({ scores, warehouses, name, onTable, blocked }: Props) {
   useLayoutEffect(() => { window.scrollTo(0, 0) }, [])
+  let medalIndex = 0
   return <>
     <article className="ledger warehouse-summary standings">
       <div className="ledger-brand">Canton <i aria-hidden="true">◆</i> Customs</div>
@@ -24,12 +26,17 @@ export function FinalScores({ scores, warehouses, name, onTable, blocked }: Prop
           return <details key={s.playerId}>
             <summary>
               <span className="rank">{s.rank}</span>
-              <bdi>{name(s.playerId)}</bdi>
+              <span className="score-player">
+                <bdi>{name(s.playerId)}</bdi>
+                {!!s.honors.length && <span className="medals">
+                  {s.honors.map(h => <HonorMedal key={h.good} award={h} index={medalIndex++} />)}
+                </span>}
+              </span>
               <strong>{s.total}</strong>
               <small>Coins {s.coins} · Goods {s.value} · Honors {s.total - s.coins - s.value}</small>
             </summary>
             {s.honors.length > 0 && <p className="awards">
-              {s.honors.map(h => <span key={h.good}>{goods.find(g => g.id === h.good)!.name} +{h.silver}</span>)}
+              {s.honors.map(h => <span key={h.good}>{goods.find(g => g.id === h.good)!.name} · {h.place === 1 ? 'First' : 'Second'} Merchant +{h.silver}</span>)}
             </p>}
             {stock.faceUp.length ? <div className="stock-grid"><Stock cards={stock.faceUp} /></div>
               : <p>Empty warehouse</p>}

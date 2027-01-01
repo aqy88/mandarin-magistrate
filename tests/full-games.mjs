@@ -85,7 +85,13 @@ async function playRound(pages, r, final) {
   if (r.round > 1) {
     // When Gunboats fires, it interrupts the previous summary on other phones.
     await tap(pages[0], 'Advance to next round')
-    if (r.gunboats) await all(p => tap(p, 'Continue'))
+    if (final) await all(async p => {
+      await p.locator('.gunboats[open]').waitFor()
+      assert.equal(await p.locator('#gunboat-title').textContent(),
+        'We are firing upon the Qing forts! All trade ends next turn.')
+      await tap(p, 'Continue')
+      await p.locator('.gunboats').waitFor({ state: 'detached' })
+    })
     await Promise.all(pages.slice(1).map(p => tap(p, 'Advance to next round')))
   }
   await all(async (p, seat) => {
@@ -96,7 +102,7 @@ async function playRound(pages, r, final) {
     const move = r.moves.find(m => m.seat === seat)
     assert.equal(await p.locator('.confirm-discard').count(), Number(!!move))
     assert.equal(await p.locator('.official.featured bdi').textContent(), names[move?.inspector ?? seat])
-    assert.equal(await p.locator('.last-round').count(), Number(r.gunboats))
+    assert.equal(await p.locator('.last-round').count(), Number(final))
   })
   await Promise.all(r.moves.map(async m => {
     const p = pages[m.seat]
@@ -163,6 +169,10 @@ async function run(browser, url, game) {
     await Promise.all(pages.map(async p => {
       await tap(p, 'View Final Scores')
       await heading(p, 'Final Scores')
+      assert.deepEqual(await p.locator('.score-rows summary').evaluateAll(rows =>
+        rows.map(row => [...row.querySelectorAll('.medal')].map(m => [m.dataset.good, Number(m.dataset.place)]))),
+      game.scores.map(s => s.honors.map(h => [h.good, h.place])))
+      assert.ok(await p.locator('.score-rows').evaluate(el => el.scrollWidth <= el.clientWidth))
       assert.deepEqual(await p.locator('.score-rows summary').evaluateAll(rows => rows.map(row =>
         ['.rank','bdi','strong','small'].map(s => row.querySelector(s).textContent))),
       game.scores.map(s => [String(s.rank), names[s.seat], String(s.total),

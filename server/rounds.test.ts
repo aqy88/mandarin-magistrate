@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest'
 import { tableSizes, type TableSize } from '../src/tableSize'
 import { advanceDeclarations } from './declaration'
 import { advanceRound } from './advance'
-import { drawCard } from './supply'
+import { drawCard, acknowledgeNotice } from './supply'
 import { goods, copiesFor } from '../src/goods'
 import { finalScores } from './scoring'
 import { confirmDiscard, redrawLanded } from './discard'
@@ -255,8 +255,35 @@ it('splits both kinds of ties, counts hidden goods, excludes empty holdings and 
   const scores = finalScores(game)
   expect(scores.map(s => s.total)).toEqual([79, 78, 67, 67, 50])
   expect(scores.map(s => s.rank)).toEqual([1, 2, 3, 3, 5])
-  expect(scores[2].honors).toEqual([{ good: 'camphor', silver: 8 }, { good: 'silk', silver: 2 }])
-  expect(scores[1].honors).toEqual([{ good: 'tea', silver: 20 }])
+  expect(scores[2].honors).toEqual([{ good: 'camphor', silver: 8, place: 1 }, { good: 'silk', silver: 2, place: 2 }])
+  expect(scores[1].honors).toEqual([{ good: 'tea', silver: 20, place: 1 }])
   expect(scores[4].honors).toEqual([])
   verifyGame(game)
+})
+
+it.each(tableSizes)('announces the scheduled final round to every %i-seat phone without changing the supply', capacity => {
+  const game = setup(capacity)
+  const merchant = game.players[prepareLastCrate(game, 'penultimate')]
+  const { gameId, round, playerId, inspectorId } = phoneView(game, merchant.id)
+  const crate = { gameId, round, merchantId: playerId, inspectorId: inspectorId! }
+  decideInspection(game, playerId, { ...crate, type: 'decide', decision: 'pass' })
+  confirmReturn(game, playerId, { ...crate, type: 'return' })
+  const notice = { gameId, type: 'notice' } as const
+  expect(acknowledgeNotice(game, playerId, notice)).toHaveProperty('error')
+  expect(phoneView(game, playerId).gunboatNotice).toBeUndefined()
+  const [first, ...others] = game.players
+  expect(advanceRound(game, first.id, { gameId, round })).toEqual({ changed: true })
+  expect(game.round).toBe(game.schedule.length)
+  expect(game.gunboats).toBe(false)
+  expect(game.extras).toHaveLength(0)
+  for (const p of game.players) {
+    expect(phoneView(game, p.id)).toMatchObject({ round: p === first ? round + 1 : round, gunboatNotice: true })
+    expect(acknowledgeNotice(game, p.id, notice)).toEqual({ changed: true })
+    expect(acknowledgeNotice(game, p.id, notice)).toEqual({ changed: false })
+  }
+  for (const p of others) {
+    advanceRound(game, p.id, { gameId, round })
+    expect(phoneView(game, p.id).gunboatNotice).toBeUndefined()
+    expect(phoneView(game, p.id).finalRound).toBe(true)
+  }
 })

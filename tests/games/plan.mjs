@@ -47,7 +47,7 @@ export function score(players) {
       if (!count || higher >= 2) return
       const tied = counts.filter(n => n === count).length
       const purse = higher ? second : tied === 1 ? first : first + second
-      honors.push({ good: catalog[i], silver: Math.floor(purse / tied) })
+      honors.push({ good: catalog[i], place: higher ? 2 : 1, silver: Math.floor(purse / tied) })
     })
     const total = coins + worth + honors.reduce((sum, h) => sum + h.silver, 0)
     return { seat, coins, value: worth, honors, total }

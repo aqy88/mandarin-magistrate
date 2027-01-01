@@ -13,7 +13,7 @@ export type Score = {
   rank: number
   coins: number
   value: number
-  honors: { good: GoodId; silver: number }[]
+  honors: { good: GoodId; silver: number; place: 1 | 2 }[]
   total: number
 }
 
@@ -24,11 +24,13 @@ export type PhoneView = {
   round: number
   roundEnd?: 'next' | 'finished'
   gunboats?: boolean
+  finalRound?: boolean
   gunboatNotice?: boolean
+  warehouseInspection?: { merchantId: string; version: number; cards: GoodId[] }
   scores?: Score[]
   phase: 'Discard' | 'Declaration' | 'Inspection'
   ownDeclaration?: { cardIds: string[]; good: GoodId }
-  inspection?: InspectionChoice | { state: 'bribe' } | DebtView | { state: 'revealed'; cards: GoodId[]; result: InspectionResult } | { state: 'returning' } | WarehouseSummary
+  inspection?: InspectionChoice | { state: 'bribe'; disclosure?: { version: number; open: boolean } } | DebtView | { state: 'revealed'; cards: GoodId[]; result: InspectionResult } | { state: 'returning' } | WarehouseSummary
   claims?: { playerId: string; count: number; good: GoodId; complete: boolean }[]
   ownDiscard?: { good: GoodId; slot: number }[]
   waiting: number
@@ -77,8 +79,9 @@ type CrateRequest = RoundRequest & { merchantId: string; inspectorId: string }
 export type InspectionRequest = CrateRequest & { type: 'decide'; decision: Decision }
 export type SettlementRequest = CrateRequest & { type: 'settle' }
 export type PaymentRequest = CrateRequest & { type: 'pay'; goods: GoodId[] }
+export type WarehouseRequest = CrateRequest & { type: 'warehouse'; action: 'share' | 'close'; version: number }
 export type BribeRequest = CrateRequest & { type: 'bribe'; amount: string; goods: GoodId[]; noPayment: boolean }
 export type ReturnRequest = CrateRequest & { type: 'return' }
 export type AdvanceRequest = RoundRequest & { type: 'advance' }
 export type NoticeRequest = { type: 'notice'; gameId: string }
-export type PhaseRequest = NoticeRequest | AdvanceRequest | DeclarationRequest | InspectionRequest | SettlementRequest | PaymentRequest | BribeRequest | ReturnRequest
+export type PhaseRequest = WarehouseRequest | NoticeRequest | AdvanceRequest | DeclarationRequest | InspectionRequest | SettlementRequest | PaymentRequest | BribeRequest | ReturnRequest

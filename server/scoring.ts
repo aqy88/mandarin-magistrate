@@ -22,18 +22,18 @@ export function finalScores(game: Game): Score[] {
     const [first, second] = good.bonuses
     const leaders = holdings.filter(h => h.count === holdings[0].count)
     const runners = holdings.filter(h => h.count === holdings[1]?.count)
-    const award = (group: typeof holdings, purse: number) => {
+    const award = (group: typeof holdings, purse: number, place: 1 | 2) => {
       if (!group.length) return
       const silver = Math.floor(purse / group.length)
       for (const { score } of group) {
-        score.honors.push({ good: good.id, silver })
+        score.honors.push({ good: good.id, silver, place })
         score.total += silver
       }
     }
-    if (leaders.length > 1) award(leaders, first + second)
+    if (leaders.length > 1) award(leaders, first + second, 1)
     else {
-      award(leaders, first)
-      award(runners, second)
+      award(leaders, first, 1)
+      award(runners, second, 2)
     }
   }
   const scores = entries.map(e => e.score).sort((a, b) => b.total - a.total)

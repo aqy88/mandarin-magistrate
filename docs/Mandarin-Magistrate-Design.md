@@ -133,7 +133,7 @@ If Gunboats triggered this round or everyone has served three times, score once 
 
 ### Host controls
 
-The host can tap **Host Menu** in the footer to see the room code. **End Game** opens a warning. **Keep Playing** leaves the game intact. **End Game for Everyone** closes the room, revokes all reservations including disconnected seats and returns connected players to the main menu. Only the active host can authorize this on the server.
+The host can tap **Admin Menu** in the footer to see the room code. **End Game** appears above **Close**. The warning reads “WARNING: This will end the current session and kick everyone back to the start lobby. Are you sure?” **Cancel** sits below the confirmation and leaves the game intact. **End Game for Everyone** closes the room, revokes all reservations including disconnected seats and returns connected players to the main menu. Only the active host can authorize this on the server.
 
 ## 5. Inspection and settlement
 
@@ -177,7 +177,7 @@ Admit matching cards and discard every mismatch. The merchant owes penalties on 
 
 Pass the whole crate first. Prompt the official to return the phone before the merchant opens **Settle Bribe**. Keep the ledger locked until then. Reloading restores this prompt and clears the private draft. Identify the assigned official as recipient. Use the shared settlement layout with a numeric keypad, available balance and quantity selectors for legal goods and contraband. Goods just admitted are eligible. A blank amount means zero. Entered amounts must be positive whole numbers within the balance. Reject invalid quantities or holdings on the server.
 
-Update **Total Bribe Value** as silver plus printed goods values. Show the total as plain text. Three silver, two Tea, one Silk and one Salt total 17. Only **Pay Bribe** opens **Confirm Bribe**, which shows the breakdown and **Confirm Payment** above **Back**. Transfer the payment once. An empty transfer requires a separate **No Payment** confirmation. For disputed promises, the red **Reveal Inventory** button temporarily reveals the entire combined inventory on that phone until **Hide Goods** closes the view. It leaves the selection intact. Players resolve disputes aloud. No second approval, notification or bribe record.
+Update **Total Bribe Value** as silver plus printed goods values. Show the total as plain text. Three silver, two Tea, one Silk and one Salt total 17. Only **Pay Bribe** opens **Confirm Bribe**, which shows the breakdown and **Confirm Payment** above **Back**. Transfer the payment once. An empty transfer requires a separate **No Payment** confirmation. For disputed promises, **Warehouse Inspection** names the assigned official and asks permission to include face-down goods. **Reveal Warehouse** opens the inventory over a grey backdrop on that official’s phone only. **Close** dismisses it. Settlement also ends access. The merchant may share again during the same settlement. The draft, hand and other players’ views stay private. The Trade Ledger keeps its normal visibility rules. No additional approval is required to pay.
 
 ### Return and completion
 
@@ -189,7 +189,9 @@ On the warehouse summary, show the fine or compensation on the second ruled line
 
 ## 6. Gunboats and final scoring
 
-### Exhausting the supply
+### Announcement and supply
+
+The first player to advance into the final scheduled round triggers the announcement on every phone. This happens even if the draw pile is full. In that case play the round with normal draws and recycling.
 
 When the draw pile empties, shuffle any available discards into it and continue drawing. If the last draw leaves **both piles empty**, mark the current round as the final round. This also applies when the last card fills a hand exactly. Display this notice once to everyone and keep a final-round banner visible.
 
@@ -199,9 +201,9 @@ Fade the table to grey and pan across the Pearl River engraving. Show the follow
 
 The announcement refers to the round being dealt. The **Final Round** banner marks that round through settlement.
 
-### Finishing the final round
+### Finishing a round after both piles run out
 
-1. Keep all cards already dealt. The server generates one extra card for each remaining draw, including voluntary redraws later in this round. If no draws remain, it generates zero cards. Once the notice appears, subsequent discards stay in the discard pile.
+1. Keep all cards already dealt. The server generates one extra card for each remaining draw, including voluntary redraws later in this round. If no draws remain, it generates zero cards. Once both piles run out, subsequent discards stay in the discard pile.
 2. Choose each extra card independently using the original quantities for this player count in section 2. For example, in a five-player game the chance of Tea is 48 in 204 and the chance of Christian Literature is 5 in 204. At three players, Porcelain has zero chance.
 3. Treat extra cards exactly like starting cards for packing, inspections, warehouse value and bonuses. Keep their origin private so a generated card gives no clue about a player's hand.
 4. Finish all remaining phases, payments and acknowledgments. Credit the officials for the completed round. Score once, even if some players have served fewer than three times. Nothing can reopen trade after the notice appears.
@@ -224,7 +226,7 @@ Three players tied for first in Camphor receive 8 each from 25. Two tied for sec
 
 Display each player's silver, warehouse value, bonuses by good and final total. Rank players from highest total to lowest. Equal final totals share a rank. For example, two players tied for first are followed by third place.
 
-**View Final Scores** replaces **Advance to next round** after the final settlement. Expand a player’s row to see bonuses and revealed goods. **Play again** opens a fresh shared lobby with the same initial capacity and the first returning player as host. Other players can join with their existing names when ready. **Main Menu** leaves only the current player. Retire the old room when its last reservation is released.
+**View Final Scores** replaces **Advance to next round** after the final settlement. Stamp one medallion per honor beside the winner’s name, in standings order. Gold indicates First Merchant and silver indicates Second Merchant. The metal follows the place even if a tie reduces the payout. Reduce Motion shows all awards immediately. Expand a player’s row to see bonuses and revealed goods. **Play again** opens a fresh shared lobby with the same initial capacity and the first returning player as host. Other players can join with their existing names when ready. **Main Menu** leaves only the current player. Retire the old room when its last reservation is released.
 
 ## 7. Application design
 

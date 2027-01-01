@@ -40,5 +40,11 @@
   .bribe-form .bribe-total { padding-block: 8px; }
   .bribe-form .bribe-coins { padding-top: 5px; }
 }
-/* Show just the inventory when the merchant turns the phone around. */
-.phone dialog:has(.bribe-stock)::backdrop { background: #071b29; }
+.phone dialog.shared-stock::backdrop {
+  background: #303030cc;
+  -webkit-backdrop-filter: grayscale(1);
+  backdrop-filter: grayscale(1);
+}
+.bribe-actions button { min-height: 50px; line-height: 1.05; }
+.bribe-stock h2 { overflow-wrap: anywhere; }
+.bribe-share p { text-wrap: balance; }

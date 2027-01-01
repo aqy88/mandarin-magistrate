@@ -42,11 +42,13 @@ The rules suite compares the server to an independent [script and scoring model]
 
 ## Gunboats and the end of trade
 
+To test the normal finale in `/dev-room`, select **Last crate · Before final round → Preview phone → Pass → Yes → Confirm → Advance to next round**. The first advance into the last scheduled round starts the Pearl River panorama on every phone, including anyone still reviewing the previous round. Tap **Continue** once per seat. Only a card shortage changes the supply.
+
 [Check M23 on one phone](docs/M23-test-plan.md). In `/dev-room`, choose five seats and **Gunboats · Round 9** for the final deal or **Gunboats · Last crate** to jump to scoring. The five-player example starts Round 9 with six ordinary cards left and generates 18 more. The notice appears on every phone. Trade ends after that round, including all settlements.
 
 The [Pearl River image supplied for Gunboats](https://cdn.britannica.com/69/197969-050-25685792/ships-British-battery-Chinese-Pearl-River-Opium-1841.jpg) is bundled locally for play over Wi-Fi.
 
-**View Final Scores** ranks players by coins, warehouse value and Canton Trade Honors. Tap a name for the revealed cards and bonuses. **Play again** joins a new shared lobby hosted by the first player to tap it. **Main Menu** leaves only your seat. During play, **Host Menu** shows the room code and lets the host end the game for everyone with confirmation.
+**View Final Scores** ranks players by coins, warehouse value and Canton Trade Honors. Gold and silver medallions land beside the names of First and Second Merchants, including tied winners. Tap a name for the revealed cards and bonuses. **Play again** joins a new shared lobby hosted by the first player to tap it. **Main Menu** leaves only your seat. During play, **Admin Menu** shows the room code and lets the host end the game for everyone with confirmation.
 
 ## Round transitions
 
@@ -162,7 +164,7 @@ When the merchant confirms their own fine, the phone is already back in their ha
 
 The return summary starts the fine or compensation on the second ruled line and puts any forgiven amount on a separate line in parentheses. The line stays through the summary and is absent from Trade Ledger warehouses. Only cards still present get NEW badges, including incoming compensation.
 
-Agree aloud before confirming **Bribe**. Acceptance admits the entire crate once. Return the phone before tapping **Settle Bribe** to open the private selection. Leave silver blank for goods alone or enter a positive whole amount up to the available balance. The total includes selected goods at printed value. Reloading clears the private draft and restores the handoff without admitting the crate again. **Reveal Inventory** temporarily displays the full warehouse on the merchant’s phone. **Total Bribe Value** is plain text. **Pay Bribe** opens the itemized confirmation. **Confirm Payment** transfers once and frees the assigned official. An empty bribe requires a separate **No Payment** confirmation. Both paths open the warehouse directly.
+Agree aloud before confirming **Bribe**. Acceptance admits the entire crate once. Return the phone before tapping **Settle Bribe** to open the private selection. Leave silver blank for goods alone or enter a positive whole amount up to the available balance. The total includes selected goods at printed value. Reloading clears the private draft and restores the handoff without admitting the crate again. **Warehouse Inspection → Reveal Warehouse** shows all goods, including contraband, only on the assigned official’s phone until they tap **Close** or the bribe settles. The draft stays private. **Total Bribe Value** is plain text. **Pay Bribe** opens the itemized confirmation. **Confirm Payment** transfers once and frees the assigned official. An empty bribe requires a separate **No Payment** confirmation. Both paths open the warehouse directly.
 
 Tap **Trade Ledger** below your silver balance. Each row lists coins above goods value. You see the full printed value of your stored cards. For others you see only the face-up subtotal, followed by **+** if they have hidden cards. Open a warehouse with its red crate button to see subtotals for the cards you can inspect. For populated examples in `/dev-room`, start the game, tap **Load sample warehouses**, then **Preview phone**. Compare Andy, Lin and Mei. This moves undealt cards into the test warehouses, preserving the opening hands. **Reset** clears the samples. Ordinary rooms start empty.
 

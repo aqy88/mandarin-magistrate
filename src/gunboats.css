@@ -12,7 +12,7 @@
   color: #fff3da;
 }
 .phone .gunboats::backdrop {
-  background: #191919df;
+  background: #363636d9;
   backdrop-filter: grayscale(1) blur(2px);
   -webkit-backdrop-filter: grayscale(1) blur(2px);
   animation: ash .55s ease-out both;
@@ -27,14 +27,21 @@
   gap: clamp(16px, 4svh, 44px);
   padding: max(env(safe-area-inset-top), 14px) 0 max(env(safe-area-inset-bottom), 14px);
 }
-.dispatch img {
-  width: 100%;
-  min-width: 0;
+.river {
+  --frame: min(100vw, 94svh);
+  width: var(--frame);
+  overflow: hidden;
   height: min(49svh, 110vw);
-  object-fit: cover;
-  object-position: left center;
   border-block: 1px solid #dfbc7a;
   box-shadow: 0 6px 36px #09060390;
+}
+.river img {
+  display: block;
+  height: 100%;
+  width: auto;
+  min-width: 140%;
+  max-width: none;
+  object-fit: cover;
 }
 .phone .dispatch h2 {
   align-self: end;
@@ -47,21 +54,22 @@
 .dispatch button { margin: 0; width: min(70vw, 290px); align-self: start; }
 .gunboats[data-ready=false] .dispatch > * { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
-  .gunboats[data-ready=true] img { animation: river-pan 4.4s .25s ease-in-out both; }
+  .gunboats[data-ready=true] .river { animation: ash .45s .4s both; }
+  .gunboats[data-ready=true] img { animation: river-pan 4s .55s ease-in-out both; }
   .gunboats[data-ready=true] h2 { animation: ash .65s 4.6s both; }
-  .gunboats[data-ready=true] button { animation: ash .4s 5s both; }
+  .gunboats[data-ready=true] button { animation: ash .4s 5.15s both; }
 }
 @keyframes river-pan {
-  0% { opacity: 0; object-position: 100% center; }
-  12% { opacity: 1; object-position: 100% center; }
-  100% { opacity: 1; object-position: 0 center; }
+  from { transform: translate3d(calc(var(--frame) - 100%), 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
 }
 @keyframes ash { from { opacity: 0; visibility: hidden; } to { opacity: 1; visibility: visible; } }
 @media (prefers-reduced-motion: reduce) {
   .phone .gunboats::backdrop { animation: none; }
-  .dispatch img { height: auto; max-height: 48svh; object-fit: contain; }
+  .dispatch .river { height: auto; }
+  .river img { width: 100%; min-width: 0; height: auto; max-height: 48svh; object-fit: contain; }
 }
 @media (orientation: landscape) {
   .dispatch { gap: 12px; }
-  .dispatch img { width: min(100vw, 84svh); height: 42svh; }
+  .river { height: 42svh; }
 }

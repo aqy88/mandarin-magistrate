@@ -142,6 +142,7 @@ export function useLobby() {
       if (request.type === 'notice') result = await channel.emitWithAck('acknowledgeNotice', request)
       else if (request.type === 'advance') result = await channel.emitWithAck('advanceRound', request)
       else if (request.type === 'decide') result = await channel.emitWithAck('decideInspection', request)
+      else if (request.type === 'warehouse') result = await channel.emitWithAck('inspectWarehouse', request)
       else if (request.type === 'bribe') result = await channel.emitWithAck('settleBribe', request)
       else if (request.type === 'pay') result = await channel.emitWithAck('confirmPayment', request)
       else if (request.type === 'settle') result = await channel.emitWithAck('settleInspection', request)

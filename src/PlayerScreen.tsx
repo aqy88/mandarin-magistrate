@@ -12,6 +12,7 @@ import './endgame.css'
 import { TradeHonors } from './TradeHonors'
 import { ReturnCrate, ReturnedWarehouse } from './CrateReturn'
 import { Warehouses } from './Warehouses'
+import { WarehouseInspection } from './WarehouseInspection'
 import { BribeSettlement } from './BribeSettlement'
 import { DebtSettlement } from './DebtSettlement'
 import { Declaration } from './Declaration'
@@ -35,7 +36,7 @@ export function PlayerScreen({ room, host, onTable, view, error, blocked, onDisc
   const [detail, setDetail] = useState<GoodId | 'balances' | 'honors' | 'confirm'>()
   const [draft, setDraft] = useState<string[]>([])
   const official = view.merchantIds.length > 0
-  const { inspection, inspectorId } = view
+  const { inspection, inspectorId, warehouseInspection } = view
   const debt = inspection?.state === 'payment' ? inspection : undefined
   const returned = inspection?.state === 'returned'
   const returning = inspection?.state === 'returning'
@@ -76,6 +77,10 @@ export function PlayerScreen({ room, host, onTable, view, error, blocked, onDisc
 
   return (
     <main className={returned || debt || bribe ? 'phone after-return' : 'phone'}>
+      {warehouseInspection && <WarehouseInspection merchant={name(warehouseInspection.merchantId)}
+        cards={warehouseInspection.cards} blocked={blocked} error={error}
+        close={() => onPhase({ type: 'warehouse', action: 'close', gameId: view.gameId, round: view.round,
+          merchantId: warehouseInspection.merchantId, inspectorId: view.playerId, version: warehouseInspection.version })} />}
       {view.gunboatNotice && <Gunboats blocked={blocked} error={error}
         dismiss={() => onPhase({ type: 'notice', gameId: view.gameId })} />}
       {showScores && view.scores ? <>
@@ -100,7 +105,7 @@ export function PlayerScreen({ room, host, onTable, view, error, blocked, onDisc
             </button>
           </div>
         </header>
-        {view.gunboats && !view.roundEnd && <p className="last-round">◆ Final Round ◆</p>}
+        {view.finalRound && !view.roundEnd && <p className="last-round">◆ Final Round ◆</p>}
         {error && <p className="notice" role="alert">{error}</p>}
         {!error && offline.length > 0 && <p className="notice" role="status">
           Offline · {offline.map(p => p.name).join(', ')}
@@ -132,6 +137,9 @@ export function PlayerScreen({ room, host, onTable, view, error, blocked, onDisc
         <BribeSettlement merchant={name(view.playerId)} recipient={name(inspectorId)}
           balance={silver(view.playerId)} warehouse={view.warehouses.find(w => w.playerId === view.playerId)!}
           blocked={blocked} ready={reviewingBribe} onReady={() => setReviewingBribe(true)}
+          sharing={!!inspection.disclosure?.open}
+          onShare={() => onPhase({ type: 'warehouse', action: 'share', gameId: view.gameId, round: view.round,
+            merchantId: view.playerId, inspectorId, version: inspection.disclosure?.version ?? 0 })}
           onSettle={(amount, goods, noPayment) => onPhase({
             type: 'bribe', gameId: view.gameId, round: view.round,
             merchantId: view.playerId, inspectorId, amount, goods, noPayment,

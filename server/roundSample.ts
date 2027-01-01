@@ -6,8 +6,8 @@ import { openNextRound } from './rounds.ts'
 
 // Play the real schedule with one-card crates, or six-card crates to reproduce
 // the five-seat shortage. Only the setup advances all seats together.
-export function prepareLastCrate(game: Game, final: boolean, gunboats?: 'deal' | 'last') {
-  const target = gunboats ? 9 : final ? game.schedule.length : 1
+export function prepareLastCrate(game: Game, final: boolean | 'penultimate', gunboats?: 'deal' | 'last') {
+  const target = gunboats ? 9 : final === 'penultimate' ? game.schedule.length - 1 : final ? game.schedule.length : 1
   function check(result: { error?: string; changed?: boolean }) {
     if (!result.changed) throw new Error(result.error ?? 'Unexpected sample retry')
   }

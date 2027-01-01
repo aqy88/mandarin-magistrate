@@ -1,4 +1,4 @@
-import { confirmPayment, confirmReturn, decideInspection, settleBribe, settleInspection } from './inspection.ts'
+import { inspectWarehouse, confirmPayment, confirmReturn, decideInspection, settleBribe, settleInspection } from './inspection.ts'
 import { advanceDeclarations } from './declaration.ts'
 import { confirmDiscard, redrawLanded } from './discard.ts'
 import { prepareLastCrate } from './roundSample.ts'
@@ -183,10 +183,13 @@ export function createDeveloperRoom() {
         break
       }
       case 'sampleRound': {
-        if (view.paused || view.room.gameId || typeof action.final !== 'boolean') return { error: 'Reset the test table first.' }
+        if (view.paused || view.room.gameId || (typeof action.final !== 'boolean' && action.final !== 'penultimate')) return { error: 'Reset the test table first.' }
         const started = rooms.start(view.room)
         if ('error' in started) return started
-        view.seat = prepareLastCrate(rooms.gameFor(view.room)!, action.final)
+        const game = rooms.gameFor(view.room)!
+        view.seat = prepareLastCrate(game, action.final)
+        // Jumping directly to the last crate skips the start-of-round notice.
+        if (action.final === true) for (const p of game.players) game.noticeSeen.add(p.id)
         break
       }
       case 'sampleInspection': {
@@ -214,6 +217,7 @@ export function createDeveloperRoom() {
         else if (action.request?.type === 'notice') result = acknowledgeNotice(game, seatId, action.request)
         else if (action.request?.type === 'advance') result = advanceRound(game, seatId, action.request)
         else if (action.request?.type === 'decide') result = decideInspection(game, seatId, action.request)
+        else if (action.request?.type === 'warehouse') result = inspectWarehouse(game, seatId, action.request)
         else if (action.request?.type === 'bribe') result = settleBribe(game, seatId, action.request)
         else if (action.request?.type === 'pay') result = confirmPayment(game, seatId, action.request)
         else if (action.request?.type === 'settle') result = settleInspection(game, seatId, action.request)

@@ -2,7 +2,7 @@ import { goods, type GoodId } from '../src/goods.ts'
 import { markReturned } from './rounds.ts'
 import { quoteBribe } from '../src/bribe.ts'
 import { quotePayment } from '../src/payment.ts'
-import { decisions, type BribeRequest, type PaymentRequest, type InspectionRequest, type InspectionResult, type ReturnRequest, type SettlementRequest } from '../src/phone.ts'
+import { decisions, type WarehouseRequest, type BribeRequest, type PaymentRequest, type InspectionRequest, type InspectionResult, type ReturnRequest, type SettlementRequest } from '../src/phone.ts'
 import type { Card } from './deck'
 import type { Game } from './game'
 
@@ -16,7 +16,8 @@ export type Inspection = {
   returnedAt?: number
 } & (
   | { decision: 'inspect'; cards: readonly GoodId[]; result: InspectionResult; payment?: Payment }
-  | { decision: 'pass' | 'bribe' }
+  | { decision: 'pass' }
+  | { decision: 'bribe'; disclosure?: { version: number; open: boolean } }
 )
 
 export function inspectorBusy(game: Game, inspectorId: string) {
@@ -24,7 +25,7 @@ export function inspectorBusy(game: Game, inspectorId: string) {
     record.inspectorId === inspectorId && record.returnedAt === undefined)
 }
 
-function validateCrate(game: Game, seatId: string, request: InspectionRequest | BribeRequest | SettlementRequest | PaymentRequest | ReturnRequest) {
+function validateCrate(game: Game, seatId: string, request: WarehouseRequest | InspectionRequest | BribeRequest | SettlementRequest | PaymentRequest | ReturnRequest) {
   if (request?.gameId !== game.id || request.round !== game.round) {
     return { error: 'This decision belongs to a different round.' }
   }
@@ -161,6 +162,26 @@ function transferGoods(payer: Game['players'][number], recipient: Game['players'
   return moved
 }
 
+// A share and its dismissal refer to one particular showing of one crate.
+// A delayed tap cannot reopen a dismissed modal or close a newer one.
+export function inspectWarehouse(game: Game, seatId: string, request: WarehouseRequest) {
+  if (request?.type !== 'warehouse' || !['share', 'close'].includes(request.action)) {
+    return { error: 'Invalid warehouse action.' }
+  }
+  const assignment = validateCrate(game, request.merchantId, request)
+  if (assignment.error !== undefined) return { error: assignment.error }
+  const sharing = request.action === 'share'
+  const record = game.inspections.get(request.merchantId)
+  if (seatId !== (sharing ? request.merchantId : assignment.inspectorId) ||
+      record?.decision !== 'bribe' || record.inspectorId !== assignment.inspectorId || record.returnedAt !== undefined) {
+    return { error: 'This warehouse inspection is unavailable.' }
+  }
+  const version = record.disclosure?.version ?? 0
+  if (request.version !== version || !!record.disclosure?.open === sharing) return { changed: false }
+  record.disclosure = { version: sharing ? version + 1 : version, open: sharing }
+  return { changed: true }
+}
+
 export function settleBribe(game: Game, seatId: string, request: BribeRequest) {
   const assignment = validateCrate(game, seatId, request)
   if (assignment.error !== undefined) return { error: assignment.error }
@@ -182,6 +203,7 @@ export function settleBribe(game: Game, seatId: string, request: BribeRequest) {
   transferGoods(payer, recipient, stock, request.goods)
   payer.silver -= quote.silver
   recipient.silver += quote.silver
+  delete record.disclosure
   // The merchant already holds the phone. A return stamp is enough for
   // retries and releases the inspector without saving any negotiated terms.
   markReturned(game, record)

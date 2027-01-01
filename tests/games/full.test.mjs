@@ -72,7 +72,11 @@ function play(g, expected, reverse) {
     assert.deepEqual(g.schedule[r.round - 1].assignments.map(a => [a.magistrate, a.merchants]),
       r.officials.map(a => [id(a.official), a.merchants.map(id)]))
     const queue = reverse ? r.moves.toReversed() : r.moves
-    if (g.gunboats) for (const p of g.players) {
+    for (const p of g.players) {
+      assert.equal(!!phoneView(g, p.id).finalRound, final)
+      assert.equal(!!phoneView(g, p.id).gunboatNotice, final)
+    }
+    if (final) for (const p of g.players) {
       assert.ok(phoneView(g, p.id).gunboatNotice)
       changed(acknowledgeNotice(g, p.id, { gameId: g.id, type: 'notice' }))
       assert.ok(!phoneView(g, p.id).gunboatNotice)

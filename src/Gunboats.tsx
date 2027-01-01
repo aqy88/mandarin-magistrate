@@ -15,8 +15,10 @@ export function Gunboats({ dismiss, blocked, error }: { dismiss: () => void; blo
     onCancel={e => e.preventDefault()} data-ready={ready}>
     <div className="dispatch">
       <h2 id="gunboat-title">We are firing upon the Qing forts! <span>All trade ends next turn.</span></h2>
-      <img alt="Ships on the Pearl River, 1841" draggable={false} src={engraving}
-        onLoad={() => setReady(true)} onError={() => setReady(true)} />
+      <div className="river">
+        <img alt="Ships on the Pearl River, 1841" draggable={false} src={engraving}
+          onLoad={() => setReady(true)} onError={() => setReady(true)} />
+      </div>
       <button disabled={blocked} onClick={dismiss}>Continue</button>
       {error && <p role="alert">{error}</p>}
     </div>

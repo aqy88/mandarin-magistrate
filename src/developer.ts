@@ -24,7 +24,7 @@ export type DeveloperAction =
   | { type: 'discard'; request: DiscardRequest }
   | { type: 'sampleGunboats'; stage: 'deal' | 'last' }
   | { type: 'fullGame' }
-  | { type: 'sampleRound'; final: boolean }
+  | { type: 'sampleRound'; final: boolean | 'penultimate' }
   | { type: 'sampleInspection'; crateSize?: number; sample?: InspectionSample }
   | { type: 'reset'; capacity: TableSize }
   | { type: 'view'; seat: number }

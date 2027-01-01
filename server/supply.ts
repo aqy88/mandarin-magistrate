@@ -37,8 +37,14 @@ export function drawCard(game: Game, pick?: (size: number) => number) {
   return card
 }
 
+// The final scheduled round gets the same dispatch as an early shortage.
+// Only a real shortage changes how cards are drawn.
+export function isFinalRound(game: Game) {
+  return game.gunboats || game.round === game.schedule.length
+}
+
 export function acknowledgeNotice(game: Game, id: string, request: NoticeRequest) {
-  if (request?.gameId !== game.id || !game.gunboats || !game.roster.playerIds.includes(id)) {
+  if (request?.gameId !== game.id || !isFinalRound(game) || !game.roster.playerIds.includes(id)) {
     return { error: 'No Gunboats announcement for this seat.' }
   }
   if (game.noticeSeen.has(id)) return { changed: false }

@@ -1,4 +1,5 @@
 import { inspectorBusy, readyForReturn } from './inspection.ts'
+import { isFinalRound } from './supply.ts'
 import type { Game } from './game'
 import type { Card } from './deck'
 import type { PhoneView, WarehouseSummary } from '../src/phone'
@@ -7,7 +8,7 @@ import type { PhoneView, WarehouseSummary } from '../src/phone'
 export function phoneView(game: Game, playerId: string): PhoneView {
   const review = game.reviews.get(playerId)
   // The announcement reaches the whole table together, even during review.
-  const notice = game.gunboats && !game.scores && !game.noticeSeen.has(playerId)
+  const notice = isFinalRound(game) && !game.scores && !game.noticeSeen.has(playerId)
   if (review) return notice ? { ...review, gunboatNotice: true } : review
   const player = game.players.find(p => p.id === playerId)
   if (!player) throw new Error('Unknown game seat')
@@ -56,8 +57,19 @@ export function phoneView(game: Game, playerId: string): PhoneView {
     } else if (record.decision === 'inspect') {
       inspection = { state: 'revealed', cards: [...record.cards], result: structuredClone(record.result) }
     } else if (record.decision === 'bribe') {
-      inspection = { state: 'bribe' }
+      inspection = { state: 'bribe', ...(record.disclosure && { disclosure: { ...record.disclosure } }) }
     }
+  }
+  // This exception never changes the ordinary Trade Ledger payload. Send only
+  // the assigned inspector the inventory, and only while the bribe is open.
+  let warehouseInspection: PhoneView['warehouseInspection']
+  for (const merchantId of official?.merchants ?? []) {
+    const record = game.inspections.get(merchantId)
+    if (record?.decision !== 'bribe' || !record.disclosure?.open || record.returnedAt !== undefined) continue
+    const stock = game.players.find(p => p.id === merchantId)!.warehouse
+    warehouseInspection = { merchantId, version: record.disclosure.version,
+      cards: [...stock.faceUp, ...stock.faceDown].map(c => c.good) }
+    break
   }
   // Only officials get the table's claims. Decisions stay on the individual crate.
   const claims = official && game.phase === 'Inspection' ? game.players.flatMap(({ id }) => {
@@ -80,6 +92,8 @@ export function phoneView(game: Game, playerId: string): PhoneView {
     round: game.round,
     phase: game.phase,
     roundEnd: game.roundEnd,
+    ...(warehouseInspection && { warehouseInspection }),
+    ...(isFinalRound(game) && { finalRound: true }),
     ...(game.gunboats && { gunboats: true }),
     ...(notice && { gunboatNotice: true }),
     ...(game.scores && { scores: game.scores }),

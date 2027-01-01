@@ -7,7 +7,7 @@ Run `git pull` and `npm run dev -- --host` on your Mac. Open the Network URL wit
 3. **Limits** — Try a third Tea or a second Salt. The plus buttons should stop at the stock limits. Try **0**, **51**, and, by pasting if needed, **−1** or **1.5**. Each should show an error and disable payment. Clear the field to count goods alone. **50** should work.
 4. **Privacy** — Open Trade Ledger. Andy still has 50 coins. Switch via **Back to developer room → View as → Sam → Preview phone**. Sam should see an empty box for Andy and only a card back for the Salt in Andy’s warehouse. Lily must wait for Sam. Lin can still act with Alex.
 
-For this preview check, leave without confirming payment. Leaving the phone preview clears the private selection. The admitted cards stay in Andy’s warehouse exactly once. **Reset** between samples. See [M21](M21-test-plan.md) for transfers, explicit No Payment and Reveal Inventory.
+For this preview check, leave without confirming payment. Leaving the phone preview clears the private selection. The admitted cards stay in Andy’s warehouse exactly once. **Reset** between samples. See [M21](M21-test-plan.md) for transfers, explicit No Payment and Warehouse Inspection.
 
 ## Two quick fine checks
 

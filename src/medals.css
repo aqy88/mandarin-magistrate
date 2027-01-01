@@ -1,0 +1,67 @@
+.score-player {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.score-player bdi { flex: 1 1 auto; min-width: 0; }
+.medals { display: inline-flex; gap: 3px; }
+.medal {
+  --glint: #fff9b5;
+  --edge: #8a4a0b;
+  --metal: #ecac39;
+  --shade: #b16c16;
+  color: #60300b;
+  flex: none;
+  position: relative;
+  width: clamp(29px, 8vw, 35px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid var(--edge);
+  background: conic-gradient(from 20deg, var(--metal), var(--glint) 16%, var(--shade) 29%,
+    var(--glint) 51%, var(--metal) 65%, var(--edge) 69%, var(--glint) 88%, var(--metal));
+  box-shadow: inset 0 0 0 1px #fff9, 0 1px 0 var(--edge), 0 2px 3px #4f26094d;
+}
+.medal[data-place="2"] {
+  --glint: #ffffff;
+  --edge: #5a626e;
+  --metal: #c2cbd4;
+  --shade: #89919f;
+  color: #303944;
+}
+.medal svg {
+  position: absolute;
+  width: 84%;
+  height: 84%;
+  top: 8%;
+  left: 8%;
+  border-radius: 50%;
+  padding: 1px;
+  background: linear-gradient(135deg, var(--shade), var(--glint) 37%, var(--metal) 60%, var(--shade));
+  box-shadow: inset 0 1px 2px var(--edge), 0 0 0 1px var(--edge), 0 1px 0 1px var(--glint);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .medal { animation: honor-stamp .42s cubic-bezier(.45,0,.85,.45) both; }
+  .medal::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border: 2px solid var(--shade);
+    border-radius: 50%;
+    animation: stamp-ring .55s both;
+    animation-delay: inherit;
+  }
+}
+@keyframes honor-stamp {
+  0% { opacity: 0; transform: perspective(320px) translate3d(-5px,-12px,240px) rotateX(25deg) rotate(-24deg); }
+  42% { opacity: .95; }
+  70% { transform: perspective(320px) translateZ(-25px) rotateX(0) rotate(-3deg); }
+  84% { transform: perspective(320px) translateZ(19px) rotateX(0) rotate(2deg); }
+  100% { opacity: 1; transform: perspective(320px) translateZ(0) rotateX(0) rotate(0); }
+}
+@keyframes stamp-ring {
+  0%, 52% { opacity: 0; transform: scale(.9); }
+  55% { opacity: .7; }
+  100% { opacity: 0; transform: scale(1.45); }
+}

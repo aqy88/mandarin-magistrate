@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { quoteBribe } from './bribe'
 import type { GoodId } from './goods'
 import type { WarehouseView } from './phone'
-import { Stock } from './StockCards'
 import { PaymentGoods } from './PaymentGoods'
 import './bribe.css'
 
@@ -13,11 +12,13 @@ type Props = {
   balance: number
   blocked: boolean
   ready: boolean
+  sharing: boolean
+  onShare: () => void
   onReady: () => void
   onSettle: (amount: string, goods: GoodId[], noPayment: boolean) => void
 }
 
-export function BribeSettlement({ merchant, recipient, warehouse, balance, blocked, ready, onReady, onSettle }: Props) {
+export function BribeSettlement({ merchant, recipient, warehouse, balance, blocked, ready, sharing, onShare, onReady, onSettle }: Props) {
   const [amount, setAmount] = useState('')
   const [selected, setSelected] = useState<GoodId[]>([])
   const [panel, setPanel] = useState<'confirm' | 'empty' | 'goods'>()
@@ -59,7 +60,9 @@ export function BribeSettlement({ merchant, recipient, warehouse, balance, block
         Total Bribe Value <span aria-live="polite">{quote.error ? '—' : quote.total + ' silver'}</span>
       </div>
       <div className="ledger-actions bribe-actions">
-        <button aria-haspopup="dialog" onClick={() => setPanel('goods')}>Reveal Inventory</button>
+        <button aria-haspopup="dialog" disabled={blocked || sharing} onClick={() => setPanel('goods')}>
+          {sharing ? 'Warehouse Shared' : 'Warehouse Inspection'}
+        </button>
         <button aria-haspopup="dialog" disabled={blocked || !!quote.error}
           onClick={() => setPanel(quote.total === 0 ? 'empty' : 'confirm')}>
           {quote.total === 0 ? 'No Payment' : 'Pay Bribe'}
@@ -67,12 +70,11 @@ export function BribeSettlement({ merchant, recipient, warehouse, balance, block
       </div>
       {panel && <dialog ref={dialog} className="ledger-dialog" aria-labelledby="bribe-title"
         onClose={() => setPanel(undefined)}>
-        {panel === 'goods' ? <div className="ledger bribe-stock">
-          <h2 id="bribe-title"><bdi>{merchant}</bdi>’s Goods</h2>
-          <div className="ledger-page">
-            <div className="stock-grid"><Stock cards={stock} /></div>
-          </div>
-          <button onClick={() => dialog.current?.close()}>Hide Goods</button>
+        {panel === 'goods' ? <div className="ledger bribe-share">
+          <h2 id="bribe-title">Warehouse Inspection</h2>
+          <p>Show your entire warehouse, including face-down goods, on <bdi>{recipient}</bdi>’s phone?</p>
+          <button disabled={blocked || sharing} onClick={() => { dialog.current?.close(); onShare() }}>Reveal Warehouse</button>
+          <button onClick={() => dialog.current?.close()}>Back</button>
         </div> : panel === 'empty' ? <div className="ledger bribe-empty">
           <h2 id="bribe-title">No Payment</h2>
           <p>Finish without giving <bdi>{recipient}</bdi> any silver or goods?</p>

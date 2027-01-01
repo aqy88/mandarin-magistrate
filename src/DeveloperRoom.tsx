@@ -118,6 +118,7 @@ export function DeveloperRoom() {
         </label>
         <button onClick={() => send({ type: 'sampleInspection', sample, crateSize })}>Load inspection sample</button>
         <button onClick={() => send({ type: 'sampleRound', final: false })}>Last crate · Round 1</button>
+        <button onClick={() => send({ type: 'sampleRound', final: 'penultimate' })}>Last crate · Before final round</button>
         <button onClick={() => send({ type: 'sampleRound', final: true })}>Last crate · Final round</button>
         {room.capacity === 5 && <>
           <button onClick={() => send({ type: 'sampleGunboats', stage: 'deal' })}>Gunboats · Round 9</button>

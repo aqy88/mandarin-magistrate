@@ -42,13 +42,13 @@ M01–M23 are complete. The M23 update also delivers the planned M24 scoring and
 | M18 | Automatic silver | Next transfers sufficient silver in either direction exactly once. | Medium |
 | M19 | Insufficient funds | Debtor selects cleared legal goods first, then revealed contraband. Test overpayment, forgiveness, a magistrate debtor and the temporary payment line. | High |
 | M20 | Bribe interface | Admit first, select goods and silver, validate input and itemize the 17-value example. | Medium |
-| M21 | Bribe settlement | Transfer once or explicitly confirm No Payment. Test voluntary disclosure and hidden contraband. | High |
+| M21 | Bribe settlement | Transfer once or explicitly confirm No Payment. Test private warehouse disclosure to the assigned official and hidden contraband. | High |
 
 ## D. Full game
 
 | ID | Scope | Acceptance check | Astra |
 | --- | --- | --- | --- |
 | M22 | Round transition | Wait for all returns. Advance each phone independently. Credit officials once, rotate, refill to six at round start. End after three turns each. | High |
-| M23 | Gunboats | Show the panorama on every phone. Exercise exact exhaustion, weighted generation and the five-player round 9 example. No extra round. | High |
-| M24 | Bonuses and scores | Apply the published Canton Trade Honors awards. Reveal warehouses, exclude zero holdings, split ties and rank shared totals. Test all sizes, verify conservation and offer a shared rematch lobby. | High |
-| M25 | Host-only game cancellation | **Host Menu** in the footer shows the invite code and **End Game**. **Keep Playing** dismisses the warning without changing play. **End Game for Everyone** closes the room without scoring and returns all connected players to the title screen with a notice. Verify cancellation works while a player is offline, the server rejects guest requests and reconnecting cannot restore the canceled game. | Medium |
+| M23 | Gunboats | Show the panorama on every phone at the scheduled finale or early exhaustion. Exercise exact exhaustion, weighted generation and the five-player round 9 example. No extra round. | High |
+| M24 | Bonuses and scores | Apply Canton Trade Honors and stamp gold and silver medallions. Reveal warehouses, exclude zero holdings, split ties and rank shared totals. Test all sizes, verify conservation and offer a shared rematch lobby. | High |
+| M25 | Host-only game cancellation | **Admin Menu** in the footer shows the invite code and **End Game**. **Cancel** dismisses the warning without changing play. **End Game for Everyone** closes the room without scoring and returns all connected players to the title screen with a notice. Verify cancellation works while a player is offline, the server rejects guest requests and reconnecting cannot restore the canceled game. | Medium |

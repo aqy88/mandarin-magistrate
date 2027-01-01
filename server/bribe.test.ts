@@ -161,3 +161,43 @@ it('can pay with hidden goods alone while keeping legal goods and their NEW coun
   expect(after.inspection).toMatchObject({ highlights: { faceUp: ['tea', 'tea'], faceDown: [] } })
   expect(view(official).warehouses[official].ownHidden).toEqual(['salt'])
 })
+
+it.each(tableSizes)('shares only this warehouse with its official until close or settlement at %i seats', capacity => {
+  const { seat, official, view, send, pay } = acceptedBribe(capacity)
+  const { gameId, round, merchantId, inspectorId } = pay
+  const share = { gameId, round, merchantId, inspectorId, type: 'warehouse', action: 'share', version: 0 } as const
+  const close = { ...share, action: 'close', version: 1 } as const
+  const before = view()
+  expect(send({ ...share, round: round - 1 })).toHaveProperty('error')
+  expect(send({ ...share, inspectorId: merchantId })).toHaveProperty('error')
+  expect(view(official).warehouseInspection).toBeUndefined()
+  expect(send(share)).toHaveProperty('error')
+  view()
+  expect(send(share)).not.toHaveProperty('error')
+  expect(send(share)).not.toHaveProperty('error')
+  expect(view().balances).toEqual(before.balances)
+  for (let i = 0; i < capacity; i++) {
+    const phone = view(i)
+    if (i === official) {
+      expect(phone.warehouseInspection).toEqual({ merchantId, version: 1, cards: ['silk', 'tea', 'tea', 'salt'] })
+    } else {
+      expect(phone.warehouseInspection).toBeUndefined()
+      expect(send(close)).toHaveProperty('error')
+    }
+    if (i !== seat) expect(phone.warehouses[seat].ownHidden).toBeUndefined()
+  }
+  view(official)
+  expect(send(close)).not.toHaveProperty('error')
+  view()
+  send(share) // A retry after dismissal must leave it closed.
+  expect(view(official).warehouseInspection).toBeUndefined()
+  view()
+  send({ ...share, version: 1 })
+  view(official)
+  send(close)
+  expect(view(official).warehouseInspection?.version).toBe(2)
+  view()
+  expect(send(pay)).not.toHaveProperty('error')
+  expect(send(share)).toHaveProperty('error')
+  expect(view(official).warehouseInspection).toBeUndefined()
+})
