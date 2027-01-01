@@ -1,0 +1,45 @@
+import { useLayoutEffect } from 'react'
+import type { Score, WarehouseView } from './phone'
+import type { TableAction } from './room'
+import { goods } from './goods'
+import { Stock } from './StockCards'
+
+type Props = {
+  scores: Score[]
+  warehouses: WarehouseView[]
+  name: (id: string) => string
+  onTable: (action: TableAction) => void
+  blocked: boolean
+}
+
+export function FinalScores({ scores, warehouses, name, onTable, blocked }: Props) {
+  useLayoutEffect(() => { window.scrollTo(0, 0) }, [])
+  return <>
+    <article className="ledger warehouse-summary standings">
+      <div className="ledger-brand">Canton <i aria-hidden="true">◆</i> Customs</div>
+      <h1>Final Scores</h1>
+      <div className="score-rows">
+        {scores.map(s => {
+          const stock = warehouses.find(w => w.playerId === s.playerId)!
+          return <details key={s.playerId}>
+            <summary>
+              <span className="rank">{s.rank}</span>
+              <bdi>{name(s.playerId)}</bdi>
+              <strong>{s.total}</strong>
+              <small>Coins {s.coins} · Goods {s.value} · Honors {s.total - s.coins - s.value}</small>
+            </summary>
+            {s.honors.length > 0 && <p className="awards">
+              {s.honors.map(h => <span key={h.good}>{goods.find(g => g.id === h.good)!.name} +{h.silver}</span>)}
+            </p>}
+            {stock.faceUp.length ? <div className="stock-grid"><Stock cards={stock.faceUp} /></div>
+              : <p>Empty warehouse</p>}
+          </details>
+        })}
+      </div>
+    </article>
+    <div className="ledger-actions score-actions">
+      <button disabled={blocked} onClick={() => onTable('again')}>Play again</button>
+      <button disabled={blocked} onClick={() => onTable('menu')}>Main Menu</button>
+    </div>
+  </>
+}

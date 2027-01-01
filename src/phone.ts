@@ -8,12 +8,24 @@ export type WarehouseView = {
   ownHidden?: GoodId[]
 }
 
+export type Score = {
+  playerId: string
+  rank: number
+  coins: number
+  value: number
+  honors: { good: GoodId; silver: number }[]
+  total: number
+}
+
 // This is the entire game payload a single phone may receive.
 export type PhoneView = {
   gameId: string
   playerId: string
   round: number
-  roundEnd?: 'next' | 'finished' | 'shortage'
+  roundEnd?: 'next' | 'finished'
+  gunboats?: boolean
+  gunboatNotice?: boolean
+  scores?: Score[]
   phase: 'Discard' | 'Declaration' | 'Inspection'
   ownDeclaration?: { cardIds: string[]; good: GoodId }
   inspection?: InspectionChoice | { state: 'bribe' } | DebtView | { state: 'revealed'; cards: GoodId[]; result: InspectionResult } | { state: 'returning' } | WarehouseSummary
@@ -67,4 +79,6 @@ export type SettlementRequest = CrateRequest & { type: 'settle' }
 export type PaymentRequest = CrateRequest & { type: 'pay'; goods: GoodId[] }
 export type BribeRequest = CrateRequest & { type: 'bribe'; amount: string; goods: GoodId[]; noPayment: boolean }
 export type ReturnRequest = CrateRequest & { type: 'return' }
-export type PhaseRequest = DeclarationRequest | InspectionRequest | SettlementRequest | PaymentRequest | BribeRequest | ReturnRequest
+export type AdvanceRequest = RoundRequest & { type: 'advance' }
+export type NoticeRequest = { type: 'notice'; gameId: string }
+export type PhaseRequest = NoticeRequest | AdvanceRequest | DeclarationRequest | InspectionRequest | SettlementRequest | PaymentRequest | BribeRequest | ReturnRequest

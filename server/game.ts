@@ -52,6 +52,11 @@ export function createGame(room: RoomView, scheduleSeed?: number, deckSeed?: num
     discardChoices: new Map() as DiscardChoices,
     discardHistory: new Map<number, DiscardChoices>(),
     roundEnd: undefined as PhoneView['roundEnd'],
+    reviews: new Map<string, PhoneView>(),
+    gunboats: false,
+    noticeSeen: new Set<string>(),
+    extras: [] as Card[],
+    scores: undefined as PhoneView['scores'],
     schedule,
     opening,
     ...dealOpening(opening),
@@ -70,8 +75,8 @@ export function activeCards(game: Game) {
 }
 
 export function verifyGame(game: Game) {
-  const remaining = new Set(game.opening.deck.map(card => card.id))
-  if (remaining.size !== game.opening.deck.length) throw new Error('Duplicate opening card')
+  const remaining = new Set([...game.opening.deck, ...game.extras].map(card => card.id))
+  if (remaining.size !== game.opening.deck.length + game.extras.length) throw new Error('Duplicate card ID')
   for (const card of activeCards(game)) {
     if (!remaining.delete(card.id)) throw new Error('Duplicate or unknown card')
   }

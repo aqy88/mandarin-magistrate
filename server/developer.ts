@@ -2,13 +2,14 @@ import { confirmPayment, confirmReturn, decideInspection, settleBribe, settleIns
 import { advanceDeclarations } from './declaration.ts'
 import { confirmDiscard, redrawLanded } from './discard.ts'
 import { prepareLastCrate } from './roundSample.ts'
-import { scheduleNextRound } from './rounds.ts'
+import { acknowledgeNotice } from './supply.ts'
+import { advanceRound } from './advance.ts'
 import { phoneView } from './phone.ts'
 import type { GoodId } from '../src/goods'
 import { activeCards, verifyGame, type Game } from './game.ts'
 import { buildDeck, inspectDeck } from './deck.ts'
 import type { Server } from 'socket.io'
-import type { DeveloperAction, DeveloperEvents, DeveloperUpdates, DeveloperView, InspectionSample } from '../src/developer'
+import type { DeveloperAction, DeveloperEvents, DeveloperView, InspectionSample } from '../src/developer'
 import { isTableSize, type TableSize } from '../src/tableSize.ts'
 import { createRoomStore } from './rooms.ts'
 
@@ -94,7 +95,8 @@ function setup(capacity: TableSize) {
       const game = rooms.gameFor(room)
       if (!game) return undefined
       return {
-        seed: deckSeed, retries, draw: game.drawPile.length, discard: game.discardPile.length,
+        seed: deckSeed, retries, round: game.round, extras: game.extras.length,
+        extraCounts: inspectDeck(game.extras).counts, draw: game.drawPile.length, discard: game.discardPile.length,
         hands: game.players.map(p => ({ id: p.id, count: p.hand.length, silver: p.silver, turnsServed: p.turnsServed })),
         selectedHand: game.players[view.seat].hand.map(card => card.good),
       }
@@ -144,26 +146,13 @@ function setup(capacity: TableSize) {
   return { rooms, view, sampleInspection, recordRetry: () => { retries++ } }
 }
 
-export function createDeveloperRoom(onRound?: (view: DeveloperView) => void) {
+export function createDeveloperRoom() {
   let table = setup(3)
-  let timer: ReturnType<typeof scheduleNextRound>
-  function schedule(game: Game) {
-    if (!onRound || timer) return
-    timer = scheduleNextRound(game, () => {
-      timer = undefined
-      onRound(table.view)
-    })
-  }
-  function stopTimer() {
-    clearTimeout(timer)
-    timer = undefined
-  }
   return (action: DeveloperAction) => {
     const { view, rooms } = table
     switch (action?.type) {
       case 'reset':
         if (!isTableSize(action.capacity)) return { error: 'Choose 3 to 6 players.' }
-        stopTimer()
         table = setup(action.capacity)
         break
       case 'view':
@@ -175,8 +164,15 @@ export function createDeveloperRoom(onRound?: (view: DeveloperView) => void) {
       case 'pause':
         if (typeof action.paused !== 'boolean') return { error: 'Invalid pause state.' }
         view.paused = action.paused
-        if (view.paused) stopTimer()
         break
+      case 'sampleGunboats': {
+        if (view.paused || view.room.gameId || view.room.capacity !== 5 ||
+            !['deal', 'last'].includes(action.stage)) return { error: 'Reset to five seats first.' }
+        const started = rooms.start(view.room)
+        if ('error' in started) return started
+        view.seat = prepareLastCrate(rooms.gameFor(view.room)!, false, action.stage)
+        break
+      }
       case 'sampleRound': {
         if (view.paused || view.room.gameId || typeof action.final !== 'boolean') return { error: 'Reset the test table first.' }
         const started = rooms.start(view.room)
@@ -205,6 +201,8 @@ export function createDeveloperRoom(onRound?: (view: DeveloperView) => void) {
         const seatId = view.room.players[view.seat].id
         let result
         if (action.type === 'discard') result = confirmDiscard(game, seatId, action.request)
+        else if (action.request?.type === 'notice') result = acknowledgeNotice(game, seatId, action.request)
+        else if (action.request?.type === 'advance') result = advanceRound(game, seatId, action.request)
         else if (action.request?.type === 'decide') result = decideInspection(game, seatId, action.request)
         else if (action.request?.type === 'bribe') result = settleBribe(game, seatId, action.request)
         else if (action.request?.type === 'pay') result = confirmPayment(game, seatId, action.request)
@@ -232,17 +230,15 @@ export function createDeveloperRoom(onRound?: (view: DeveloperView) => void) {
     const game = table.rooms.gameFor(table.view.room)
     if (game) {
       verifyGame(game)
-      if (!table.view.paused) schedule(game)
     }
     return table.view
   }
 }
 
 // Each connection owns a private store. No action accepts a live room code.
-export function attachDeveloperRooms(io: Server<DeveloperEvents, DeveloperUpdates>) {
+export function attachDeveloperRooms(io: Server<DeveloperEvents>) {
   io.of('/developer').on('connection', socket => {
-    const control = createDeveloperRoom(view => socket.emit('roundChanged', view))
-    socket.on('disconnect', () => control({ type: 'pause', paused: true }))
+    const control = createDeveloperRoom()
     socket.on('control', (action, reply) => {
       if (typeof reply === 'function') reply(control(action))
     })

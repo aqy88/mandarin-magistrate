@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { goods, type GoodId } from './goods'
 import type { DiscardRequest, PhaseRequest, PhoneView, RoundRequest } from './phone'
-import type { RoomView } from './room'
+import type { RoomView, TableAction } from './room'
 import { useRedraw } from './useRedraw'
 import { HandCard } from './HandCard'
 import './phone.css'
+import { HostMenu } from './HostMenu'
+import { Gunboats } from './Gunboats'
+import { FinalScores } from './FinalScores'
+import './endgame.css'
 import { TradeHonors } from './TradeHonors'
 import { ReturnCrate, ReturnedWarehouse } from './CrateReturn'
 import { Warehouses } from './Warehouses'
@@ -15,6 +19,8 @@ import { image } from './cardArt'
 
 type Props = {
   room: RoomView
+  host: boolean
+  onTable: (action: TableAction) => void
   view: PhoneView
   error?: string
   blocked: boolean
@@ -25,7 +31,7 @@ type Props = {
   onExit?: () => void
 }
 
-export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, onLanded, previewArrival, onExit }: Props) {
+export function PlayerScreen({ room, host, onTable, view, error, blocked, onDiscard, onPhase, onLanded, previewArrival, onExit }: Props) {
   const [detail, setDetail] = useState<GoodId | 'balances' | 'honors' | 'confirm'>()
   const [draft, setDraft] = useState<string[]>([])
   const official = view.merchantIds.length > 0
@@ -45,9 +51,7 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
   const awaiting = official && phase === 'Declaration'
   const heading = view.roundEnd === 'finished' ? 'Game Over'
     : view.roundEnd ? 'Round Complete' : phase + ' Phase'
-  const result = view.roundEnd === 'finished' ? 'Everyone has served three turns.'
-    : view.roundEnd === 'next' ? 'Round ' + (view.round + 1) + ' begins shortly.'
-    : view.roundEnd === 'shortage' ? 'Too few cards to refill every hand.' : undefined
+  const [showScores, setShowScores] = useState(false)
 
   function toggle(id: string) {
     setDraft(current => current.includes(id)
@@ -72,6 +76,12 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
 
   return (
     <main className={returned || debt || bribe ? 'phone after-return' : 'phone'}>
+      {view.gunboatNotice && <Gunboats blocked={blocked} error={error}
+        dismiss={() => onPhase({ type: 'notice', gameId: view.gameId })} />}
+      {showScores && view.scores ? <>
+        {error && <p className="notice" role="alert">{error}</p>}
+        <FinalScores scores={view.scores} name={name} warehouses={view.warehouses} onTable={onTable} blocked={blocked} />
+      </> : <>
       <div className="round-info">
         <header className="phase">
           <div>
@@ -90,6 +100,7 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
             </button>
           </div>
         </header>
+        {view.gunboats && !view.roundEnd && <p className="last-round">◆ Final Round ◆</p>}
         {error && <p className="notice" role="alert">{error}</p>}
         {!error && offline.length > 0 && <p className="notice" role="status">
           Offline · {offline.map(p => p.name).join(', ')}
@@ -108,8 +119,7 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
             )
           })}
         </div>}
-        {result && <p className="phase-message round-result" role="status">{result}</p>}
-        {!result && !debt && view.merchantIds.length > 0 &&
+        {!view.roundEnd && !debt && view.merchantIds.length > 0 &&
           <p className="assignment phase-message">You are to inspect {new Intl.ListFormat('en').format(view.merchantIds.map(name))}.</p>}
       </div>
       {returning && inspectorId && <ReturnCrate name={name(view.playerId)}
@@ -175,8 +185,17 @@ export function PlayerScreen({ room, view, error, blocked, onDiscard, onPhase, o
           )}
         </div>
       </>}
+      {view.roundEnd && <button className="next-round" disabled={blocked && !view.scores}
+        onClick={() => view.scores ? setShowScores(true)
+          : onPhase({ type: 'advance', gameId: view.gameId, round: view.round })}>
+        {view.scores ? 'View Final Scores' : 'Advance to next round'}
+      </button>}
+      </>}
       <div className="phone-footer">
-        <footer>Room <strong>{room.code}</strong></footer>
+        <footer>
+          <span>Room <strong>{room.code}</strong></span>
+          {host && <HostMenu code={room.code} blocked={blocked} end={() => onTable('end')} />}
+        </footer>
         {onExit && !returning && <button onClick={onExit}>Back to developer room</button>}
       </div>
       <dialog ref={dialog} className={card ? 'zoom' : dialogClass}

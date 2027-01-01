@@ -24,10 +24,16 @@ export function createSeatRegistry() {
   function revokeGuest(room: RoomView, playerId: string) {
     const seat = byPlayer.get(playerId)
     if (!seat || seat.room !== room || seat.receipt.isHost) return
+    return release(room, playerId)
+  }
+
+  function release(room: RoomView, id: string) {
+    const seat = byPlayer.get(id)
+    if (seat?.room !== room) return
     byToken.delete(seat.receipt.token)
-    byPlayer.delete(playerId)
+    byPlayer.delete(id)
     return seat
   }
 
-  return { reserve, revokeGuest, find: (token: string) => byToken.get(token) }
+  return { reserve, release, has: (id: string) => byPlayer.has(id), revokeGuest, find: (token: string) => byToken.get(token) }
 }

@@ -1,10 +1,10 @@
 import type { DeveloperView } from './developer'
 import { goods, copiesFor } from './goods'
 
-export function DeckInspector({ room, deck }: Pick<DeveloperView, 'room' | 'deck'>) {
+export function DeckInspector({ room, deck, deal }: Pick<DeveloperView, 'room' | 'deck' | 'deal'>) {
   const counts = new Map(deck.counts.map(row => [row.good, row.count]))
   const rows = goods.map(good => ({
-    ...good, actual: counts.get(good.id), expected: copiesFor(good, room.capacity),
+    ...good, actual: counts.get(good.id), expected: copiesFor(good, room.capacity) + (deal?.extraCounts.find(c => c.good === good.id)?.count ?? 0),
   }))
   const legal = rows.filter(row => row.category === 'legal').reduce((n, row) => n + (row.actual ?? 0), 0)
   const valid = deck.total === deck.unique && rows.every(row => row.actual === row.expected)

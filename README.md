@@ -2,17 +2,25 @@
 
 [Design v1.1](docs/Mandarin-Magistrate-Design.md) · [PDF](docs/Mandarin-Magistrate-Design.pdf) · [Milestone roadmap](docs/Mandarin-Magistrate-Roadmap.md)
 
+## Gunboats and the end of trade
+
+[Check M23 on one phone](docs/M23-test-plan.md). In `/dev-room`, choose five seats and **Gunboats · Round 9** for the final deal or **Gunboats · Last crate** to jump to scoring. The five-player example starts Round 9 with six ordinary cards left and generates 18 more. The notice appears on every phone. Trade ends after that round, including all settlements.
+
+The [Pearl River image supplied for Gunboats](https://cdn.britannica.com/69/197969-050-25685792/ships-British-battery-Chinese-Pearl-River-Opium-1841.jpg) is bundled locally for play over Wi-Fi.
+
+**View Final Scores** ranks players by coins, warehouse value and Canton Trade Honors. Tap a name for the revealed cards and bonuses. **Play again** joins a new shared lobby hosted by the first player to tap it. **Main Menu** leaves only your seat. During play, **Host Menu** shows the room code and lets the host end the game for everyone with confirmation.
+
 ## Round transitions
 
 [Check M22 on one phone](docs/M22-test-plan.md). Choose **Last crate · Round 1** or **Last crate · Final round** in `/dev-room` and tap **Preview phone**.
 
-After the last settlement and phone return, each official earns one turn. The warehouse summary stays visible for eight seconds before the next round. Officials rotate and everyone draws back to six, keeping their remaining cards, silver and stored goods. **Game Over** appears once everyone has served three times. If the combined piles cannot refill all hands, this build stops at **Round Complete**. M23 adds Gunboats and M24 adds scoring.
+After the last settlement and phone return, each official earns one turn. Each player taps **Advance to next round** when ready. The first tap deals once and other phones keep their own review screens, even on refresh. Officials rotate and everyone draws back to six, keeping their remaining cards, silver and stored goods. **Game Over** appears once everyone has served three times or the Gunboats round ends.
 
 ## Inspection results and payment
 
 [Check M21 on one phone](docs/M21-test-plan.md). Use the six-seat **Bribe · 17 silver** sample to settle the deal. Andy should end with 47 coins and Sam with 53. Only Sam sees the transferred Salt face down in his own warehouse.
 
-[Check M20 on one phone](docs/M20-test-plan.md). In `/dev-room`, choose six seats and **Bribe · 17 silver**. Try **Bribe → Yes → Settle Bribe**. Enter 3 silver and add two Tea, one Silk and one Salt. Tap **Total Bribe Value** to check the breakdown.
+[Check M20 on one phone](docs/M20-test-plan.md). In `/dev-room`, choose six seats and **Bribe · 17 silver**. Try **Bribe → Yes → Settle Bribe**. Enter 3 silver and add two Tea, one Silk and one Salt. Check the live total, then tap **Pay Bribe** to see the breakdown.
 
 [Check M19 on one phone](docs/M19-test-plan.md). In `/dev-room`, choose six seats and **Fine · Silk and Salt**. Andy pays 2 coins, then covers the remaining 10 with Silk and Salt. Try **Compensation · Magistrate pays** to settle on Sam’s phone.
 
@@ -116,7 +124,7 @@ When the merchant confirms their own fine, the phone is already back in their ha
 
 The return summary starts the fine or compensation on the second ruled line and puts any forgiven amount on a separate line in parentheses. The line stays through the summary and is absent from Trade Ledger warehouses. Only cards still present get NEW badges, including incoming compensation.
 
-Agree aloud before confirming **Bribe**. Acceptance admits the entire crate once. Return the phone before tapping **Settle Bribe** to open the private selection. Leave silver blank for goods alone or enter a positive whole amount up to the available balance. The total includes selected goods at printed value. Reloading clears the private draft and restores the handoff without admitting the crate again. **Reveal Inventory** temporarily displays the full warehouse on the merchant’s phone. **Total Bribe Value** opens a read-only breakdown. Only **Pay Bribe** opens the payment confirmation. **Confirm Payment** transfers once and frees the assigned official. An empty bribe requires a separate **No Payment** confirmation. Both paths open the warehouse directly.
+Agree aloud before confirming **Bribe**. Acceptance admits the entire crate once. Return the phone before tapping **Settle Bribe** to open the private selection. Leave silver blank for goods alone or enter a positive whole amount up to the available balance. The total includes selected goods at printed value. Reloading clears the private draft and restores the handoff without admitting the crate again. **Reveal Inventory** temporarily displays the full warehouse on the merchant’s phone. **Total Bribe Value** is plain text. **Pay Bribe** opens the itemized confirmation. **Confirm Payment** transfers once and frees the assigned official. An empty bribe requires a separate **No Payment** confirmation. Both paths open the warehouse directly.
 
 Tap **Trade Ledger** below your silver balance. Each row lists coins above goods value. You see the full printed value of your stored cards. For others you see only the face-up subtotal, followed by **+** if they have hidden cards. Open a warehouse with its red crate button to see subtotals for the cards you can inspect. For populated examples in `/dev-room`, start the game, tap **Load sample warehouses**, then **Preview phone**. Compare Andy, Lin and Mei. This moves undealt cards into the test warehouses, preserving the opening hands. **Reset** clears the samples. Ordinary rooms start empty.
 

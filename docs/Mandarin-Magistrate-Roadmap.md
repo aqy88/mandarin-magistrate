@@ -1,8 +1,8 @@
 # Mandarin Magistrate • Milestone roadmap
 
-[Design v1.1](Mandarin-Magistrate-Design.md) · [PDF](Mandarin-Magistrate-Design.pdf) · [M15 + M16 test plan](M16-test-plan.md) · [M17 test plan](M17-test-plan.md) · [M18 test plan](M18-test-plan.md) · [M19 test plan](M19-test-plan.md) · [M20 test plan](M20-test-plan.md) · [M21 test plan](M21-test-plan.md) · [M22 test plan](M22-test-plan.md)
+[Design v1.1](Mandarin-Magistrate-Design.md) · [PDF](Mandarin-Magistrate-Design.pdf) · [M15 + M16 test plan](M16-test-plan.md) · [M17 test plan](M17-test-plan.md) · [M18 test plan](M18-test-plan.md) · [M19 test plan](M19-test-plan.md) · [M20 test plan](M20-test-plan.md) · [M21 test plan](M21-test-plan.md) · [M22 test plan](M22-test-plan.md) · [M23 test plan](M23-test-plan.md)
 
-M01–M22 are complete. M23 is next. Exchanges, recycling, private warehouses, packing, declarations and automatic phase changes also shipped before M13. This list replaces the earlier numbering. The server decides outcomes and the phone presents them. For each milestone include a repeatable developer scenario, automated coverage and manual checks. Test reconnects, retries, card conservation and total silver whenever state changes.
+M01–M23 are complete. The M23 update also delivers the planned M24 scoring and M25 host controls. Exchanges, recycling, private warehouses, packing, declarations and automatic phase changes also shipped before M13. This list replaces the earlier numbering. The server decides outcomes and the phone presents them. For each milestone include a repeatable developer scenario, automated coverage and manual checks. Test reconnects, retries, card conservation and total silver whenever state changes.
 
 ## A. A working lobby · M01–M06
 
@@ -48,7 +48,7 @@ M01–M22 are complete. M23 is next. Exchanges, recycling, private warehouses, p
 
 | ID | Scope | Acceptance check | Astra |
 | --- | --- | --- | --- |
-| M22 | Round transition | Wait for all returns. Credit officials once, rotate, refill to six at round start. End after three turns each. | High |
-| M23 | Gunboats | Exercise exact exhaustion, weighted generation and the five-player round 9 example. No extra round. | High |
-| M24 | Bonuses and scores | Apply the published Canton Trade Honors awards. Reveal warehouses, exclude zero holdings, split ties and rank shared totals. Replay all sizes and verify conservation. | High |
-| M25 | Host-only game cancellation | Tapping the room code in the host’s footer opens a menu with **Cancel Game**. **Keep Playing** dismisses the warning without changing play. **End Game for Everyone** closes the room without scoring and returns all connected players to the title screen with a notice. Verify cancellation works while a player is offline, the server rejects guest requests and reconnecting cannot restore the canceled game. | Medium |
+| M22 | Round transition | Wait for all returns. Advance each phone independently. Credit officials once, rotate, refill to six at round start. End after three turns each. | High |
+| M23 | Gunboats | Show the panorama on every phone. Exercise exact exhaustion, weighted generation and the five-player round 9 example. No extra round. | High |
+| M24 | Bonuses and scores | Apply the published Canton Trade Honors awards. Reveal warehouses, exclude zero holdings, split ties and rank shared totals. Test all sizes, verify conservation and offer a shared rematch lobby. | High |
+| M25 | Host-only game cancellation | **Host Menu** in the footer shows the invite code and **End Game**. **Keep Playing** dismisses the warning without changing play. **End Game for Everyone** closes the room without scoring and returns all connected players to the title screen with a notice. Verify cancellation works while a player is offline, the server rejects guest requests and reconnecting cannot restore the canceled game. | Medium |

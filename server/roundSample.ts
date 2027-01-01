@@ -4,10 +4,10 @@ import { confirmDiscard } from './discard.ts'
 import { confirmReturn, decideInspection } from './inspection.ts'
 import { openNextRound } from './rounds.ts'
 
-// Exercise actual rounds, including credit and refills. Skip only the display
-// delay in the setup. Leave the first merchant's crate for the tester.
-export function prepareLastCrate(game: Game, final: boolean) {
-  const target = final ? game.schedule.length : 1
+// Play the real schedule with one-card crates, or six-card crates to reproduce
+// the five-seat shortage. Only the setup advances all seats together.
+export function prepareLastCrate(game: Game, final: boolean, gunboats?: 'deal' | 'last') {
+  const target = gunboats ? 9 : final ? game.schedule.length : 1
   function check(result: { error?: string; changed?: boolean }) {
     if (!result.changed) throw new Error(result.error ?? 'Unexpected sample retry')
   }
@@ -15,10 +15,11 @@ export function prepareLastCrate(game: Game, final: boolean) {
     const round = { gameId: game.id, round: game.round }
     const { assignments } = game.schedule[game.round - 1]
     const merchants = game.players.filter(p => assignments.some(a => a.merchants.includes(p.id)))
+    if (gunboats === 'deal' && game.round === target) return game.players.indexOf(merchants[0])
     for (const p of merchants) check(confirmDiscard(game, p.id, { ...round, cardIds: [] }))
     for (const p of merchants) {
       check(advanceDeclarations(game, p.id, {
-        ...round, type: 'declare', cardIds: [p.hand[0].id], good: 'tea',
+        ...round, type: 'declare', cardIds: p.hand.slice(0, gunboats ? 6 : 1).map(c => c.id), good: 'tea',
       }))
     }
     for (const p of merchants) {

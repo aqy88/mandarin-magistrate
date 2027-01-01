@@ -85,5 +85,22 @@ export function createRoomStore(nextCode = randomCode, nextPlayerId: () => strin
     return games.get(room.code)
   }
 
-  return { create, join, removeGuest, resize, start, gameFor }
+  function close(room: RoomView) {
+    if (rooms.get(room.code) !== room) return
+    games.delete(room.code)
+    rooms.delete(room.code)
+  }
+
+  // Reviewers keep their scores until they leave. The first player to opt in
+  // hosts the rematch and everyone else joins that same fresh lobby.
+  const rematches = new WeakMap<RoomView, RoomView>()
+  function rematch(previous: RoomView, name: string): RoomResult {
+    const lobby = rematches.get(previous)
+    if (lobby && rooms.get(lobby.code) === lobby) return join({ code: lobby.code, name })
+    const next = create({ hostName: name, capacity: previous.capacity })
+    if ('room' in next) rematches.set(previous, next.room)
+    return next
+  }
+
+  return { create, join, removeGuest, resize, start, gameFor, close, rematch }
 }

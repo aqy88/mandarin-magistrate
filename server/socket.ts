@@ -2,7 +2,8 @@ import { confirmPayment, confirmReturn, decideInspection, settleBribe, settleIns
 import { advanceDeclarations } from './declaration.ts'
 import type { Game } from './game'
 import { confirmDiscard, watchRedraws, redrawLanded } from './discard.ts'
-import { scheduleNextRound } from './rounds.ts'
+import { acknowledgeNotice } from './supply.ts'
+import { advanceRound } from './advance.ts'
 import { phoneView } from './phone.ts'
 import type { Server as HttpServer } from 'node:http'
 import type { Http2SecureServer } from 'node:http2'
@@ -19,7 +20,7 @@ export function attachRoomServer(server: HttpServer | Http2SecureServer) {
     server, { serveClient: false, destroyUpgrade: false },
   )
 
-  function detach(seat: Seat, reason: 'removed' | 'replaced') {
+  function detach(seat: Seat, reason: 'removed' | 'replaced' | 'ended') {
     const previous = seat.socketId && io.sockets.sockets.get(seat.socketId)
     if (previous) {
       delete previous.data.seat
@@ -109,6 +110,39 @@ export function attachRoomServer(server: HttpServer | Http2SecureServer) {
       reply(result)
     })
 
+    socket.on('tableAction', (gameId, action, reply) => {
+      if (typeof reply !== 'function') return
+      const seat = socket.data.seat
+      if (!seat || seat.socketId !== socket.id) return reply({ error: 'No active seat.' })
+      const { room, player } = seat
+      const game = rooms.gameFor(room)
+      if (!game || game.id !== gameId) return reply({ error: 'This game is no longer active.' })
+      if (action === 'end') {
+        if (!seat.receipt.isHost) return reply({ error: 'Only the host can end the game.' })
+        for (const p of room.players) {
+          const released = seats.release(room, p.id)
+          if (released) detach(released, 'ended')
+        }
+        rooms.close(room)
+        return reply({ left: true })
+      }
+      if (!game.scores || (action !== 'again' && action !== 'menu')) {
+        return reply({ error: 'Finish the game first.' })
+      }
+      const next = action === 'again' ? rooms.rematch(room, player.name) : undefined
+      if (next && 'error' in next) return reply(next)
+      seats.release(room, player.id)
+      delete socket.data.seat
+      socket.leave(room.code)
+      player.connected = false
+      if (room.players.some(p => seats.has(p.id))) socket.to(room.code).emit('rosterChanged', room)
+      else rooms.close(room)
+      if (!next) return reply({ left: true })
+      const lobby = next.room
+      const joined = lobby.players[lobby.players.length - 1]
+      reply(bind(seats.reserve(lobby, joined, joined === lobby.players[0])))
+    })
+
     function play<T>(request: T, reply: (response: { error?: string }) => void,
       apply: (game: Game, id: string, request: T) => { error?: string; changed?: boolean }) {
       if (typeof reply !== 'function') return
@@ -116,10 +150,12 @@ export function attachRoomServer(server: HttpServer | Http2SecureServer) {
       if (!seat || seat.socketId !== socket.id) return reply({ error: 'No active seat.' })
       const game = rooms.gameFor(seat.room)
       if (!game) return reply({ error: 'Start the game first.' })
+      if (game.reviews.has(seat.player.id) && apply !== advanceRound && apply !== acknowledgeNotice) {
+        return reply({ error: 'Advance to the next round first.' })
+      }
       const result = apply(game, seat.player.id, request)
       if (result.error) return reply({ error: result.error })
       if (result.changed) {
-        scheduleNextRound(game, () => sendPhones(seat.room))
         if (game.pendingRedraws.size) watchRedraws(game, () => sendPhones(seat.room))
         sendPhones(seat.room)
       } else sendPhone(socket)
@@ -131,6 +167,8 @@ export function attachRoomServer(server: HttpServer | Http2SecureServer) {
       const game = rooms.gameFor(seat.room)
       if (game && redrawLanded(game, seat.player.id, request)) sendPhones(seat.room)
     })
+    socket.on('acknowledgeNotice', (request, reply) => play(request, reply, acknowledgeNotice))
+    socket.on('advanceRound', (request, reply) => play(request, reply, advanceRound))
     socket.on('confirmDiscard', (request, reply) => play(request, reply, confirmDiscard))
     socket.on('settleBribe', (request, reply) => play(request, reply, settleBribe))
     socket.on('confirmPayment', (request, reply) => play(request, reply, confirmPayment))

@@ -22,6 +22,7 @@ export type InspectionSample = keyof typeof inspectionSamples
 export type DeveloperAction =
   | { type: 'phase'; request: PhaseRequest }
   | { type: 'discard'; request: DiscardRequest }
+  | { type: 'sampleGunboats'; stage: 'deal' | 'last' }
   | { type: 'sampleRound'; final: boolean }
   | { type: 'sampleInspection'; crateSize?: number; sample?: InspectionSample }
   | { type: 'reset'; capacity: TableSize }
@@ -29,9 +30,6 @@ export type DeveloperAction =
   | { type: 'pause'; paused: boolean }
   | { type: 'sampleWarehouses' }
   | { type: 'start' }
-export interface DeveloperUpdates {
-  roundChanged: (view: DeveloperView) => void
-}
 export interface DeveloperEvents {
   control: (action: DeveloperAction, reply: (result: DeveloperView | { error: string }) => void) => void
 }
@@ -39,6 +37,9 @@ export interface DeveloperEvents {
 export type DealSummary = {
   seed: number
   retries: number
+  round: number
+  extras: number
+  extraCounts: DeckSummary['counts']
   draw: number
   discard: number
   hands: { id: string; count: number; silver: number; turnsServed: number }[]

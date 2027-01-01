@@ -129,7 +129,11 @@ Show the merchant’s name above the declared card and exact count on the left a
 
 Finish every crate, debt and required acknowledgment. Record the round once. Credit one turn to each official who served, including both officials in a six-player game.
 
-If Gunboats triggered this round or everyone has served three times, score once and end the game. Otherwise show **Round Complete** for eight seconds so the last merchant can read their warehouse summary. The server then opens the next scheduled round automatically. Deal one card at a time in seat order, skipping full hands, until everyone has six. Keep silver, warehouse contents and unplayed cards. Clear the previous round’s decisions and highlights.
+If Gunboats triggered this round or everyone has served three times, score once and end the game. Otherwise show **Round Complete** and **Advance to next round**. Each player leaves the summary when ready. The first tap opens the next round once. Other players retain their own private summaries through reconnect until they tap. Merchants can discard immediately, and exchanges still wait for all merchant choices. Deal one card at a time in seat order, skipping full hands, until everyone has six. Keep silver, warehouse contents and unplayed cards. Clear the previous round’s decisions and highlights.
+
+### Host controls
+
+The host can tap **Host Menu** in the footer to see the room code. **End Game** opens a warning. **Keep Playing** leaves the game intact. **End Game for Everyone** closes the room, revokes all reservations including disconnected seats and returns connected players to the main menu. Only the active host can authorize this on the server.
 
 ## 5. Inspection and settlement
 
@@ -173,7 +177,7 @@ Admit matching cards and discard every mismatch. The merchant owes penalties on 
 
 Pass the whole crate first. Prompt the official to return the phone before the merchant opens **Settle Bribe**. Keep the ledger locked until then. Reloading restores this prompt and clears the private draft. Identify the assigned official as recipient. Use the shared settlement layout with a numeric keypad, available balance and quantity selectors for legal goods and contraband. Goods just admitted are eligible. A blank amount means zero. Entered amounts must be positive whole numbers within the balance. Reject invalid quantities or holdings on the server.
 
-Update **Total Bribe Value** as silver plus printed goods values. Tap it for a read-only breakdown with a single **Back** button. Three silver, two Tea, one Silk and one Salt total 17. Only **Pay Bribe** opens **Confirm Bribe**, where **Confirm Payment** transfers once. An empty transfer requires a separate **No Payment** confirmation. For disputed promises, **Reveal Inventory** temporarily reveals the entire combined inventory on that phone until **Hide Goods** closes the view. It leaves the selection intact. Players resolve disputes aloud. No second approval, notification or bribe record.
+Update **Total Bribe Value** as silver plus printed goods values. Show the total as plain text. Three silver, two Tea, one Silk and one Salt total 17. Only **Pay Bribe** opens **Confirm Bribe**, which shows the breakdown and **Confirm Payment** above **Back**. Transfer the payment once. An empty transfer requires a separate **No Payment** confirmation. For disputed promises, the red **Reveal Inventory** button temporarily reveals the entire combined inventory on that phone until **Hide Goods** closes the view. It leaves the selection intact. Players resolve disputes aloud. No second approval, notification or bribe record.
 
 ### Return and completion
 
@@ -189,7 +193,11 @@ On the warehouse summary, show the fine or compensation on the second ruled line
 
 When the draw pile empties, shuffle any available discards into it and continue drawing. If the last draw leaves **both piles empty**, mark the current round as the final round. This also applies when the last card fills a hand exactly. Display this notice once to everyone and keep a final-round banner visible.
 
-> Gunboats on the horizon! Trade will be halted after this round.
+Fade the table to grey and pan across the Pearl River engraving. Show the following text above the image, then **Continue**. Each player acknowledges it independently, including anyone still reviewing the previous round. Remember each acknowledgment on reconnect. With Reduce Motion enabled, show a still image immediately.
+
+> We are firing upon the Qing forts! All trade ends next turn.
+
+The announcement refers to the round being dealt. The **Final Round** banner marks that round through settlement.
 
 ### Finishing the final round
 
@@ -215,6 +223,8 @@ For each legal good, exclude zero holdings. Award **First Merchant** and **Secon
 Three players tied for first in Camphor receive 8 each from 25. Two tied for second in Silk receive 2 each from 5.
 
 Display each player's silver, warehouse value, bonuses by good and final total. Rank players from highest total to lowest. Equal final totals share a rank. For example, two players tied for first are followed by third place.
+
+**View Final Scores** replaces **Advance to next round** after the final settlement. Expand a player’s row to see bonuses and revealed goods. **Play again** opens a fresh shared lobby with the same initial capacity and the first returning player as host. Other players can join with their existing names when ready. **Main Menu** leaves only the current player. Retire the old room when its last reservation is released.
 
 ## 7. Application design
 

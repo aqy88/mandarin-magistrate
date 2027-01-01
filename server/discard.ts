@@ -1,13 +1,6 @@
 import type { DiscardRequest, RoundRequest } from '../src/phone.ts'
 import { verifyGame, type Game } from './game.ts'
-import { shuffled } from './shuffle.ts'
-
-export function recycleIfEmpty(game: Game) {
-  if (!game.drawPile.length && game.discardPile.length) {
-    game.drawPile = shuffled(game.discardPile)
-    game.discardPile = []
-  }
-}
+import { drawCard } from './supply.ts'
 
 // Resolve once in roster order, never in the order confirmations arrived.
 // All batches enter the pile first, so even an empty deck can cover the exchange.
@@ -16,11 +9,9 @@ function exchangeCards(game: Game) {
     (game.discardChoices.get(player.id) ?? []).map(({ card, slot }) => ({ player, card, slot })))
 
   game.discardPile.push(...swaps.map(swap => swap.card))
-  recycleIfEmpty(game)
   for (const { player, slot } of swaps) {
     game.pendingRedraws.add(player.id)
-    player.hand[slot] = game.drawPile.pop()!
-    recycleIfEmpty(game)
+    player.hand[slot] = drawCard(game)
   }
   if (!game.pendingRedraws.size) game.phase = 'Declaration'
 }

@@ -1,5 +1,5 @@
 import { PlayerScreen } from './PlayerScreen'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { isTableSize, tableSizes, type TableSize } from './tableSize'
 import '@fontsource/cormorant-garamond/latin-700.css'
@@ -13,11 +13,17 @@ function LobbyScreen() {
   const [name, setName] = useState('')
   const [joining, setJoining] = useState(false)
   const [code, setCode] = useState('')
-  const { room, phone, isHost, ready, pending, error, setError, enterRoom, manageSeats, startGame, discard, redrawLanded, playPhase } = useLobby()
+  const { room, phone, tableAction, isHost, ready, pending, error, setError, enterRoom, manageSeats, startGame, discard, redrawLanded, playPhase } = useLobby()
+  useEffect(() => {
+    if (room) {
+      setJoining(false)
+      setCode('')
+    }
+  }, [room])
   const disabled = pending || !ready
   if (room && phone && room.gameId === phone.gameId) {
     return <PlayerScreen key={phone.gameId + '/' + phone.round} room={room} view={phone} error={error}
-      blocked={disabled} onDiscard={discard} onLanded={redrawLanded} onPhase={playPhase} />
+      host={isHost} onTable={tableAction} blocked={disabled} onDiscard={discard} onLanded={redrawLanded} onPhase={playPhase} />
   }
 
   return (

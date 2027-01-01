@@ -528,3 +528,118 @@ it('restores an accepted bribe and handles simultaneous confirmations once from 
   expect(after.inspection).toEqual({ state: 'returned', remaining: 1, highlights: { faceUp: [], faceDown: [] } })
   expect(after.balances).toEqual(result.balances)
 })
+
+it('limits cancellation to the host, closes the code and revokes offline seats too', async () => {
+  const { host, guest, third, other, fresh, code, a, b, c } = await fillTable()
+  const started = await start(host)
+  if ('error' in started) throw new Error(started.error)
+  const id = started.room.gameId!
+  const end = (client: Client, gameId = id) => client.timeout(2000).emitWithAck('tableAction', gameId, 'end')
+  expect(await end(guest)).toHaveProperty('error')
+  expect(await end(host, 'old')).toHaveProperty('error')
+  expect(await guest.timeout(2000).emitWithAck('tableAction', id, 'again')).toHaveProperty('error')
+  expect(await host.timeout(2000).emitWithAck('tableAction', id, 'menu')).toHaveProperty('error')
+  const offline = nextRoster(host)
+  third.disconnect()
+  await offline
+  const ended = new Promise<void>(resolve => guest.once('ended', resolve))
+  expect(await end(host)).toEqual({ left: true })
+  await ended
+  for (const { seat } of [a,b,c]) {
+    expect(await fresh.timeout(2000).emitWithAck('resumeSeat', seat.token)).toHaveProperty('error')
+  }
+  expect(await other.timeout(2000).emitWithAck('joinRoom', { code, name: 'New' })).toHaveProperty('error')
+  expect(await guest.timeout(2000).emitWithAck('createRoom', { hostName: 'Lin', capacity: 4 })).toHaveProperty('room')
+})
+
+it('lets reviewers leave or opt into a shared fresh lobby without resetting another phone', async () => {
+  const { host, guest, third, a, b, c, code, fresh } = await fillTable()
+  const { prepareLastCrate } = await import('./roundSample')
+  const create = games.createGame
+  const spy = vi.spyOn(games, 'createGame').mockImplementationOnce(room => {
+    const game = create(room, 42, 11)
+    prepareLastCrate(game, true)
+    return game
+  })
+  onTestFinished(() => spy.mockRestore())
+  const clients = [host, guest, third]
+  const views = clients.map(client => new Promise<PhoneView>(resolve => client.once('phoneView', resolve)))
+  await start(host)
+  const opening = await Promise.all(views)
+  const i = opening.findIndex(v => v.inspection?.state === 'available')
+  const { gameId, playerId, round, inspectorId } = opening[i]
+  const crate = { gameId, merchantId: playerId, round, inspectorId: inspectorId! }
+  await clients[i].timeout(2000).emitWithAck('decideInspection', { ...crate, type: 'decide', decision: 'pass' })
+  const final = new Promise<PhoneView>(resolve => third.on('phoneView', view => {
+    if (view.scores) resolve(view)
+  }))
+  await clients[i].timeout(2000).emitWithAck('confirmReturn', { ...crate, type: 'return' })
+  expect((await final).scores).toHaveLength(3)
+  const again = (client: Client) => client.timeout(2000).emitWithAck('tableAction', gameId, 'again')
+  const first = await again(guest)
+  if (!('room' in first)) throw new Error('Expected new lobby')
+  expect(first.room.code).not.toBe(code)
+  expect(first.room.hostName).toBe('Lin')
+  expect(first.seat.isHost).toBe(true)
+  expect(await again(guest)).toHaveProperty('error')
+  expect(await again(host)).toMatchObject({ room: { code: first.room.code, occupied: 2 }, seat: { isHost: false } })
+  expect(await third.timeout(2000).emitWithAck('tableAction', gameId, 'menu')).toEqual({ left: true })
+  for (const { seat } of [a,b,c]) {
+    expect(await fresh.timeout(2000).emitWithAck('resumeSeat', seat.token)).toHaveProperty('error')
+  }
+  await third.timeout(2000).emitWithAck('joinRoom', { name: 'Mei', code: first.room.code })
+  const views2 = clients.map(client => new Promise<PhoneView>(resolve => client.once('phoneView', resolve)))
+  await start(guest)
+  for (const phone of await Promise.all(views2)) {
+    expect(phone.gameId).not.toBe(gameId)
+    expect(phone).toMatchObject({ phase: 'Discard', round: 1 })
+    expect(phone.scores).toBeUndefined()
+    expect(phone.balances.map(p => p.silver)).toEqual([50,50,50])
+    expect(phone.warehouses.every(w => !w.hiddenCount && !w.faceUp.length)).toBe(true)
+  }
+})
+
+it('announces Gunboats to the whole table during review and remembers individual acknowledgments', async () => {
+  const { host, guest, third, fresh, b } = await fillTable()
+  const { prepareLastCrate } = await import('./roundSample')
+  const create = games.createGame
+  const spy = vi.spyOn(games, 'createGame').mockImplementationOnce(room => {
+    const game = create(room, 42, 11)
+    const merchant = game.players[prepareLastCrate(game, false)]
+    merchant.warehouse.faceUp.push(...game.drawPile.splice(0, game.drawPile.length - 1))
+    return game
+  })
+  onTestFinished(() => spy.mockRestore())
+  const clients = [host, guest, third]
+  const next = (client: Client) => new Promise<PhoneView>(resolve => client.once('phoneView', resolve))
+  const opening = clients.map(next)
+  await start(host)
+  const views = await Promise.all(opening)
+  const i = views.findIndex(v => v.inspection?.state === 'available')
+  const { gameId, round, playerId, inspectorId } = views[i]
+  const crate = { gameId, round, merchantId: playerId, inspectorId: inspectorId! }
+  const handoffs = clients.map(next)
+  await clients[i].timeout(2000).emitWithAck('decideInspection', { ...crate, type: 'decide', decision: 'pass' })
+  await Promise.all(handoffs)
+  const complete = clients.map(next)
+  await clients[i].timeout(2000).emitWithAck('confirmReturn', { ...crate, type: 'return' })
+  await Promise.all(complete)
+  const notices = clients.map(next)
+  await host.timeout(2000).emitWithAck('advanceRound', { gameId, round })
+  const phones = await Promise.all(notices)
+  expect(phones.map(v => v.round)).toEqual([2, 1, 1])
+  expect(phones.map(v => v.gunboatNotice)).toEqual([true, true, true])
+  const ack = { type: 'notice' as const, gameId }
+  const acknowledged = clients.map(next)
+  await guest.timeout(2000).emitWithAck('acknowledgeNotice', ack)
+  expect((await Promise.all(acknowledged)).map(v => !!v.gunboatNotice)).toEqual([true, false, true])
+  const restored = next(fresh)
+  await fresh.timeout(2000).emitWithAck('resumeSeat', b.seat.token)
+  expect(await restored).toMatchObject({ round: 1, roundEnd: 'next' })
+  const advanced = next(fresh)
+  await fresh.timeout(2000).emitWithAck('advanceRound', { gameId, round })
+  const current = await advanced
+  expect(current.gunboatNotice).toBeUndefined()
+  expect(current.gunboats).toBe(true)
+  expect(current.hand).toHaveLength(6)
+})

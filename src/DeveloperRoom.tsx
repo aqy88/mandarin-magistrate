@@ -4,12 +4,12 @@ import { ScheduleInspector } from './ScheduleInspector'
 import { DeckInspector } from './DeckInspector'
 import { useEffect, useState } from 'react'
 import { io, type Socket } from 'socket.io-client'
-import { inspectionSamples, type DeveloperAction, type DeveloperEvents, type DeveloperUpdates, type DeveloperView, type InspectionSample } from './developer'
+import { inspectionSamples, type DeveloperAction, type DeveloperEvents, type DeveloperView, type InspectionSample } from './developer'
 import { isTableSize, tableSizes } from './tableSize'
 import { Roster } from './Roster'
 import './developer.css'
 
-const socket: Socket<DeveloperUpdates, DeveloperEvents> = io('/developer', { autoConnect: false })
+const socket: Socket<{}, DeveloperEvents> = io('/developer', { autoConnect: false })
 
 export function DeveloperRoom() {
   const [view, setView] = useState<DeveloperView>()
@@ -45,10 +45,8 @@ export function DeveloperRoom() {
       setPreview(false)
       setError('Disconnected. Reconnecting will reset the test table.')
     }
-    socket.on('roundChanged', setView)
     socket.on('connect', reset).on('disconnect', offline).on('connect_error', offline).connect()
     return () => {
-      socket.off('roundChanged', setView)
       socket.off('connect', reset).off('disconnect', offline).off('connect_error', offline).disconnect()
     }
   }, [])
@@ -60,6 +58,12 @@ export function DeveloperRoom() {
     // Show arrivals once when returning to a merchant who was offscreen during the deal.
     const deal = [view.phone.gameId, view.phone.round, seat].join('/')
     return <PlayerScreen key={deal} room={room} view={view.phone} error={error} blocked={pending || paused}
+      host={seat === 0} onTable={action => {
+        if (action === 'again') {
+          setPreview(false)
+          send({ type: 'reset', capacity: room.capacity })
+        } else window.location.assign('/')
+      }}
       previewArrival={!viewedDeals.includes(deal)}
       onPhase={request => send({ type: 'phase', request })}
       onDiscard={request => send({ type: 'discard', request })} onExit={() => {
@@ -107,6 +111,10 @@ export function DeveloperRoom() {
         <button onClick={() => send({ type: 'sampleInspection', sample, crateSize })}>Load inspection sample</button>
         <button onClick={() => send({ type: 'sampleRound', final: false })}>Last crate · Round 1</button>
         <button onClick={() => send({ type: 'sampleRound', final: true })}>Last crate · Final round</button>
+        {room.capacity === 5 && <>
+          <button onClick={() => send({ type: 'sampleGunboats', stage: 'deal' })}>Gunboats · Round 9</button>
+          <button onClick={() => send({ type: 'sampleGunboats', stage: 'last' })}>Gunboats · Last crate</button>
+        </>}
       </fieldset>}
       {view.phone && <button className="preview" disabled={pending} onClick={() => setPreview(true)}>Preview phone</button>}
       {view.phone && <button className="preview" disabled={pending || stocked || !!view.phone.roundEnd}
@@ -114,7 +122,7 @@ export function DeveloperRoom() {
         {stocked ? 'Sample warehouses loaded' : 'Load sample warehouses'}
       </button>}
       <DealInspector view={view} pending={pending} retry={() => send({ type: 'start' })} />
-      <DeckInspector room={room} deck={view.deck} />
+      <DeckInspector room={room} deck={view.deck} deal={view.deal} />
       <ScheduleInspector view={view} />
       <section>
         <Roster room={room} isHost={seat === 0} pending={pending || paused}

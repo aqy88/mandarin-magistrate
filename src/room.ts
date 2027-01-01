@@ -1,4 +1,4 @@
-import type { BribeRequest, DeclarationRequest, DiscardRequest, InspectionRequest, PaymentRequest, PhoneView, ReturnRequest, RoundRequest, SettlementRequest } from './phone'
+import type { NoticeRequest, BribeRequest, DeclarationRequest, DiscardRequest, InspectionRequest, PaymentRequest, PhoneView, ReturnRequest, RoundRequest, SettlementRequest } from './phone'
 import type { TableSize } from './tableSize'
 
 export type RoomRequest = { hostName: string; capacity: TableSize }
@@ -20,7 +20,13 @@ export type SeatReceipt = { token: string; playerId: string; isHost: boolean }
 export type SeatResult = { room: RoomView; seat: SeatReceipt } | { error: string }
 type SeatReply = (result: SeatResult) => void
 
+export type TableAction = 'end' | 'again' | 'menu'
+export type TableReply = SeatResult | { left: true }
+
 export interface RoomEvents {
+  tableAction: (gameId: string, action: TableAction, reply: (response: TableReply) => void) => void
+  acknowledgeNotice: (request: NoticeRequest, reply: (result: { error?: string }) => void) => void
+  advanceRound: (request: RoundRequest, reply: (result: { error?: string }) => void) => void
   redrawLanded: (request: RoundRequest) => void
   settleBribe: (request: BribeRequest, reply: (result: { error?: string }) => void) => void
   confirmPayment: (request: PaymentRequest, reply: (result: { error?: string }) => void) => void
@@ -39,6 +45,7 @@ export interface RoomEvents {
 export interface LobbyEvents {
   phoneView: (view: PhoneView) => void
   rosterChanged: (room: RoomView) => void
+  ended: () => void
   removed: () => void
   replaced: () => void
 }

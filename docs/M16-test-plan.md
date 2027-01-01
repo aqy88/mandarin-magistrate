@@ -17,7 +17,7 @@ Switch seats with **Back to developer room → View as → Preview phone**. Refr
 3. Switch to **Lily**. Her buttons should be disabled while Sam handles Andy. **Lin** can act because Alex is free.
 4. As **Sam**, check that Andy’s box is empty. Open **Trade Ledger** and tap Andy’s crate. Expect Tea ×2, Camphor ×1 and Silk ×2 face up, plus one card back. Andy’s ledger row should show **50 silver (coins)** above **15+ silver (goods)**. The face-up heading shows 15 silver. The face-down heading has no value.
 5. Return to **Andy** and tap **Confirm**. His warehouse opens with Opium ×1 visible to him in the face-down row. Check the two subtotals of **15 silver** and **7 silver**. Andy sees **22 silver (goods)** in the ledger. After closing the ledger, the four arrival badges should still be visible under the card names. Expect **3 inspections remaining**.
-6. Both officials should see a red 可 beside Andy only. Lily can now act. Pass and confirm Lily, Lin and Mei to see **All inspections complete.** The next round opens eight seconds later.
+6. Both officials should see a red 可 beside Andy only. Lily can now act. Pass and confirm Lily, Lin and Mei to see **All inspections complete.** Each player can tap **Advance to next round** when ready.
 
 ## M16 · Take a Look-see
 

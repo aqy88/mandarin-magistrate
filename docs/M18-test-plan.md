@@ -30,4 +30,4 @@ Use three phones or isolated browser profiles at the normal game URL. Start a th
 
 1. Inspect one crate. Note the verdict and amount. Rapidly tap **Next** twice. Check the official’s ledger for exactly one transfer in the direction shown by the verdict. All three balances should total 150.
 2. Refresh the merchant’s phone at handoff. It should restore the prompt with unchanged balances. Tap **Confirm**, refresh again and check the warehouse and balances. Only admitted cards should be present, once each.
-3. Inspect and return the second crate. Both merchants should see **All inspections complete.** The next round opens eight seconds later.
+3. Inspect and return the second crate. Both merchants should see **All inspections complete.** Each player can tap **Advance to next round** when ready.

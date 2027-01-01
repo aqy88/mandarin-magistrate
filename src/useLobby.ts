@@ -1,7 +1,7 @@
 import type { DiscardRequest, PhaseRequest, PhoneView, RoundRequest } from './phone'
 import { useEffect, useState } from 'react'
 import { io, type Socket } from 'socket.io-client'
-import type { LobbyEvents, RoomEvents, RoomResult, RoomView, SeatChange, SeatResult } from './room'
+import type { LobbyEvents, RoomEvents, RoomResult, RoomView, SeatChange, SeatResult, TableAction } from './room'
 import type { TableSize } from './tableSize'
 import { activeToken, forget, remember, savedToken } from './reservation'
 
@@ -60,6 +60,9 @@ export function useLobby() {
         setReady(true)
       })
     }
+    function ended() {
+      leaveTable('The host ended the game.')
+    }
     function removed() {
       forget()
       setRoom(undefined)
@@ -74,6 +77,7 @@ export function useLobby() {
     }
     socket.on('connect', connected)
     socket.on('connect_error', offline)
+    socket.on('ended', ended)
     socket.on('removed', removed)
     socket.on('rosterChanged', setRoom)
     socket.on('phoneView', setPhone)
@@ -85,6 +89,7 @@ export function useLobby() {
       socket.off('connect_error', offline)
       socket.off('rosterChanged', setRoom)
       socket.off('phoneView', setPhone)
+      socket.off('ended', ended)
       socket.off('removed', removed)
       socket.off('replaced', replaced)
       socket.off('disconnect', offline)
@@ -134,7 +139,9 @@ export function useLobby() {
     return submit(async () => {
       const channel = socket.timeout(timeout)
       let result
-      if (request.type === 'decide') result = await channel.emitWithAck('decideInspection', request)
+      if (request.type === 'notice') result = await channel.emitWithAck('acknowledgeNotice', request)
+      else if (request.type === 'advance') result = await channel.emitWithAck('advanceRound', request)
+      else if (request.type === 'decide') result = await channel.emitWithAck('decideInspection', request)
       else if (request.type === 'bribe') result = await channel.emitWithAck('settleBribe', request)
       else if (request.type === 'pay') result = await channel.emitWithAck('confirmPayment', request)
       else if (request.type === 'settle') result = await channel.emitWithAck('settleInspection', request)
@@ -144,9 +151,30 @@ export function useLobby() {
     })
   }
 
+  function leaveTable(message = '') {
+    forget()
+    setHost(false)
+    setPhone(undefined)
+    setRoom(undefined)
+    setError(message)
+  }
+
+  function tableAction(action: TableAction) {
+    if (!phone) return
+    return submit(async () => {
+      const result = await socket.timeout(timeout).emitWithAck('tableAction', phone.gameId, action)
+      if ('error' in result) setError(result.error)
+      else if ('room' in result) {
+        setPhone(undefined)
+        forget()
+        accept(result)
+      } else if (action === 'menu') leaveTable()
+    })
+  }
+
   function startGame() {
     return submit(async () => updateRoom(await socket.timeout(timeout).emitWithAck('startGame')))
   }
 
-  return { room, phone, isHost, pending, ready, error, setError, enterRoom, manageSeats, startGame, discard, redrawLanded, playPhase }
+  return { room, phone, tableAction, isHost, pending, ready, error, setError, enterRoom, manageSeats, startGame, discard, redrawLanded, playPhase }
 }

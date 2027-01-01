@@ -132,7 +132,6 @@ main.phone {
   text-shadow: 0 1px 3px #03111d;
   margin: 14px 0 0;
 }
-.round-result { color: #ffe19b; margin-top: 10px; }
 .hand-title { margin: 0 0 12px; text-shadow: 0 2px 4px #061521; }
 .hand-title span { font-size: var(--label-size); flex-shrink: 0; line-height: 1.12; }
 .card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 9px; }

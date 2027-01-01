@@ -1,0 +1,67 @@
+.phone dialog.gunboats {
+  padding: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: auto;
+  border: none;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  color: #fff3da;
+}
+.phone .gunboats::backdrop {
+  background: #191919df;
+  backdrop-filter: grayscale(1) blur(2px);
+  -webkit-backdrop-filter: grayscale(1) blur(2px);
+  animation: ash .55s ease-out both;
+}
+.dispatch {
+  width: 100%;
+  min-height: 100%;
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  align-items: center;
+  justify-items: center;
+  gap: clamp(16px, 4svh, 44px);
+  padding: max(env(safe-area-inset-top), 14px) 0 max(env(safe-area-inset-bottom), 14px);
+}
+.dispatch img {
+  width: 100%;
+  min-width: 0;
+  height: min(49svh, 110vw);
+  object-fit: cover;
+  object-position: left center;
+  border-block: 1px solid #dfbc7a;
+  box-shadow: 0 6px 36px #09060390;
+}
+.phone .dispatch h2 {
+  align-self: end;
+  text-wrap: balance;
+  font-size: clamp(25px, min(8.4vw, 4.7svh), 44px);
+  text-shadow: 0 2px 6px #000;
+  padding-inline: 12px;
+}
+.dispatch h2 span { display: block; color: #ffdb95; font-size: .82em; margin-top: 10px; }
+.dispatch button { margin: 0; width: min(70vw, 290px); align-self: start; }
+.gunboats[data-ready=false] .dispatch > * { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .gunboats[data-ready=true] img { animation: river-pan 4.4s .25s ease-in-out both; }
+  .gunboats[data-ready=true] h2 { animation: ash .65s 4.6s both; }
+  .gunboats[data-ready=true] button { animation: ash .4s 5s both; }
+}
+@keyframes river-pan {
+  0% { opacity: 0; object-position: 100% center; }
+  12% { opacity: 1; object-position: 100% center; }
+  100% { opacity: 1; object-position: 0 center; }
+}
+@keyframes ash { from { opacity: 0; visibility: hidden; } to { opacity: 1; visibility: visible; } }
+@media (prefers-reduced-motion: reduce) {
+  .phone .gunboats::backdrop { animation: none; }
+  .dispatch img { height: auto; max-height: 48svh; object-fit: contain; }
+}
+@media (orientation: landscape) {
+  .dispatch { gap: 12px; }
+  .dispatch img { width: min(100vw, 84svh); height: 42svh; }
+}

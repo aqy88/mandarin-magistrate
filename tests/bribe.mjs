@@ -38,7 +38,7 @@ try {
   await check(0)
   for (const bad of ['0', '-1', '2.5', '3e1', '51']) {
     await silver.fill(bad)
-    assert.ok(await total.isDisabled())
+    assert.equal(await total.locator('span').textContent(), '—')
     assert.ok(await button('Pay Bribe').isDisabled())
     assert.ok(await page.getByRole('alert').isVisible())
   }
@@ -56,18 +56,13 @@ try {
   await page.setViewportSize({ width: 320, height: 568 })
   assert.ok(await page.locator('.bribe-form').evaluate(el =>
     el.scrollWidth <= el.clientWidth && [...el.querySelectorAll('.quantity button')].every(b => b.offsetHeight >= 44)))
+  assert.equal(await total.evaluate(el => el.tagName), 'DIV')
   await total.tap()
-  const breakdown = page.getByRole('dialog', { name: 'Total Bribe Value' })
-  await breakdown.waitFor()
-  assert.deepEqual(await breakdown.getByRole('button').allTextContents(), ['Back'])
-  assert.ok(await breakdown.getByRole('button', { name: 'Back' }).evaluate(button => {
+  assert.equal(await page.getByRole('dialog').count(), 0)
+  assert.ok(await button('Reveal Inventory').evaluate(button => {
     const style = getComputedStyle(button)
     return style.backgroundColor === 'rgb(144, 40, 28)' && style.boxShadow !== 'none'
   }))
-  assert.deepEqual(await breakdown.locator('.ledger-page span').allTextContents(),
-    ['Coins', '3 silver', 'Tea · 2 × 2', '4 silver', 'Silk · 1 × 4', '4 silver', 'Salt · 1 × 6', '6 silver', 'Total', '17 silver'])
-  await tap('Back')
-  await check(17)
   await tap('Trade Ledger')
   await tap('Open warehouse for Andy')
   await page.locator('dialog .ledger-nav').waitFor()
@@ -88,12 +83,11 @@ try {
   await tap('Pay Bribe')
   const confirmation = page.getByRole('dialog', { name: 'Confirm Bribe' })
   await confirmation.waitFor()
+  assert.deepEqual(await confirmation.getByRole('button').allTextContents(), ['Confirm Payment', 'Back'])
+  assert.deepEqual(await confirmation.locator('.ledger-page span').allTextContents(),
+    ['Coins', '3 silver', 'Tea · 2 × 2', '4 silver', 'Silk · 1 × 4', '4 silver', 'Salt · 1 × 6', '6 silver', 'Total', '17 silver'])
   await tap('Back')
   await check(17)
-  await total.tap()
-  await breakdown.waitFor()
-  assert.equal(await breakdown.getByRole('button', { name: 'Confirm Payment' }).count(), 0)
-  await tap('Back')
   await tap('Pay Bribe')
   await confirmation.getByRole('button', { name: 'Confirm Payment' }).tap()
   await page.getByText('3 inspections remaining').waitFor()

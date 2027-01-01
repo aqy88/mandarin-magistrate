@@ -8,7 +8,8 @@ export function DealInspector({ view, pending, retry }: {
 }) {
   const { room, seat, deal } = view
   if (!deal || !view.phone) return null
-  const { round, phase } = view.phone
+  const { round } = deal
+  const { phase } = view.phone
   const selected = room.players[seat]
   const total = deal.hands.reduce((sum, p) => sum + p.silver, 0)
   const dealt = deal.hands.reduce((sum, p) => sum + p.count, 0)
@@ -17,6 +18,8 @@ export function DealInspector({ view, pending, retry }: {
       <summary>{round === 1 && phase === 'Discard' ? 'Opening deal' : 'Round ' + round} · {dealt} cards in hand</summary>
       <div>
         <p>Draw pile {deal.draw} · Discard pile {deal.discard} · {total} silver</p>
+        {view.phone.round !== round && <p>Reviewing round {view.phone.round} on this phone</p>}
+        {view.phone.gunboats && <p>Gunboats · {deal.extras} extra cards</p>}
         <table aria-label="Hands and balances">
           <thead><tr><th>Player</th><th>Cards</th><th>Silver</th></tr></thead>
           <tbody>

@@ -18,18 +18,21 @@
   font-size: 24px;
 }
 .bribe-coins input:focus { outline: 2px solid #8a2818; }
-.bribe-total { padding: 12px 14px; font-size: clamp(18px, 5.5vw, 23px); }
-.bribe-total span { color: #ffe19b; white-space: nowrap; }
+.bribe-total { padding: 12px 2px; font-size: clamp(18px, 5.5vw, 23px); }
+.bribe-total span { color: #8a2818; white-space: nowrap; }
 .bribe-details .ledger-page { min-height: 0; padding: 0 8px 0 10%; }
 .bribe-details .ledger-page p { line-height: 30px; font-size: clamp(17px, 5.2vw, 21px); }
 .bribe-details .ledger-page p span:last-child { white-space: nowrap; }
 .bribe-details .ledger-page p:last-child { color: #8a2818; border-top: 1px solid #aa7048; }
 .bribe-actions button, .bribe-empty button { font-size: clamp(18px, 5vw, 21px); padding-inline: 4px; }
-.bribe-actions button:first-child, .bribe-empty button:first-child {
+.bribe-empty button:first-child {
   color: #702819;
   border-color: #9c6437;
   background: #ffedcb;
   box-shadow: inset 0 0 0 2px #ffefce, inset 0 0 0 3px #be8f56;
+}
+@media (max-width: 365px) {
+  .bribe-actions button { font-size: 16px; }
 }
 .bribe-stock .ledger-page { padding: 22px 12px 14px; min-height: 0; }
 .phone .bribe-form { max-height: max(430px, 100svh - 160px); }

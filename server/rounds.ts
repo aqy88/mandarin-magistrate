@@ -1,9 +1,10 @@
 import { verifyGame, type Game } from './game.ts'
 import type { Inspection } from './inspection'
-import { recycleIfEmpty } from './discard.ts'
+import { drawCard } from './supply.ts'
+import { finalScores } from './scoring.ts'
 
 // Every completion path runs here, including debts and bribes settled on the
-// merchant's own phone. Keep the final views available during the intermission.
+// merchant's own phone.
 export function markReturned(game: Game, record: Inspection) {
   if (record.returnedAt !== undefined) return
   record.returnedAt = Date.now()
@@ -14,10 +15,9 @@ export function markReturned(game: Game, record: Inspection) {
     game.players.find(p => p.id === magistrate)!.turnsServed++
   }
   game.discardHistory.set(game.round, game.discardChoices)
-  const needed = game.players.reduce((total, p) => total + 6 - p.hand.length, 0)
-  // Until Gunboats (M23), never deal a partial round or create phantom cards.
-  game.roundEnd = game.players.every(p => p.turnsServed === 3) ? 'finished'
-    : needed > game.drawPile.length + game.discardPile.length ? 'shortage' : 'next'
+  const finished = game.gunboats || game.players.every(p => p.turnsServed === 3)
+  game.roundEnd = finished ? 'finished' : 'next'
+  if (finished) game.scores = finalScores(game)
 }
 
 export function openNextRound(game: Game, completedRound: number) {
@@ -29,25 +29,13 @@ export function openNextRound(game: Game, completedRound: number) {
   game.declarations.clear()
   game.inspections.clear()
   // One card per eligible seat per pass, just like the opening deal.
-  recycleIfEmpty(game)
   while (game.players.some(p => p.hand.length < 6)) {
     for (const player of game.players) {
       if (player.hand.length === 6) continue
-      player.hand.push(game.drawPile.pop()!)
-      recycleIfEmpty(game)
+      player.hand.push(drawCard(game))
     }
   }
   game.phase = 'Discard'
   verifyGame(game)
   return true
-}
-
-export const intermissionMs = 8000
-
-export function scheduleNextRound(game: Game, notify: () => void) {
-  if (game.roundEnd !== 'next') return
-  const round = game.round
-  return setTimeout(() => {
-    if (openNextRound(game, round)) notify()
-  }, intermissionMs).unref()
 }

@@ -5,6 +5,10 @@ import type { PhoneView, WarehouseSummary } from '../src/phone'
 
 // Construct the payload explicitly. No game, replay or player object crosses the wire.
 export function phoneView(game: Game, playerId: string): PhoneView {
+  const review = game.reviews.get(playerId)
+  // The announcement reaches the whole table together, even during review.
+  const notice = game.gunboats && !game.scores && !game.noticeSeen.has(playerId)
+  if (review) return notice ? { ...review, gunboatNotice: true } : review
   const player = game.players.find(p => p.id === playerId)
   if (!player) throw new Error('Unknown game seat')
   const { assignments } = game.schedule[game.round - 1]
@@ -43,7 +47,9 @@ export function phoneView(game: Game, playerId: string): PhoneView {
       const added = (cards: Card[]) => cards.filter(c => arrivals.has(c.id)).map(c => c.good)
       inspection = {
         state: 'returned', ...(payment && { payment }), remaining: game.declarations.size - completed,
-        highlights: { faceUp: added(player.warehouse.faceUp), faceDown: added(player.warehouse.faceDown) },
+        highlights: game.scores
+          ? { faceUp: added([...player.warehouse.faceUp, ...player.warehouse.faceDown]), faceDown: [] }
+          : { faceUp: added(player.warehouse.faceUp), faceDown: added(player.warehouse.faceDown) },
       }
     } else if (readyForReturn(record)) {
       inspection = { state: 'returning' }
@@ -74,6 +80,9 @@ export function phoneView(game: Game, playerId: string): PhoneView {
     round: game.round,
     phase: game.phase,
     roundEnd: game.roundEnd,
+    ...(game.gunboats && { gunboats: true }),
+    ...(notice && { gunboatNotice: true }),
+    ...(game.scores && { scores: game.scores }),
     ownDeclaration: inspection?.state === 'returned' ? undefined : ownDeclaration && { good: ownDeclaration.good, cardIds: [...ownDeclaration.cardIds] },
     inspection,
     claims,
@@ -84,9 +93,9 @@ export function phoneView(game: Game, playerId: string): PhoneView {
     hand: player.hand.map(({ id, good }) => ({ id, good })),
     warehouses: game.players.map(({ id, warehouse }) => ({
       playerId: id,
-      faceUp: warehouse.faceUp.map(card => card.good),
-      hiddenCount: warehouse.faceDown.length,
-      ...(id === playerId && inspection?.state !== 'returning' && { ownHidden: warehouse.faceDown.map(card => card.good) }),
+      faceUp: (game.scores ? [...warehouse.faceUp, ...warehouse.faceDown] : warehouse.faceUp).map(card => card.good),
+      hiddenCount: game.scores ? 0 : warehouse.faceDown.length,
+      ...(!game.scores && id === playerId && inspection?.state !== 'returning' && { ownHidden: warehouse.faceDown.map(card => card.good) }),
     })),
     balances: game.players.map(({ id, silver }) => ({ id, silver })),
     officials: assignments.map(({ magistrate, role }) => ({ id: magistrate, role })),
