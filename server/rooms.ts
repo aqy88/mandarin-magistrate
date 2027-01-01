@@ -1,5 +1,5 @@
 import { randomInt, randomUUID } from 'node:crypto'
-import { isTableSize } from '../src/tableSize.ts'
+import { isTableSize, type TableSize } from '../src/tableSize.ts'
 import { nameKey, startBlocker } from '../src/room.ts'
 import { createGame, type Game } from './game.ts'
 import type { Player, RoomResult, RoomView } from '../src/room'
@@ -10,7 +10,9 @@ function randomCode() {
   return Array.from({ length: 6 }, () => alphabet[randomInt(alphabet.length)]).join('')
 }
 
-export function createRoomStore(nextCode = randomCode, nextPlayerId: () => string = randomUUID, scheduleSeed?: number, deckSeed?: number) {
+type Seeds = (size: TableSize) => { scheduleSeed: number; deckSeed: number }
+
+export function createRoomStore(nextCode = randomCode, nextPlayerId: () => string = randomUUID, seeds?: Seeds) {
   const rooms = new Map<string, RoomView>()
   const games = new Map<string, Game>()
 
@@ -77,7 +79,8 @@ export function createRoomStore(nextCode = randomCode, nextPlayerId: () => strin
     const error = startBlocker(room)
     if (error) return { error }
     // Check and commit synchronously so competing requests see the same game.
-    games.set(room.code, createGame(room, scheduleSeed, deckSeed))
+    const replay = seeds?.(room.capacity)
+    games.set(room.code, createGame(room, replay?.scheduleSeed, replay?.deckSeed))
     return { room }
   }
 

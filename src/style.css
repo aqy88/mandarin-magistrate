@@ -320,3 +320,11 @@ button.switch, button.switch:enabled:hover {
   overflow: hidden;
   clip-path: inset(50%);
 }
+.playtest-label {
+  position: absolute;
+  top: max(5px, env(safe-area-inset-top));
+  width: 100%;
+  color: #ffe09e;
+  text-shadow: 0 1px 3px #061929;
+  font-size: 17px;
+}

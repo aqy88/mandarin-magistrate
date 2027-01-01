@@ -263,6 +263,10 @@ All three test setups use the same rules as a live game.
 - **Developer room.** Set up three to six seats, switch views, load hands and balances, reset play or simulate a disconnect. Keep these controls and the full deck view out of live rooms.
 - **Browser tests with Playwright.** Join one room with an isolated phone-sized browser session per seat. Check both what each phone shows and what the server sends it.
 
+### Repeatable playtests
+
+Use the [full-game guide and launch instructions](../README.md#play-a-repeatable-full-game) for seeds 1843 through 1846. Each starts at the opening deal, with the usual number of officials and three turns per player unless Gunboats intervenes. The four-player debt and five-player Gunboats scripts change decisions on the same deals. Keep the guide separate from the players' screens. It contains spoilers and has no access to room state.
+
 ### Acceptance examples
 
 | Situation | Expected result |

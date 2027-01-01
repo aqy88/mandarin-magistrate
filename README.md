@@ -2,6 +2,44 @@
 
 [Design v1.1](docs/Mandarin-Magistrate-Design.md) · [PDF](docs/Mandarin-Magistrate-Design.pdf) · [Milestone roadmap](docs/Mandarin-Magistrate-Roadmap.md)
 
+## Play a repeatable full game
+
+From the project directory with Node.js 22.12+ and dependencies installed, run
+
+```sh
+npm run playtest -- --host
+```
+
+Open the [round guide](http://localhost:5174/tests/games/) on the Mac. Select the player count or special scenario. The guide is separate from the game. It shows each inspector, discard and packing slots, declarations, decisions, payments, end-of-round balances and final scores. **Check hands** reveals both hands for a merchant, with selected cards outlined. Keep this tab with the tester.
+
+| Players | Seed | Rounds | Crates | First officials | Scripted winner |
+| ---: | ---: | ---: | ---: | --- | --- |
+| 3 | 1843 | 9 | 18 | Lin | Andy, 183 |
+| 4 | 1844 | 12 | 36 | Mei | Sam, 244 |
+| 5 | 1845 | 15 | 60 | Sam | Andy, 194 |
+| 6 | 1846 | 9 | 36 | Mei and Lin | Mei, 215 |
+
+- **Playing alone** — Open [the developer room](http://localhost:5174/dev-room). Choose **Seats**, keep Andy selected, then tap **Full game · Seed …** and **Preview phone**. Use **Back to developer room → View as → Preview phone** to switch seats. Return to each merchant after discards to declare. Advance each seat after settlement. Use **Reset** and the full game button to replay. Changing seat count or reloading resets this sandbox.
+- **Playing with friends** — Everyone opens the Network URL printed by Vite on the same Wi-Fi, using port 5174. Host a normal room and join by code in this order, stopping at your party size. **Andy → Lin → Mei → Sam → Lily → Alex**. Separate browsers or devices keep each seat private. The lobby displays the selected seed. Start when everyone is connected.
+- **Following the guide** — Count hand slots from left to right, 1–3 above 4–6. Confirm all discards, then declare. Handle crates in printed order on the merchants’ phones. The guide's Next button only changes the instructions. You can also play freely on the same deal. Different choices or inspection order can change subsequent hands and scores.
+
+**Stress scenarios** reuse the same seeds. Four-player **Debt** has Lin spend 50 on a bribe and face a 10-silver fine next round with 5 forgiven. Five-player **Gunboats** packs six cards per merchant. After eight rounds, the next refill uses the six remaining cards and generates 18 more. Everyone acknowledges the notice. The last exchange generates two more cards. Finish round 9 and score.
+
+The seed fixes the official schedule. The opening deck uses seed + 10,000. Subsequent reshuffles and emergency draws use a separate stream starting at seed + 20,000. Room codes, reconnect credentials and card identities remain independent. On **npm run dev** ordinary rooms use fresh randomness. Built previews also stay unseeded. The existing developer **Start Game** and sample buttons retain the original test deals.
+
+### Run the full-game checks
+
+```sh
+npm test
+MM_STRESS=1 npx vitest run tests/games
+npx playwright install chromium webkit
+npm run test:games
+npm run test:games -- --webkit
+npm run test:games -- --touch --motion 3
+```
+
+The rules suite compares the server to an independent [script and scoring model](tests/games/plan.mjs). Stress mode adds 250 games per size. The browser suite runs all six scenarios with one isolated phone per seat. Pass one or more of `3 4 5 6 debt gunboats` to narrow it down. By default it clicks visible controls with reduced motion. Use `--touch` for simulated taps and `--motion` for animations. Run `npm run test:developer` to check the guide and the solo opening deals.
+
 ## Gunboats and the end of trade
 
 [Check M23 on one phone](docs/M23-test-plan.md). In `/dev-room`, choose five seats and **Gunboats · Round 9** for the final deal or **Gunboats · Last crate** to jump to scoring. The five-player example starts Round 9 with six ordinary cards left and generates 18 more. The notice appears on every phone. Trade ends after that round, including all settlements.

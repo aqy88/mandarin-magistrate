@@ -9,6 +9,9 @@ export function advanceRound(game: Game, id: string, request: RoundRequest) {
   if (request?.gameId !== game.id || !game.roster.playerIds.includes(id)) {
     return { error: 'This seat is not in that game.' }
   }
+  if (!Number.isInteger(request.round) || request.round < 1) {
+    return { error: 'That round cannot advance.' }
+  }
   const review = game.reviews.get(id)
   if (review?.round === request.round) {
     game.reviews.delete(id)

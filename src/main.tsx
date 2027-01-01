@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { isTableSize, tableSizes, type TableSize } from './tableSize'
 import '@fontsource/cormorant-garamond/latin-700.css'
 import { useLobby } from './useLobby'
+import { playtestSeeds } from './playtest'
 import { Roster } from './Roster'
 import './style.css'
 
@@ -28,6 +29,8 @@ function LobbyScreen() {
 
   return (
     <main>
+      {import.meta.env.DEV && import.meta.env.MODE === 'playtest' &&
+        <div className="playtest-label">Playtest{room ? ' · Seed ' + playtestSeeds(room.capacity).scheduleSeed : ''}</div>}
       <h1 className="game-title">Mandarin <span>Magistrate</span></h1>
       <section>
         <div className="ornament" aria-hidden="true">◆</div>

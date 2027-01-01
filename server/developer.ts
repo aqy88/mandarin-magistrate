@@ -10,11 +10,10 @@ import { activeCards, verifyGame, type Game } from './game.ts'
 import { buildDeck, inspectDeck } from './deck.ts'
 import type { Server } from 'socket.io'
 import type { DeveloperAction, DeveloperEvents, DeveloperView, InspectionSample } from '../src/developer'
+import { playtestSeeds } from '../src/playtest.ts'
 import { isTableSize, type TableSize } from '../src/tableSize.ts'
 import { createRoomStore } from './rooms.ts'
 
-const scheduleSeed = 42
-const deckSeed = 11
 const names = ['Andy', 'Lin', 'Mei', 'Sam', 'Lily', 'Alex']
 
 // Use actual undealt cards so previews exercise the same privacy and conservation
@@ -70,9 +69,11 @@ function prepareAccount(game: Game, merchant: Game['players'][number], account: 
   payer.warehouse.faceDown.push(...account.hidden.map(take))
 }
 
-function setup(capacity: TableSize) {
+function setup(capacity: TableSize, fullGame = false) {
+  const seeds = fullGame ? playtestSeeds(capacity) : { scheduleSeed: 42, deckSeed: 11 }
+  const { scheduleSeed, deckSeed } = seeds
   let index = 0
-  const rooms = createRoomStore(() => 'DEV00' + capacity, () => 'seat-' + ++index, scheduleSeed, deckSeed)
+  const rooms = createRoomStore(() => 'DEV00' + capacity, () => 'seat-' + ++index, () => seeds)
   const result = rooms.create({ hostName: names[0], capacity })
   if ('error' in result) throw new Error(result.error)
   const { room } = result
@@ -83,7 +84,7 @@ function setup(capacity: TableSize) {
   let retries = 0
   const preview = inspectDeck(buildDeck(capacity))
   const view: DeveloperView = {
-    room, seat: 0, paused: false,
+    room, seat: 0, paused: false, fullGame,
     scheduleSeed,
     get schedule() { return rooms.gameFor(room)?.schedule },
     get phone() {
@@ -165,6 +166,14 @@ export function createDeveloperRoom() {
         if (typeof action.paused !== 'boolean') return { error: 'Invalid pause state.' }
         view.paused = action.paused
         break
+      case 'fullGame': {
+        if (view.seat !== 0) return { error: 'Only the host can start the game.' }
+        if (view.paused || view.room.gameId) return { error: 'Reset the test table first.' }
+        table = setup(view.room.capacity, true)
+        const started = table.rooms.start(table.view.room)
+        if ('error' in started) return started
+        break
+      }
       case 'sampleGunboats': {
         if (view.paused || view.room.gameId || view.room.capacity !== 5 ||
             !['deal', 'last'].includes(action.stage)) return { error: 'Reset to five seats first.' }
@@ -190,6 +199,7 @@ export function createDeveloperRoom() {
         const game = rooms.gameFor(view.room)
         if (!game) return { error: 'Start the game first.' }
         if (game.roundEnd) return { error: 'This round has ended.' }
+        if (view.fullGame) return { error: 'Full games use only the actual deal.' }
         stockSamples(game)
         break
       }

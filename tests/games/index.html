@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playtest guide · Mandarin Magistrate</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin:0; background:#0b2131; color:#fff0cf; font: 17px/1.35 Georgia,serif }
+  main { max-width:940px; margin:auto; padding:24px 4% }
+  header, nav, .line { display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap }
+  header { padding-bottom:14px; border-bottom:1px solid #b98652 }
+  h1,h2,h3,p { margin:0 }
+  h1 { font-size:clamp(23px,4vw,34px) }
+  h2 { font-size:22px; margin-top:22px; color:#ffd591 }
+  h3 { font-size:21px; color:#90281c }
+  p { margin-block:6px }
+  a { color:#ffdc98 }
+  select,button { min-height:44px; padding:6px 12px; font:inherit; border-radius:5px; border:1px solid #ffd691 }
+  select { color:#352215; background:#ffedc7; max-width:100% }
+  button { cursor:pointer; color:white; background:#90281c; box-shadow:inset 0 0 0 3px #90281c,inset 0 0 0 4px #d99d52 }
+  button:disabled { opacity:.45; cursor:default }
+  nav { margin:20px 0 10px; gap:5px }
+  details { margin:12px 0 }
+  summary { cursor:pointer; padding-block:6px; font-weight:bold }
+  .grid { display:grid; gap:14px; margin-top:14px; grid-template-columns: repeat(auto-fit,minmax(min(320px,100%),1fr)) }
+  article { background:#ffedc9; color:#392117; padding:17px; border:4px double #a26430; border-radius:6px }
+  .line { border-bottom:1px solid #bb8e5f; padding-bottom:6px; gap:6px }
+  .line span { font-size:16px }
+  .check { color:#7f2013; font-weight:bold; margin-top:12px }
+  .cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); max-width:330px; margin:auto; gap:8px; padding:8px 0; text-align:center }
+  .cards img { display:block; width:100%; border-radius:4px }
+  .cards b { display:block; margin-top:3px }
+  .cards .pick { color:#8e2215 }
+  .pick img { outline:3px solid #a02e19 }
+  article details { margin:0 }
+  table { width:100%; border-collapse:collapse; text-align:right; margin-top:10px }
+  td,th { border-bottom:1px solid #b8886170; padding:8px 2px }
+  td:first-child,th:first-child { text-align:left }
+  small { font: 14px/1.4 system-ui,sans-serif; color:#edc38d }
+  @media(max-width:400px){main{padding:14px 10px} nav button,nav select{font-size:16px;padding:5px 8px} table{font-size:15px}}
+</style>
+<main>
+  <header>
+    <div><small>MANDARIN MAGISTRATE</small><h1>Playtest guide</h1></div>
+    <select id="scenario" aria-label="Game">
+      <option value="3">3 players · 1843</option><option value="4">4 players · 1844</option>
+      <option value="5">5 players · 1845</option><option value="6">6 players · 1846</option>
+      <option value="debt">4 players · Debt</option><option value="gunboats">5 players · Gunboats</option>
+    </select>
+  </header>
+  <details>
+    <summary>How to follow the script</summary>
+    <p>Open <a href="/dev-room" target="_blank" rel="noopener">the developer room</a>, choose the same number of seats and select Full game. Use View as and Preview phone to switch players. For separate devices run <code>npm run playtest -- --host</code> and join the Network URL in the order below.</p>
+    <p>Read slots 1–3 across the top and 4–6 across the bottom. Confirm all discards, then revisit merchants to finish redraws and declare goods. Resolve crates in the order printed. “Inspect” means Take a Look-see. Confirm each payment and handoff. Each phone advances independently.</p>
+    <p>This guide reveals hands. Keep it with the tester. Changing any choice can change all later results. The arrows move this guide only.</p>
+  </details>
+  <p id="order"></p>
+  <nav>
+    <button id="previous">Previous</button>
+    <select id="round" aria-label="Round"></select>
+    <button id="next">Next</button>
+  </nav>
+  <div id="content" aria-live="polite"></div>
+</main>
+<script type="module">
+import { label, names, plan } from './plan.mjs'
+const $ = id => document.getElementById(id)
+const scenario = $('scenario'), round = $('round')
+const slots = indices => indices.map(i => i + 1).join(', ')
+const picture = (cards, selected) => '<div class="cards">' + cards.map((id,i) =>
+  '<div class="' + (selected.includes(i) ? 'pick' : '') + '"><img src="/assets/mobile/' + id +
+  '.webp" alt="' + label(id) + '" title="' + label(id) + '"><b>' + (i+1) + '</b></div>').join('') + '</div>'
+function decision(m) {
+  if (m.decision === 'pass') return 'Pass'
+  const paid = [m.silver && m.silver + ' silver', ...m.payment.map(label)].filter(Boolean).join(' + ')
+  if (m.decision === 'bribe') return 'Bribe · ' + (paid || 'No Payment')
+  const verdict = m.compensation ? 'compensation' : 'fine'
+  const extra = m.remainder > 0 ? m.remainder + ' forgiven' : m.remainder < 0 ? -m.remainder + ' over' : ''
+  return 'Inspect · ' + m.due + ' silver ' + verdict +
+    (m.silver < m.due ? '<br>Pay with ' + (paid || 'no goods') + (extra ? ' (' + extra + ')' : '') : '')
+}
+let game
+function show() {
+  const r = game.rounds[round.selectedIndex]
+  const last = r.round === game.rounds.length
+  $('previous').disabled = r.round === 1
+  $('next').disabled = last
+  const officials = r.officials.map(({official, merchants}) =>
+    names[official] + ' inspects ' + merchants.map(i => names[i]).join(' and ')).join(' · ')
+  const actions = r.moves.map(m => '<article><div class="line"><h3>' + names[m.seat] +
+    '</h3><span>Inspector · ' + names[m.inspector] + '</span></div>' +
+    '<p>' + (m.discard.length ? 'Discard slots ' + slots(m.discard) : 'Keep All') + '</p>' +
+    '<p>Pack ' + slots(m.slots) + ' · Declare ' + m.slots.length + ' ' + label(m.good) + '</p>' +
+    '<p class="check">' + decision(m) + '</p>' +
+    '<details><summary>Check hands</summary>Discard' + picture(r.before[m.seat],m.discard) +
+    'Pack' + picture(r.after[m.seat],m.slots) + '</details></article>').join('')
+  $('content').innerHTML = '<p>' + officials + '</p>' +
+    (r.gunboats ? '<h2>Gunboats · Final Round</h2><p>Acknowledge on each phone, then finish advancing.</p>' : '') +
+    '<div class="grid">' + actions + '</div><h2>End of round</h2><p>' +
+    r.end.map((p,i) => names[i] + ' ' + p.coins).join(' · ') + ' silver</p><small>Draw ' + r.draw +
+    ' · Discard ' + r.discard + ' · Reshuffles ' + r.recycles + ' · Extra cards ' + r.extras + '</small>' +
+    (last ? '<h2>Final Scores</h2><table><thead><tr><th>Player</th><th>Coins</th><th>Goods</th><th>Honors</th><th>Total</th></tr></thead><tbody>' +
+      game.scores.map(s => '<tr><td>' + s.rank + '. ' + names[s.seat] + '</td><td>' + s.coins +
+      '</td><td>' + s.value + '</td><td>' + (s.total-s.coins-s.value) + '</td><td>' + s.total +
+      '</td></tr>').join('') + '</tbody></table>' : '')
+  history.replaceState(null, '', '#' + scenario.value + '/' + r.round)
+}
+function load(n = 1) {
+  const key = scenario.value
+  game = key === 'gunboats' ? plan(5,key) : key === 'debt' ? plan(4,key) : plan(Number(key))
+  $('order').textContent = 'Seed ' + game.seed + ' · ' + names.slice(0,game.size).join(' → ')
+  round.replaceChildren(...game.rounds.map(r => new Option('Round ' + r.round + ' of ' + game.rounds.length)))
+  round.selectedIndex = game.rounds[n-1] ? n-1 : 0
+  show()
+}
+$('previous').onclick = () => { round.selectedIndex--; show() }
+$('next').onclick = () => { round.selectedIndex++; show() }
+scenario.onchange = () => load()
+round.onchange = show
+function followLink() {
+  const [key, n] = location.hash.slice(1).split('/')
+  if ([...scenario.options].some(o => o.value === key)) scenario.value = key
+  load(Number(n))
+}
+window.addEventListener('hashchange', followLink)
+followLink()
+</script>
+</html>

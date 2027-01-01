@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { io, type Socket } from 'socket.io-client'
 import { inspectionSamples, type DeveloperAction, type DeveloperEvents, type DeveloperView, type InspectionSample } from './developer'
 import { isTableSize, tableSizes } from './tableSize'
+import { playtestSeeds } from './playtest'
 import { Roster } from './Roster'
 import './developer.css'
 
@@ -96,6 +97,13 @@ export function DeveloperRoom() {
         <button className="reset" onClick={() => send({ type: 'reset', capacity: room.capacity })}>Reset</button>
       </fieldset>
       <p>Changing the seat count resets this test table.</p>
+      {!view.phone && <button className="preview" disabled={pending || paused || seat !== 0}
+        onClick={() => send({ type: 'fullGame' })}>
+        Full game · Seed {playtestSeeds(room.capacity).scheduleSeed}
+      </button>}
+      {view.fullGame && <p>Full game · Seed {view.scheduleSeed} · Switch seats with View as.{' '}
+        <a href={'/tests/games/#' + room.capacity + '/1'} target="_blank" rel="noopener">Round guide ↗</a>
+      </p>}
       {!view.phone && <fieldset className="preview" disabled={pending || paused}>
         <label className="sample-selection">Inspection sample
           <select aria-label="Inspection sample" value={sample} onChange={event => setSample(event.target.value as InspectionSample)}>
@@ -117,7 +125,7 @@ export function DeveloperRoom() {
         </>}
       </fieldset>}
       {view.phone && <button className="preview" disabled={pending} onClick={() => setPreview(true)}>Preview phone</button>}
-      {view.phone && <button className="preview" disabled={pending || stocked || !!view.phone.roundEnd}
+      {view.phone && !view.fullGame && <button className="preview" disabled={pending || stocked || !!view.phone.roundEnd}
         onClick={() => send({ type: 'sampleWarehouses' })}>
         {stocked ? 'Sample warehouses loaded' : 'Load sample warehouses'}
       </button>}

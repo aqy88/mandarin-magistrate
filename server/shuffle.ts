@@ -1,10 +1,14 @@
 import { randomInt } from 'node:crypto'
 
 // Only developer tables and tests pass a seed. Live games use fresh random draws.
+export function nextState(state: number) {
+  return (Math.imul(state, 1664525) + 1013904223) >>> 0
+}
+
 function seededIndex(seed: number) {
   let state = seed
   return (limit: number) => {
-    state = (Math.imul(state, 1664525) + 1013904223) >>> 0
+    state = nextState(state)
     return Math.floor(state / 2 ** 32 * limit)
   }
 }

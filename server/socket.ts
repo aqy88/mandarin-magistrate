@@ -13,8 +13,7 @@ import type { LobbyEvents, RoomEvents, RoomView } from '../src/room'
 import { createRoomStore } from './rooms.ts'
 import { createSeatRegistry, type Seat } from './seats.ts'
 
-export function attachRoomServer(server: HttpServer | Http2SecureServer) {
-  const rooms = createRoomStore()
+export function attachRoomServer(server: HttpServer | Http2SecureServer, rooms = createRoomStore()) {
   const seats = createSeatRegistry()
   const io = new Server<RoomEvents, LobbyEvents, {}, { seat?: Seat }>(
     server, { serveClient: false, destroyUpgrade: false },

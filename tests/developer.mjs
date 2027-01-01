@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { chromium, webkit } from 'playwright'
 import { io } from 'socket.io-client'
 import { createServer } from 'vite'
+import { label, plan } from './games/plan.mjs'
 
 const server = await createServer({ server: { host: '127.0.0.1', port: 5190 } })
 let browser, live
@@ -60,6 +61,41 @@ try {
     await summary.tap()
   }
   await start.waitFor()
+  // Full games start with the real opening deal. Check the spoiler guide
+  // separately on a small phone, including its final scores and deep links.
+  const guide = await browser.newPage({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true })
+  guide.setDefaultTimeout(8000)
+  for (const key of ['3','4','5','6','debt','gunboats']) {
+    const game = key === 'debt' ? plan(4,key) : key === 'gunboats' ? plan(5,key) : plan(Number(key))
+    if (key === String(game.size)) {
+      await seats.selectOption(key)
+      await button('Full game · Seed ' + game.seed).tap()
+      const link = await page.getByRole('link', { name: /Round guide/ }).getAttribute('href')
+      assert.equal(link, '/tests/games/#' + key + '/1')
+      await guide.goto(new URL(link, url).href)
+      await guide.locator('#order').filter({ hasText: 'Seed ' + game.seed }).waitFor()
+      assert.equal(await button('Load sample warehouses').count(), 0)
+      await button('Preview phone').tap()
+      await page.getByRole('heading', { name: 'Discard Phase' }).waitFor()
+      assert.deepEqual(await page.locator('.goods-card img').evaluateAll(images => images.map(img => img.alt)),
+        game.rounds[0].before[0].map(label))
+      await button('Back to developer room').tap()
+      await button('Reset').tap()
+      await start.waitFor()
+    } else await guide.locator('#scenario').selectOption(key)
+    assert.equal(await guide.locator('article').count(), game.rounds[0].moves.length)
+    await guide.locator('article summary').first().tap()
+    await guide.locator('article').first().locator('img').evaluateAll(images => Promise.all(images.map(i => i.decode())))
+    assert.equal(await guide.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+    await guide.locator('#next').tap()
+    assert.equal(await guide.locator('#round').evaluate(n => n.selectedIndex), 1)
+    await guide.locator('#previous').tap()
+    await guide.locator('#round').selectOption({ index: game.rounds.length - 1 })
+    assert.deepEqual(await guide.locator('tbody td:last-child').allTextContents(), game.scores.map(s => String(s.total)))
+    assert.equal(await guide.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+  }
+  await guide.close()
+  await seats.selectOption('3')
   await page.locator('.deck summary').tap()
   for (const count of [3, 4, 5, 6]) {
     await seats.selectOption(String(count))

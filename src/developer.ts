@@ -5,7 +5,7 @@ import type { RoomView } from './room'
 import type { TableSize } from './tableSize'
 
 export type DeckSummary = { total: number; unique: number; counts: { good: GoodId; count: number }[] }
-export type DeveloperView = { room: RoomView; seat: number; paused: boolean; deck: DeckSummary; schedule?: ScheduledRound[]; scheduleSeed: number; deal?: DealSummary; phone?: PhoneView }
+export type DeveloperView = { fullGame?: boolean; room: RoomView; seat: number; paused: boolean; deck: DeckSummary; schedule?: ScheduledRound[]; scheduleSeed: number; deal?: DealSummary; phone?: PhoneView }
 export const inspectionSamples = {
   dealt: 'Dealt cards',
   honest: 'Three Tea',
@@ -23,6 +23,7 @@ export type DeveloperAction =
   | { type: 'phase'; request: PhaseRequest }
   | { type: 'discard'; request: DiscardRequest }
   | { type: 'sampleGunboats'; stage: 'deal' | 'last' }
+  | { type: 'fullGame' }
   | { type: 'sampleRound'; final: boolean }
   | { type: 'sampleInspection'; crateSize?: number; sample?: InspectionSample }
   | { type: 'reset'; capacity: TableSize }

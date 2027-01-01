@@ -53,6 +53,7 @@ export function createGame(room: RoomView, scheduleSeed?: number, deckSeed?: num
     discardHistory: new Map<number, DiscardChoices>(),
     roundEnd: undefined as PhoneView['roundEnd'],
     reviews: new Map<string, PhoneView>(),
+    supplyState: deckSeed === undefined ? undefined : deckSeed + 10000,
     gunboats: false,
     noticeSeen: new Set<string>(),
     extras: [] as Card[],
