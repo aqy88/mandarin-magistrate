@@ -1,4 +1,4 @@
-.phone-footer footer { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.phone-footer { text-align: center; }
 .phone .host-trigger {
   margin: 0;
   width: auto;

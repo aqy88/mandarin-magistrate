@@ -102,7 +102,13 @@ try {
   async function checkStarted(page) {
     await page.locator('.phone').waitFor()
     assert.equal(await page.locator('.phase h1').innerText(), 'Discard Phase')
-    assert.equal(await page.locator('.phone footer strong').innerText(), code)
+    assert.equal(await page.locator('.phone').getByText('Room ' + code, { exact: true }).count(), 0)
+    assert.equal(await page.locator('.phone-footer').count(), Number(page === host))
+    if (page === host) {
+      await page.getByRole('button', { name: 'Admin Menu' }).tap()
+      assert.equal(await page.locator('.host-options strong').innerText(), code)
+      await page.getByRole('button', { name: 'Close', exact: true }).tap()
+    }
     assert.equal(await page.locator('.goods-card').count(), 6)
     assert.equal(await page.locator('.official').count(), 1)
     assert.equal(await page.locator('select, button.remove, button.start').count(), 0)

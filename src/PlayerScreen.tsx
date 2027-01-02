@@ -199,13 +199,10 @@ export function PlayerScreen({ room, host, onTable, view, error, blocked, onDisc
         {view.scores ? 'View Final Scores' : 'Advance to next round'}
       </button>}
       </>}
-      <div className="phone-footer">
-        <footer>
-          <span>Room <strong>{room.code}</strong></span>
-          {host && <HostMenu code={room.code} blocked={blocked} end={() => onTable('end')} />}
-        </footer>
+      {(host || (onExit && !returning)) && <footer className="phone-footer">
+        {host && <HostMenu code={room.code} blocked={blocked} end={() => onTable('end')} />}
         {onExit && !returning && <button onClick={onExit}>Back to developer room</button>}
-      </div>
+      </footer>}
       <dialog ref={dialog} className={card ? 'zoom' : dialogClass}
         aria-label={detail === 'balances' ? 'Trade Ledger' : card?.name}
         aria-labelledby={titleId} onClose={() => setDetail(undefined)}

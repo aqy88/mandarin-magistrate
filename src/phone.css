@@ -159,8 +159,6 @@ main.phone {
   border-radius: 6%;
   box-shadow: 0 3px 7px #03101b99;
 }
-.phone footer { margin-top: 0; color: #ffdeb0; font-size: var(--label-size); letter-spacing: .05em; }
-.phone footer strong { letter-spacing: .12em; }
 .phone dialog {
   width: min(92vw, 390px);
   max-height: 96svh;
