@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { checkWaiting } from './report-checks.mjs'
 import { chromium, webkit } from 'playwright'
 import { io } from 'socket.io-client'
 import { createServer } from 'vite'
@@ -34,8 +35,9 @@ try {
     await values.waitFor()
     assert.deepEqual(await values.locator('img').evaluateAll(images => images.map(img => img.alt)),
       ['Tea', 'Camphor', 'Porcelain', 'Silk', 'Salt', 'Opium', 'Guns', 'Christian Literature'])
-    assert.deepEqual(await values.locator('figcaption').allTextContents(),
-      [2, 3, 3, 4, 6, 7, 8, 9].map((v, i) => 'Value ' + v + 'Penalty ' + (i < 4 ? 2 : 4)))
+    assert.equal(await values.locator('figcaption').count(), 0)
+    assert.deepEqual(await values.locator('img').evaluateAll(images => images.map(i => i.getAttribute('aria-description'))),
+      [2, 3, 3, 4, 6, 7, 8, 9].map((v, i) => 'Value ' + v + ', penalty ' + (i < 4 ? 2 : 4) + ' silver'))
     await values.locator('figure').last().scrollIntoViewIfNeeded()
     assert.ok(await values.locator('.values-grid').evaluate(el => el.scrollWidth <= el.clientWidth))
     await button('Close').tap()
@@ -449,20 +451,10 @@ try {
   await handBack.waitFor()
   await page.setViewportSize({ width: 320, height: 568 })
   await button('Confirm').tap()
-  const summary = page.locator('.report-copy')
-  await summary.waitFor()
-  assert.equal(await summary.locator('[role=status]').innerText(), '3 inspections remaining')
-  const arrivals = ['+2', '+1', '+2', '+1']
-  assert.deepEqual(await summary.locator('.net-goods b').allTextContents(), arrivals)
-  assert.deepEqual(await summary.locator('.action-details .report-line').last().locator('div > div').allTextContents(),
-    ['2 Tea', '1 Camphor', '2 Silk', '1 Contraband'])
-  assert.equal(await summary.locator('.report-you').textContent(), 'You')
-  assert.ok(await summary.evaluate(el => {
-    const box = el.getBoundingClientRect()
-    return box.left >= 0 && box.right <= innerWidth && box.bottom <= document.querySelector('.phone-footer').getBoundingClientRect().top
-  }))
+  await checkWaiting(page)
+  assert.equal(await page.locator('.declared-good b').innerText(), '×6')
+  assert.equal(await page.locator('.declared-good img').getAttribute('alt'), 'Tea')
   const inventoryImages = () => page.locator('.ledger-page img').evaluateAll(nodes => nodes.map(img => img.alt))
-  assert.deepEqual(await summary.locator('img').evaluateAll(nodes => nodes.map(n => n.alt)), ['Tea', 'Camphor', 'Silk', 'Opium'])
   assert.ok(await button('Trade Ledger').isEnabled())
   await button('Trade Ledger').tap()
   assert.equal(await page.locator('.ledger-list strong span:last-child').first().textContent(), '22 silver (goods)')
@@ -471,7 +463,7 @@ try {
   assert.deepEqual(await inventoryImages(), ['Tea', 'Camphor', 'Silk', 'Opium'])
   assert.deepEqual(await page.locator('dialog .stock-card b').allTextContents(), ['×2', '×1', '×2', '×1'])
   await button('Close').tap()
-  assert.deepEqual(await summary.locator('.net-goods b').allTextContents(), arrivals)
+  await checkWaiting(page)
   await button('Back to developer room').tap()
   await page.setViewportSize({ width: 390, height: 844 })
   await view.selectOption('4')
@@ -482,6 +474,12 @@ try {
   await button('Preview phone').tap()
   await page.locator('.inspection-mark img').evaluate(img => img.decode())
   assert.equal(await page.locator('.inspection-mark:empty').count(), 3)
+  const slip = page.locator('.manifest:has(.action-details)')
+  assert.deepEqual(await slip.locator('.net-goods b').allTextContents(), ['+2', '+1', '+2', '+1'])
+  assert.deepEqual(await slip.locator('.net-goods img').evaluateAll(imgs => imgs.map(i => i.alt)),
+    ['Tea', 'Camphor', 'Silk', 'Face-down contraband'])
+  assert.deepEqual(await slip.locator('.action-details .report-line').last().locator('div > div').allTextContents(),
+    ['2 Tea', '1 Camphor', '2 Silk', '1 Contraband'])
   assert.equal(await page.locator('.inspection-mark:has(img)').locator('..').locator('bdi').innerText(), 'Andy')
   await button('Trade Ledger').tap()
   assert.equal(await page.locator('.ledger-list strong span:last-child').first().textContent(), '15+ silver (goods)')
@@ -500,9 +498,7 @@ try {
   await button('Pass').tap()
   await button('Yes').tap()
   await button('Confirm').tap()
-  await summary.waitFor()
-  // Earlier stock belongs in the Trade Ledger, never in this round's change.
-  assert.deepEqual(await summary.locator('.net-goods b').allTextContents(), arrivals)
+  await checkWaiting(page)
   await button('Trade Ledger').tap()
   await button('Open warehouse for Andy').tap()
   await page.locator('dialog .ledger-nav').waitFor()

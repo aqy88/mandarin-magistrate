@@ -120,7 +120,10 @@ it.each(tableSizes)('delivers a mixed bribe once and releases the assigned offic
     const claim = officialView.claims!.find(c => c.playerId === pay.merchantId)!
     expect(claim.report).toEqual({ action: 'bribe', accepted: ['tea', 'tea', 'contraband'],
       payment: { silver: 3, goods: id === pay.inspectorId ? pay.goods : ['tea', 'tea', 'silk', 'contraband'] } })
-    expect(claim).not.toHaveProperty('net')
+    expect(claim.net).toEqual({ silver: -3, goods: [{ good: 'silk', count: -1 }] })
+    const received = officialView.officials.find(o => o.id === pay.inspectorId)!.net
+    expect(received).toEqual({ silver: 3, goods: [{ good: 'tea', count: 2 }, { good: 'silk', count: 1 },
+      { good: id === pay.inspectorId ? 'salt' : 'contraband', count: 1 }] })
   }
   const next = recipient.merchantIds.find(id => id !== pay.merchantId)
   expect(view(table.room.players.findIndex(p => p.id === next)).inspection).toEqual({ state: 'available' })

@@ -52,7 +52,13 @@ function verifyViews(g, r, final) {
         goods: m.seat === seat || m.inspector === seat ? m.payment : m.payment.map(masked) }
       if (m.decision === 'inspect') Object.assign(report, { confiscated: m.lost, forgiven: Math.max(0, m.remainder) })
       assert.deepEqual(row.report, report)
-      assert.equal('net' in row, !view.claims)
+      const shown = seat === m.seat ? g => g : masked
+      const delta = new Map()
+      for (const card of m.admitted.map(shown)) delta.set(card, (delta.get(card) ?? 0) + 1)
+      for (const card of (m.payment ?? []).map(shown)) delta.set(card, (delta.get(card) ?? 0) + (m.compensation ? 1 : -1))
+      assert.deepEqual(row.net, { silver: m.silver ? (m.compensation ? m.silver : -m.silver) : 0,
+        goods: [...delta].filter(([,n]) => n).map(([good, count]) => ({ good, count })) })
+      if (!view.claims) assert.deepEqual(row.discards, m.discarded)
     }
     for (const [other, w] of view.warehouses.entries()) {
       const stock = r.end[other].stock

@@ -18,7 +18,8 @@ try {
     await p.locator('.crate-return[open]').waitFor()
     assert.equal(await p.locator('.next-round').count(), 0)
     await tap('Confirm')
-    await p.getByText('All inspections complete.').waitFor()
+    await p.locator('.report-copy').waitFor()
+    assert.equal(await p.locator('.report-copy [role=status]').count(), 0)
   }
   await p.goto(server.resolvedUrls.local[0] + 'dev-room')
   await p.getByLabel('Seats', { exact: true }).selectOption('6')
@@ -39,7 +40,7 @@ try {
       const coin = el.querySelector('.net-silver .silver-coin')
       const size = parseFloat(getComputedStyle(coin).fontSize)
       el.scrollTop = el.scrollHeight
-      return start >= 7 && start <= 10 && Math.abs(coin.getBoundingClientRect().height - size) < 1 &&
+      return document.documentElement.scrollHeight <= innerHeight + 1 && start >= 7 && start <= 10 && Math.abs(coin.getBoundingClientRect().height - size) < 1 &&
         el.scrollTop > 0 && el.scrollWidth === el.clientWidth && positions().every((n, i) => n === top[i]) &&
         el.lastElementChild.getBoundingClientRect().bottom <= el.getBoundingClientRect().bottom + 1 &&
         document.querySelector('.phone-footer').getBoundingClientRect().bottom <= innerHeight

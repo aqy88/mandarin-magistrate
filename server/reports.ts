@@ -25,10 +25,10 @@ export function actionReport(record: Inspection, viewer: 'merchant' | 'inspector
 
 // Count only this round's admissions and actual transfers. A newly admitted
 // card used for a payment cancels out. Merge hidden types before counting.
-function netChange(records: Inspection[], perspective: 'self' | 'other' | 'official'): NetChange {
+export function netChange(records: Inspection[], perspective: 'self' | 'other' | 'official', showOwnTransfers = false): NetChange {
   const counts = new Map<ReportGood, number>()
   function add(card: GoodId, sign: number) {
-    const good = perspective === 'self' ? card : publicGood(card)
+    const good = perspective === 'self' || showOwnTransfers ? card : publicGood(card)
     counts.set(good, (counts.get(good) ?? 0) + sign)
   }
   let silver = 0
@@ -48,11 +48,16 @@ function netChange(records: Inspection[], perspective: 'self' | 'other' | 'offic
 export function returnedReport(game: Game, viewer: string): ReturnedReport {
   const merchants: ReturnedReport['merchants'] = []
   const { assignments } = game.schedule[game.round - 1]
+  let remaining = game.declarations.size
   for (const [id, record] of game.inspections) {
     if (record.returnedAt === undefined) continue
+    remaining--
+    // Until the last handoff only the merchant's own receipt is available.
+    if (!game.roundEnd && id !== viewer) continue
     const claim = game.declarations.get(id)!
     const owner = viewer === id
     const row = { playerId: id, count: claim.cardIds.length, good: claim.good,
+      discards: game.discardChoices.get(id)!.map(({ card }) => card.good),
       report: actionReport(record, owner ? 'merchant' : 'other'),
       net: netChange([record], owner ? 'self' : 'other') }
     if (owner) merchants.unshift(row)
@@ -62,5 +67,5 @@ export function returnedReport(game: Game, viewer: string): ReturnedReport {
     playerId: a.magistrate, role: a.role,
     net: netChange(a.merchants.map(id => game.inspections.get(id)!), 'official'),
   })) : []
-  return { state: 'returned', remaining: game.declarations.size - merchants.length, merchants, officials }
+  return { state: 'returned', remaining, merchants, officials }
 }

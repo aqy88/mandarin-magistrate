@@ -1,11 +1,11 @@
 import { useLayoutEffect, useState } from 'react'
 import { preload } from 'react-dom'
 import { CrateReveal } from './CrateReveal'
-import { image, countGoods } from './cardArt'
+import { image } from './cardArt'
 import { copiesFor, goods, type GoodId } from './goods'
 import { Stack, Stock } from './StockCards'
 import { HandCard } from './HandCard'
-import { ActionDetails } from './Reports'
+import { ActionDetails, Change, describeBatch } from './Reports'
 import type { PhoneView, PhaseRequest } from './phone'
 import type { RoomView } from './room'
 import { InspectionActions } from './InspectionActions'
@@ -18,15 +18,6 @@ type Props = {
   error?: string
   onPhase: (choice: PhaseRequest) => void
   enlarge: (good: GoodId) => void
-}
-
-function describeBatch(batch: GoodId[]) {
-  if (!batch.length) return 'Kept all'
-  const counts = countGoods(batch)
-  return goods.flatMap(({ id, name }) => {
-    const count = counts.get(id)
-    return count ? [count === 1 ? name : name + ' × ' + count] : []
-  }).join(' · ')
 }
 
 const goodName = (id: GoodId) => goods.find(g => g.id === id)!.name
@@ -42,11 +33,13 @@ export function Declaration({ room, view, blocked, error, onPhase, enlarge }: Pr
   const discarded = view.ownDiscard?.map(d => d.good) ?? []
   const name = (id: string) => room.players.find(p => p.id === id)!.name
 
-  const confirmed = !!ownDeclaration
+  const processed = inspection?.state === 'returned' ? inspection.merchants[0] : undefined
+  const claim = processed ?? (ownDeclaration && { good: ownDeclaration.good, count: ownDeclaration.cardIds.length })
+  const confirmed = !!claim
   useLayoutEffect(() => {
     // On a short phone the packing controls can be a full screen below the claim.
     if (confirmed) window.scrollTo(0, 0)
-  }, [confirmed])
+  }, [confirmed, !!processed])
 
   if (inspection?.state === 'revealed' && ownDeclaration && inspectorId) {
     return <CrateReveal cards={inspection.cards} result={inspection.result} declared={goodName(ownDeclaration.good)}
@@ -63,7 +56,7 @@ export function Declaration({ room, view, blocked, error, onPhase, enlarge }: Pr
   if (!official && waitingForDecision && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     preload(image('back'), { as: 'image' })
   }
-  if (!ownDeclaration && !official) {
+  if (!claim && !official) {
     return (
       <div className="packing">
         <div className="hand-title">
@@ -103,12 +96,14 @@ export function Declaration({ room, view, blocked, error, onPhase, enlarge }: Pr
       {ownDeclaration && waitingForDecision && <p className="crate-notice">
         Place your crate (phone) down <span>for potential inspection!</span>
       </p>}
-      {ownDeclaration && <div className="manifest personal">
+      {processed && <p role="status" className="crate-notice waiting-notice">
+        Waiting for the magistrate to process all merchants...
+      </p>}
+      {claim && <div className="manifest personal">
         <h2><bdi>{name(view.playerId)}</bdi>’s Declaration</h2>
         <div className={choice ? 'inspection-choice' : undefined}>
           <div className="declared-good">
-            <Stack good={ownDeclaration.good} label={goodName(ownDeclaration.good)}
-              count={ownDeclaration.cardIds.length} />
+            <Stack good={claim.good} label={goodName(claim.good)} count={claim.count} />
           </div>
           {choice && inspectorId && <InspectionActions
             name={name(view.playerId)} inspector={name(inspectorId)} inspection={choice} blocked={blocked}
@@ -136,10 +131,17 @@ export function Declaration({ room, view, blocked, error, onPhase, enlarge }: Pr
               </span>}
             </div>
             {claim.report && <ActionDetails report={claim.report} official />}
+            {claim.net && <Change net={claim.net} label="Merchant Net Change" />}
             {batch && <p>Discards: {describeBatch(batch.goods)}</p>}
           </div>
         )
       })}
+      {official && view.officials.map(({ id, role, net }) => net && (
+        <div className="manifest official-net" key={id}>
+          <div className="claim-line"><bdi>{name(id)}</bdi><small>{role}</small></div>
+          <Change net={net} />
+        </div>
+      ))}
     </div>
   )
 }

@@ -100,6 +100,9 @@ it.each(tableSizes)('passes every sample crate and updates all summaries at %i s
       .toHaveProperty('phone.inspection.state', 'returning')
     expect(control({ type: 'phase', request: { ...crate, type: 'return' } }))
       .toHaveProperty('phone.inspection.remaining', merchants.length - index - 1)
+    const first = phone(merchants[0]).inspection
+    if (first?.state !== 'returned') throw new Error('Missing receipt')
+    expect(first.merchants).toHaveLength(index === merchants.length - 1 ? merchants.length : 1)
     expect(sample.deck.unique).toBe(capacity === 3 ? 156 : 204)
   }
   for (const i of seats) {
@@ -112,7 +115,8 @@ it.each(tableSizes)('passes every sample crate and updates all summaries at %i s
       expect(report.merchants).toHaveLength(merchants.length)
       expect(report.officials.map(o => o.net)).toEqual(view.officials.map(() => ({ silver: 0, goods: [] })))
       for (const row of report.merchants.slice(1)) {
-        expect(JSON.stringify(row)).not.toMatch(/"(opium|salt|christian-literature|guns)"/)
+        // Discards are public at round end. Admitted contraband stays hidden.
+        expect(JSON.stringify([row.report, row.net])).not.toMatch(/"(opium|salt|christian-literature|guns)"/)
       }
     } else {
       expect(view.claims?.filter(c => c.complete)).toHaveLength(merchants.length)

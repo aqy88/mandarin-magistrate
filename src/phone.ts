@@ -32,7 +32,7 @@ export type PhoneView = {
   phase: 'Discard' | 'Declaration' | 'Inspection'
   ownDeclaration?: { cardIds: string[]; good: GoodId }
   inspection?: InspectionChoice | { state: 'bribe'; disclosure?: { version: number; open: boolean } } | DebtView | { state: 'revealed'; cards: GoodId[]; result: InspectionResult } | { state: 'returning' } | ReturnedReport
-  claims?: { playerId: string; count: number; good: GoodId; complete: boolean; report?: ActionReport }[]
+  claims?: { playerId: string; count: number; good: GoodId; complete: boolean; report?: ActionReport; net?: NetChange }[]
   ownDiscard?: { good: GoodId; slot: number }[]
   waiting: number
   redrawing: boolean
@@ -40,7 +40,7 @@ export type PhoneView = {
   hand: { id: string; good: GoodId }[]
   warehouses: WarehouseView[]
   balances: { id: string; silver: number }[]
-  officials: { id: string; role: Assignment['role'] }[]
+  officials: { id: string; role: Assignment['role']; net?: NetChange }[]
   inspectorId?: string
   merchantIds: string[]
 }
@@ -80,7 +80,7 @@ export type NetChange = { silver: number; goods: { good: ReportGood; count: numb
 export type ReturnedReport = {
   state: 'returned'
   remaining: number
-  merchants: { playerId: string; good: GoodId; count: number; report: ActionReport; net: NetChange }[]
+  merchants: { playerId: string; good: GoodId; count: number; discards: GoodId[]; report: ActionReport; net: NetChange }[]
   officials: { playerId: string; role: Assignment['role']; net: NetChange }[]
 }
 

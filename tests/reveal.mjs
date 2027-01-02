@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { finishSample } from './report-checks.mjs'
 import { chromium, webkit } from 'playwright'
 import { createServer } from 'vite'
 
@@ -151,11 +152,11 @@ try {
     const delta = id === 'honest' ? amount : -amount
     assert.equal(await page.locator('.purse strong').textContent(), (50 + delta) + ' silver')
     await tap('Confirm')
-    await page.getByText('3 inspections remaining').waitFor()
-    assert.deepEqual(await page.locator('.report-copy .net-goods b').allTextContents(),
+    const summary = await finishSample(page)
+    assert.deepEqual(await summary.locator('.net-goods b').allTextContents(),
       id === 'none' ? [] : [id === 'honest' ? '+3' : '+2'])
     await tap('Trade Ledger')
-    const line = page.locator('.net-silver')
+    const line = summary.locator('.net-silver')
     const label = id === 'honest' ? ['+6 silver'] : ['−' + amount + ' silver']
     assert.deepEqual(await line.allTextContents(), label)
     const coins = await page.locator('.ledger-list strong span:first-child').allTextContents()

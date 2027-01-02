@@ -420,7 +420,8 @@ it.each(tableSizes)('admits packed goods once and releases the inspector only on
     for (const { magistrate } of assignments) {
       expect(phoneView(game, magistrate).claims?.find(c => c.playerId === merchantId))
         .toEqual({ playerId: merchantId, good: 'tea', count: 5, complete,
-          ...(complete && { report: { action: 'pass', accepted: ['tea', 'silk', 'contraband', 'tea', 'contraband'] } }) })
+          ...(complete && { report: { action: 'pass', accepted: ['tea', 'silk', 'contraband', 'tea', 'contraband'] },
+            net: { silver: 0, goods: [{ good: 'tea', count: 2 }, { good: 'silk', count: 1 }, { good: 'contraband', count: 2 }] } }) })
     }
   }
   checkOverview(false)

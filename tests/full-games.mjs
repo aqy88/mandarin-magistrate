@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { checkWaiting } from './report-checks.mjs'
 import { chromium, webkit } from 'playwright'
 import { createServer } from 'vite'
 import { plan, label, names, catalog, legal, value } from './games/plan.mjs'
@@ -46,7 +47,7 @@ async function open(pages, url, seed) {
   await tap(host, 'Start Game')
 }
 
-async function inspect(pages, move) {
+async function inspect(pages, move, last) {
   const { seat, inspector, decision, payment, silver, compensation, due } = move
   const p = pages[seat]
   await tap(p, { pass: 'Pass', inspect: 'Take a Look-see', bribe: 'Bribe' }[decision])
@@ -77,7 +78,8 @@ async function inspect(pages, move) {
     await target(button(p.getByRole('dialog'), sum ? 'Confirm Payment' : 'No Payment'))
   }
   if (handoff) await tap(p, 'Confirm')
-  await p.locator('.report-copy').waitFor()
+  if (last) await p.locator('.report-copy').waitFor()
+  else await checkWaiting(p)
 }
 
 async function playRound(pages, r, final, previous) {
@@ -144,41 +146,48 @@ async function playRound(pages, r, final, previous) {
         'Discards: ' + counts(move.discarded), move.inspector === seat ? 'Your inspection' : '']))
     }
   })
-  for (const move of r.moves) await inspect(pages, move)
+  for (const move of r.moves) await inspect(pages, move, move === r.moves.at(-1))
   await all(async (p, seat) => {
     await heading(p, final ? 'Game Over' : 'Round Complete')
     assert.equal(await p.locator('.purse strong').textContent(), r.end[seat].coins + ' silver')
     assert.equal(await p.locator('.next-round').textContent(), final ? 'View Final Scores' : 'Advance to next round')
-    if (r.officials.some(a => a.official === seat)) {
+    const official = r.officials.some(a => a.official === seat)
+    if (official) {
       assert.equal(await p.locator('.inspection-mark img').count(), r.moves.length)
       assert.equal(await p.locator('.manifest .action-details').count(), r.moves.length)
-      assert.equal(await p.locator('.net-silver').count(), 0)
+      assert.equal(await p.locator('.official-net').count(), r.officials.length)
     } else {
-      // Verify each entry against changes to independently simulated stocks and
-      // coins. Other players' hidden goods may only appear as one card back.
-      const rows = await p.locator('.report-entry').evaluateAll(entries => entries.map(entry => ({
-        who: entry.querySelector('bdi').textContent, self: !!entry.querySelector('.report-you'),
-        coins: entry.querySelector('.net-silver').textContent,
-        cards: [...entry.querySelectorAll('.net-goods .stock-card')].map(el =>
-          [el.querySelector('img').alt, el.querySelector('b').textContent]),
-      })))
-      assert.equal(rows.length, pages.length)
-      assert.equal(rows[0].who, names[seat])
-      assert.equal(new Set(rows.map(row => row.who)).size, pages.length)
-      const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n)
-      for (const row of rows) {
-        const i = names.indexOf(row.who)
-        const start = previous?.[i] ?? { coins: 50, stock: [] }
-        assert.equal(row.self, i === seat)
-        assert.equal(row.coins, signed(r.end[i].coins - start.coins) + ' silver')
-        const mask = id => i === seat || legal(id) ? label(id) : 'Face-down contraband'
-        const visible = [...new Set(catalog.map(mask))]
-        const count = (stock, name) => stock.filter(id => mask(id) === name).length
-        assert.deepEqual(row.cards, visible.flatMap(name => {
-          const delta = count(r.end[i].stock, name) - count(start.stock, name)
-          return delta ? [[name, signed(delta)]] : []
-        }))
-      }
+      assert.equal(await p.locator('.report-copy [role=status]').count(), 0)
+      const batches = await p.locator('.report-entry:has(.action-details)').evaluateAll(nodes => nodes.map(el => [
+        el.querySelector('bdi').textContent, el.children[1].textContent, el.children[2].firstChild.textContent,
+      ]))
+      assert.deepEqual(batches.sort(), r.moves.map(m =>
+        [names[m.seat], 'Discards' + counts(m.discarded), 'Declaration']).sort())
+    }
+    // Verify each entry against changes to independently simulated stocks and
+    // coins. Other players' hidden goods may only appear as one card back.
+    const rows = await p.locator(official ? '.manifest' : '.report-entry').evaluateAll(entries => entries.map(entry => ({
+      who: entry.querySelector('bdi').textContent, self: !!entry.querySelector('.report-you'),
+      coins: entry.querySelector('.net-silver').textContent,
+      cards: [...entry.querySelectorAll('.net-goods .stock-card')].map(el =>
+        [el.querySelector('img').alt, el.querySelector('b').textContent]),
+    })))
+    assert.equal(rows.length, pages.length)
+    if (!official) assert.equal(rows[0].who, names[seat])
+    assert.equal(new Set(rows.map(row => row.who)).size, pages.length)
+    const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n)
+    for (const row of rows) {
+      const i = names.indexOf(row.who)
+      const start = previous?.[i] ?? { coins: 50, stock: [] }
+      assert.equal(row.self, !official && i === seat)
+      assert.equal(row.coins, signed(r.end[i].coins - start.coins) + ' silver')
+      const mask = id => i === seat || legal(id) ? label(id) : 'Face-down contraband'
+      const visible = [...new Set(catalog.map(mask))]
+      const count = (stock, name) => stock.filter(id => mask(id) === name).length
+      assert.deepEqual(row.cards, visible.flatMap(name => {
+        const delta = count(r.end[i].stock, name) - count(start.stock, name)
+        return delta ? [[name, signed(delta)]] : []
+      }))
     }
   })
 }

@@ -30,7 +30,6 @@ main.phone.reporting {
 }
 .report-copy .ledger-brand { font-size: 16px; }
 .report-copy #report-title { font-size: clamp(23px, 7.3vw, 29px); line-height: 1.01; margin-bottom: 3px; }
-.report-copy [role=status] { color: #90281c; font-size: 18px; }
 .report-scroll {
   border-block: 1px solid #975d3480;
   box-shadow: inset 0 3px 8px #5b321220;
@@ -48,11 +47,11 @@ main.phone.reporting {
   text-align: left;
 }
 .report-line > span { color: #814127; }
-.report-line > div { text-align: right; }
+.report-line > div { min-width: 0; text-align: right; overflow-wrap: anywhere; }
 .report-line .gain { color: #205344; }
 .report-line .loss { color: #90281c; }
 .report-line :is(.gain, .loss) { white-space: nowrap; }
-.report-entry .report-line {
+.report-line {
   line-height: 25px;
   background: repeating-linear-gradient(transparent 0 24px, #8355282b 24px 25px);
 }
@@ -84,15 +83,18 @@ main.phone.reporting {
 }
 .net-goods b.negative { background: #8b2619; }
 .manifest .action-details { border-top: 1px solid #ab744c80; margin-top: 5px; padding-top: 5px; }
-.manifest .report-line { padding: 1px 0; line-height: 1.18; }
+.manifest .net-goods { padding-bottom: 4px; }
+.manifest.official-net .claim-line { border-bottom: 1px solid #ab744c80; }
+.manifest.official-net small { margin: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .manifest .report-line { animation: write-line .32s steps(28) .25s both; }
+  /* Never retain the last stepped clipping mask on the finished text in WebKit. */
+  .manifest .action-details .report-line { animation: write-line .32s steps(28) .25s backwards; }
   .manifest .report-line:nth-child(2) { animation-delay: .57s; }
   .manifest .report-line:nth-child(3) { animation-delay: .89s; }
   .manifest .report-line:nth-child(4) { animation-delay: 1.21s; }
   .manifest .report-line:nth-child(5) { animation-delay: 1.53s; }
 }
-@keyframes write-line { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes write-line { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 .reporting .phone-footer { display: flex; gap: 8px; justify-content: center; }
 .reporting .phone-footer button { font-size: 16px; padding: 4px 10px; margin: 0; width: auto; min-height: 44px; }
 @media (max-height: 680px) {

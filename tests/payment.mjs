@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { finishSample } from './report-checks.mjs'
 import { chromium, webkit } from 'playwright'
 import { createServer } from 'vite'
 
@@ -99,15 +100,14 @@ try {
       await page.locator('.crate-return[open]').waitFor()
       await tap('Confirm')
     }
-    const summary = page.locator('.report-copy')
-    await summary.waitFor()
+    const summary = await finishSample(page)
     assert.equal(await page.locator('.crate-return').count(), 0)
     assert.equal(await summary.locator('.net-silver').textContent(), coins)
     assert.deepEqual(await summary.locator('.net-goods b').allTextContents(), changes)
     assert.deepEqual(await summary.locator('.report-line').filter({ hasText: 'Forgiven' }).locator('div').allTextContents(),
       forgiven ? [forgiven + ' silver'] : [])
     assert.equal(await summary.locator('.report-line').filter({ hasText: 'Compensation' }).count(), Number(official))
-    assert.ok(await summary.locator('.report-scroll').evaluate(el => el.scrollWidth === el.clientWidth))
+    assert.ok(await page.locator('.report-scroll').evaluate(el => el.scrollWidth === el.clientWidth))
     assert.equal(await page.locator('.purse strong').textContent(), official ? '51 silver' : '0 silver')
     await tap('Trade Ledger')
     await tap('Open warehouse for Andy')

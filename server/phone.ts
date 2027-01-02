@@ -1,7 +1,7 @@
 import { inspectorBusy, readyForReturn } from './inspection.ts'
 import { isFinalRound } from './supply.ts'
 import type { Game } from './game'
-import { actionReport, returnedReport } from './reports.ts'
+import { actionReport, netChange, returnedReport } from './reports.ts'
 import type { PhoneView } from '../src/phone'
 
 // Construct the payload explicitly. No game, replay or player object crosses the wire.
@@ -61,7 +61,10 @@ export function phoneView(game: Game, playerId: string): PhoneView {
     const complete = record?.returnedAt !== undefined
     return claim ? [{
       playerId: id, count: claim.cardIds.length, good: claim.good, complete,
-      ...(complete && { report: actionReport(record, record.inspectorId === playerId ? 'inspector' : 'other') }),
+      ...(complete && {
+        report: actionReport(record, record.inspectorId === playerId ? 'inspector' : 'other'),
+        net: netChange([record], 'other'),
+      }),
     }] : []
   }) : undefined
   // Both officials see every merchant in seat order, including Keep All.
@@ -98,7 +101,14 @@ export function phoneView(game: Game, playerId: string): PhoneView {
       ...(!game.scores && id === playerId && inspection?.state !== 'returning' && { ownHidden: warehouse.faceDown.map(card => card.good) }),
     })),
     balances: game.players.map(({ id, silver }) => ({ id, silver })),
-    officials: assignments.map(({ magistrate, role }) => ({ id: magistrate, role })),
+    officials: assignments.map(({ magistrate, role, merchants }) => {
+      const completed = official ? merchants.flatMap(id => {
+        const record = game.inspections.get(id)
+        return record?.returnedAt !== undefined ? [record] : []
+      }) : []
+      return { id: magistrate, role,
+        ...(completed.length && { net: netChange(completed, 'official', magistrate === playerId) }) }
+    }),
     inspectorId,
     merchantIds: official?.merchants.slice() ?? [],
   }

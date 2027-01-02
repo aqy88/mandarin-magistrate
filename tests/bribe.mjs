@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { checkWaiting } from './report-checks.mjs'
 import { chromium, webkit } from 'playwright'
 import { createServer } from 'vite'
 
@@ -102,11 +103,8 @@ try {
   await check(17)
   await tap('Pay Bribe')
   await confirmation.getByRole('button', { name: 'Confirm Payment' }).tap()
-  await page.getByText('3 inspections remaining').waitFor()
+  await checkWaiting(page)
   assert.equal(await page.locator('.crate-return').count(), 0)
-  assert.equal(await page.locator('.net-silver').textContent(), '−3 silver')
-  assert.equal(await page.locator('.net-goods img').getAttribute('alt'), 'Silk')
-  assert.equal(await page.locator('.net-goods b').textContent(), '−1')
   assert.equal(await page.locator('.purse strong').textContent(), '47 silver')
   await tap('Trade Ledger')
   await tap('Open warehouse for Sam')
@@ -121,11 +119,26 @@ try {
   assert.equal(await page.locator('.purse strong').textContent(), '53 silver')
   const bribe = page.locator('.action-details .report-line').filter({ hasText: 'Paid Bribe' })
   assert.equal(await bribe.locator('div').textContent(), '+3 silver · 2 Tea · 1 Silk · 1 Salt')
-  assert.equal(await page.locator('.net-silver').count(), 0)
+  const merchant = page.locator('.manifest:has(.action-details)')
+  assert.equal(await merchant.locator('.net-silver').textContent(), '−3 silver')
+  assert.equal(await merchant.locator('.net-goods img').getAttribute('alt'), 'Silk')
+  assert.equal(await merchant.locator('.net-goods b').textContent(), '−1')
+  assert.equal(await page.locator('.official-net .net-silver').textContent(), '+3 silver')
   assert.equal(await page.locator('.inspection-mark img').evaluate(el => getComputedStyle(el).animationName), 'approve-crate')
   const lines = await page.locator('.action-details .report-line').evaluateAll(nodes =>
     nodes.map(el => parseFloat(getComputedStyle(el).animationDelay)))
   assert.ok(lines.length === 3 && lines.every((delay, i) => !i || delay > lines[i-1]))
+  // A forwards-filled stepped clip can hide the last characters on WebKit.
+  await merchant.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished)))
+  for (const width of [320, 390, 500]) {
+    await page.setViewportSize({ width, height: 844 })
+    assert.ok(await merchant.locator('.report-line').evaluateAll(rows => rows.every(row => {
+      const style = getComputedStyle(row)
+      return style.clipPath === 'none' && style.backgroundImage.includes('linear-gradient') &&
+        row.scrollWidth <= row.clientWidth && row.lastElementChild.scrollWidth <= row.lastElementChild.clientWidth
+    })))
+    assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1))
+  }
   assert.equal(await page.locator('.inspection-mark img').count(), 1)
   await tap('Trade Ledger')
   await tap('Open warehouse for Sam')
@@ -158,8 +171,7 @@ try {
   await check(0)
   await tap('No Payment')
   await page.getByRole('dialog').getByRole('button', { name: 'No Payment' }).tap()
-  await page.getByText('3 inspections remaining').waitFor()
-  assert.deepEqual(await page.locator('.net-goods b').allTextContents(), ['+2', '+1'])
+  await checkWaiting(page)
   assert.equal(await page.locator('.purse strong').textContent(), '50 silver')
   await tap('Back to developer room')
   await page.getByLabel('View as').selectOption('3')
@@ -172,6 +184,7 @@ try {
   assert.equal(await page.locator('dialog img[alt=Salt]').count(), 0)
   assert.equal(await page.locator('dialog .stock-card').count(), 3)
   assert.equal(await bribe.locator('div').textContent(), 'None')
+  assert.deepEqual(await merchant.locator('.net-goods b').allTextContents(), ['+2', '+1'])
   console.log('Passed: handoff, 17-silver payment, voluntary disclosure, ledger privacy and explicit No Payment.')
 } finally {
   await browser?.close()

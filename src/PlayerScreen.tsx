@@ -43,7 +43,7 @@ export function PlayerScreen({ room, host, waitingForHost, onTable, view, error,
   const official = view.merchantIds.length > 0
   const { inspection, inspectorId, warehouseInspection } = view
   const debt = inspection?.state === 'payment' ? inspection : undefined
-  const returned = inspection?.state === 'returned'
+  const returned = inspection?.state === 'returned' && !!view.roundEnd
   const returning = inspection?.state === 'returning'
   const revealed = inspection?.state === 'revealed'
   const bribe = inspection?.state === 'bribe'

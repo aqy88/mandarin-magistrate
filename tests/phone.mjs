@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { checkWaiting } from './report-checks.mjs'
 import { chromium, webkit } from 'playwright'
 import { createServer } from 'vite'
 
@@ -434,17 +435,9 @@ try {
   await fourth.locator('.inspection-busy').waitFor()
   for (const p of inspectorsAtTable) assert.equal(await p.locator('.inspection-mark:empty').count(), 4)
   await choose(independent, 'Confirm')
-  await independent.getByText('3 inspections remaining').waitFor()
-  assert.ok(await independent.locator('.ledger-trigger').isEnabled())
-  assert.equal(await independent.locator('.net-silver').textContent(), '0 silver')
-  const stock = independent.locator('.net-goods .stock-card')
-  assert.equal(await stock.locator('b').innerText(), '+1')
-  const actual = await stock.locator('img').getAttribute('alt')
+  await checkWaiting(independent)
   await independent.reload()
-  await independent.getByText('3 inspections remaining').waitFor()
-  assert.equal(await stock.locator('b').innerText(), '+1')
-  assert.equal(await stock.locator('img').getAttribute('alt'), actual)
-  assert.equal(await independent.locator('.report-entry').count(), 1)
+  await checkWaiting(independent)
   await choose(fourth, 'Bribe')
   await choose(fourth, 'Yes')
   for (let visit = 0; visit < 2; visit++) {
@@ -509,32 +502,28 @@ try {
   assert.equal(await sibling.locator('.inspection-actions button:disabled').count(), 3)
   assert.equal(await assigned.locator('.inspection-mark img').count(), 1)
   await choose(inspected, 'Confirm')
-  await inspected.getByText('2 inspections remaining').waitFor()
+  await checkWaiting(inspected)
   await sibling.locator('.inspection-actions button:enabled').first().waitFor()
   for (const p of inspectorsAtTable) assert.equal(await p.locator('.inspection-mark img').count(), 2)
   for (const p of inspectorsAtTable) {
     const outcome = p.locator('.action-details').filter({ hasText: 'Inspected' })
     await outcome.waitFor()
     assert.equal(await outcome.locator('.gain,.loss').textContent(), (honest ? '−' : '+') + Math.abs(delta) + ' silver')
-    assert.equal(await p.locator('.net-silver').count(), 0)
+    assert.equal(await p.locator('.manifest:has(.action-details) .net-silver').count(), 2)
   }
-  const own = inspected.locator('.report-entry').first()
   const line = honest ? '+2 silver' : '−' + Math.abs(delta) + ' silver'
-  assert.equal(await own.locator('.net-silver').textContent(), line)
   await inspected.reload()
-  await inspected.getByText('2 inspections remaining').waitFor()
-  assert.equal(await own.locator('.net-silver').textContent(), line)
+  await checkWaiting(inspected)
   await checkCoins()
   await choose(fourth, 'Pay Bribe')
   await choose(fourth, 'Confirm Payment')
-  await fourth.getByText('1 inspection remaining').waitFor()
+  await checkWaiting(fourth)
   await fourth.reload()
-  await fourth.getByText('1 inspection remaining').waitFor()
+  await checkWaiting(fourth)
   const paidOfficial = inspectorsAtTable.find(p => p !== assigned)
   assert.equal(await paidOfficial.locator('.report-line').filter({ hasText: 'Paid Bribe' }).locator('.gain').textContent(), '+3 silver')
   assert.equal(await fourth.locator('.purse strong').textContent(), '47 silver')
   assert.equal(await paidOfficial.locator('.purse strong').textContent(), '53 silver')
-  assert.equal(await fourth.locator('.report-entry').first().locator('.net-goods b').textContent(), '+1')
   assert.equal(await fourth.locator('.bribe-form, .crate-return').count(), 0)
   for (const p of inspectorsAtTable) assert.equal(await p.locator('.inspection-mark img').count(), 3)
   await choose(sibling, 'Pass')
@@ -542,7 +531,7 @@ try {
   await sibling.locator('.crate-return[open]').waitFor()
   for (const p of pages) assert.equal(await p.locator('.round').textContent(), 'Round 1 / 9')
   // Passing the last crate must not displace cards on other phones.
-  const watched = [independent, recipient]
+  const watched = inspectorsAtTable
   for (const p of watched) await p.setViewportSize({ width: 490, height: 1053 })
   const positions = () => Promise.all(watched.map(p =>
     p.locator('.report-copy, .manifest').first().evaluate(el => el.getBoundingClientRect().top + scrollY)))
@@ -557,6 +546,16 @@ try {
     assert.equal(await p.locator('.action-details').count(), 4)
     assert.equal(await p.locator('.net-silver').count(), 6)
   }
+  for (const p of inspectorsAtTable) {
+    assert.equal(await p.locator('.net-silver').count(), 6)
+    assert.equal(await p.locator('.official-net').count(), 2)
+  }
+  assert.equal(await inspected.locator('.report-entry').first().locator('.net-silver').textContent(), line)
+  assert.equal(await fourth.locator('.report-entry').first().locator('.net-goods b').textContent(), '+1')
+  const own = independent.locator('.report-entry').first()
+  assert.equal(await own.locator('.net-silver').textContent(), '0 silver')
+  assert.equal(await own.locator('.net-goods b').textContent(), '+1')
+  assert.equal(await own.locator('.net-goods img').getAttribute('alt'), after[pages.indexOf(independent)][0])
   const snapshot = await fourth.locator('.report-scroll').textContent()
   const balances = await Promise.all(pages.map(p => p.locator('.purse strong').textContent()))
   await Promise.all(pages.map(watchDeal))

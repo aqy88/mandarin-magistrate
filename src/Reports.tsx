@@ -1,7 +1,7 @@
 import { Silver } from './Silver'
 import { useLayoutEffect, type ReactNode } from 'react'
-import { image } from './cardArt'
-import { goods } from './goods'
+import { image, countGoods } from './cardArt'
+import { goods, type GoodId } from './goods'
 import type { ActionReport, NetChange, ReportGood, ReturnedReport } from './phone'
 import './reports.css'
 
@@ -14,6 +14,15 @@ function groups<T extends { id: ReportGood; name: string }>(cards: ReportGood[],
     const count = cards.filter(g => g === item.id).length
     return count ? [{ ...item, count, label: count + ' ' + item.name }] : []
   })
+}
+
+export function describeBatch(batch: GoodId[]) {
+  if (!batch.length) return 'Kept all'
+  const counts = countGoods(batch)
+  return goods.flatMap(({ id, name }) => {
+    const count = counts.get(id)
+    return count ? [count === 1 ? name : name + ' × ' + count] : []
+  }).join(' · ')
 }
 
 function Line({ label, children }: { label: string; children: ReactNode }) {
@@ -49,9 +58,9 @@ export function ActionDetails({ report, official = false }: { report: ActionRepo
   </div>
 }
 
-function Change({ net }: { net: NetChange }) {
+export function Change({ net, label = 'Net Change' }: { net: NetChange; label?: string }) {
   return <>
-    <Line label="Net Change"><span className="net-silver"><SignedSilver amount={net.silver} /></span></Line>
+    <Line label={label}><span className="net-silver"><SignedSilver amount={net.silver} /></span></Line>
     {!!net.goods.length && <div className="net-goods">
       {catalog.map(({ id, name }) => {
         const count = net.goods.find(g => g.good === id)?.count
@@ -72,9 +81,10 @@ export function ReportCopy({ summary, name }: { summary: ReturnedReport; name: (
       <div className="ledger-brand">Canton <i aria-hidden="true">◆</i> Customs</div>
       <h2 id="report-title">Copy of the<br />Magistrate’s Report</h2>
       <div className="report-scroll" role="region" aria-label="Round reports" tabIndex={0}>
-        {summary.merchants.map(({ playerId, count, good, report, net }, index) =>
+        {summary.merchants.map(({ playerId, count, good, discards, report, net }, index) =>
           <div className="report-entry" key={playerId}>
             <Line label="Merchant"><bdi>{name(playerId)}</bdi>{index === 0 && <span className="report-you">You</span>}</Line>
+            <Line label="Discards">{describeBatch(discards)}</Line>
             <Line label="Declaration">{count} {goods.find(g => g.id === good)!.name}</Line>
             <ActionDetails report={report} />
             <Change net={net} />
@@ -85,8 +95,6 @@ export function ReportCopy({ summary, name }: { summary: ReturnedReport; name: (
             <Change net={net} />
           </div>)}
       </div>
-      <p role="status">{summary.remaining === 0 ? 'All inspections complete.'
-        : summary.remaining === 1 ? '1 inspection remaining' : summary.remaining + ' inspections remaining'}</p>
     </article>
   )
 }
