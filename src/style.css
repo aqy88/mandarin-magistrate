@@ -345,3 +345,14 @@ button.switch, button.switch:enabled:hover {
 }
 .room-invite label { display: block; margin-top: 8px; font-size: var(--label-size); }
 .room-invite input { width: 100%; min-height: 44px; padding: 6px; background: #fff7df; color: #402316; }
+
+dialog.lobby-confirm {
+  padding: 0;
+  color: #402316;
+  text-align: center;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+.lobby-confirm::backdrop { background: #011120d9; }
+.lobby-confirm p { margin: 0 0 4px; }
+.lobby-confirm button { margin: 0; }

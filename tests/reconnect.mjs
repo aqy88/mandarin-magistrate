@@ -65,11 +65,11 @@ try {
   await guest.getByText('2/3 seats filled').waitFor()
   assert.equal(await guest.locator('.cancel-lobby').count(), 0)
   assert.ok(await host.locator('.start + .cancel-lobby').isEnabled())
-  host.once('dialog', prompt => prompt.dismiss())
   await cancel.tap()
+  await host.getByRole('dialog').getByRole('button', { name: 'Back' }).tap()
   assert.equal(await host.locator('.room strong').innerText(), code)
-  host.once('dialog', prompt => prompt.accept())
   await cancel.tap()
+  await host.getByRole('dialog').getByRole('button', { name: 'Cancel Lobby' }).tap()
   for (const page of [host, guest]) {
     await page.getByText('Create room', { exact: true }).waitFor()
     await page.reload()

@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react'
 import { RoomInvite } from './RoomInvite'
 import { startBlocker, type RoomView, type SeatChange } from './room'
 import { isTableSize, tableSizes } from './tableSize'
@@ -26,7 +27,36 @@ function guardStartTap(x: number, y: number) {
   window.setTimeout(() => window.removeEventListener('click', guard, true), 400)
 }
 
+type LobbyAction = { type: 'cancel' } | { type: 'remove'; playerId: string }
+
+function LobbyConfirmation({ playerName, pending, confirm, back }: {
+  playerName?: string
+  pending: boolean
+  confirm: () => void
+  back: () => void
+}) {
+  const panel = useRef<HTMLDialogElement>(null)
+  const safeButton = useRef<HTMLButtonElement>(null)
+  useLayoutEffect(() => {
+    panel.current?.showModal()
+    safeButton.current?.focus()
+  }, [])
+
+  return <dialog ref={panel} className="lobby-confirm" aria-labelledby="lobby-question"
+    onCancel={event => { event.preventDefault(); back() }}>
+    <div className="ledger">
+      <p id="lobby-question">{playerName
+        ? <>Remove <bdi>{playerName}</bdi> from this lobby?</>
+        : 'Cancel this lobby? Everyone will return to the main menu and the room code will stop working.'}</p>
+      <button disabled={pending} onClick={confirm}>{playerName ? 'Remove Player' : 'Cancel Lobby'}</button>
+      <button ref={safeButton} onClick={back}>Back</button>
+    </div>
+  </dialog>
+}
+
 export function Roster({ room, isHost, pending, error, onChange, onStart, onCancel, onLeave }: Props) {
+  const [action, setAction] = useState<LobbyAction>()
+  const target = action?.type === 'remove' ? room.players.find(p => p.id === action.playerId) : undefined
   const canManage = isHost && !room.gameId
   const blocker = startBlocker(room)
   return (
@@ -69,11 +99,7 @@ export function Roster({ room, isHost, pending, error, onChange, onStart, onCanc
               {player.name === room.hostName ? <span>Host</span> : canManage && onChange && (
                 <button className="remove" disabled={pending}
                   aria-label={`Remove ${player.name}`}
-                  onClick={() => {
-                    if (window.confirm(`Remove ${player.name} from this room?`)) {
-                      onChange({ type: 'remove', playerId: player.id })
-                    }
-                  }}>
+                  aria-haspopup="dialog" onClick={() => setAction({ type: 'remove', playerId: player.id })}>
                   Remove
                 </button>
               )}
@@ -91,16 +117,21 @@ export function Roster({ room, isHost, pending, error, onChange, onStart, onCanc
         </button>
       )}
       {canManage && onCancel && (
-        <button className="cancel-lobby" disabled={pending} onClick={() => {
-          if (window.confirm('Cancel this lobby? Everyone will return to the main menu and the room code will stop working.')) {
-            onCancel()
-          }
-        }}>
+        <button className="cancel-lobby" disabled={pending} aria-haspopup="dialog"
+          onClick={() => setAction({ type: 'cancel' })}>
           Cancel Lobby
         </button>
       )}
       {!isHost && !room.gameId && onLeave && (
         <button className="leave-lobby" disabled={pending} onClick={onLeave}>Leave Lobby</button>
+      )}
+      {canManage && action && (action.type === 'cancel' || target) && (
+        <LobbyConfirmation playerName={target?.name} pending={pending} back={() => setAction(undefined)}
+          confirm={() => {
+            setAction(undefined)
+            if (action.type === 'cancel') onCancel?.()
+            else onChange?.(action)
+          }} />
       )}
       {room.gameId && <p className="started" role="status">Game started</p>}
     </div>
