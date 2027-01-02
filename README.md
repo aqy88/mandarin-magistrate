@@ -6,6 +6,12 @@
 
 [Set up Render and check phone reconnection](docs/M27-render.md). Hosting still uses the in-person rules and phone handoff.
 
+### Invite friends
+
+Create a room at the public game address. While seats remain, the host can tap **Share Invite** under the room code and choose Messages or another app. Browsers without native sharing show **Copy Invite Link**. If clipboard access is unavailable, select and copy the displayed URL. On a local network, host from the Mac's Network URL so guests can reach it from their phones.
+
+The link fills in the room code. Each guest enters their own name and taps **Join room**. Opening the link alone reserves no seat. Manual word codes still work. The URL contains a room word and a public lobby identifier. It carries no name or seat credentials. A cancelled lobby's link expires even if the word is reused. A rematch has a fresh link.
+
 ## Run the production server on a Mac
 
 Use Node.js 24 (tested on 24.24.0). With nvm, run `nvm install` from this directory to use the version in `.nvmrc`. Then run

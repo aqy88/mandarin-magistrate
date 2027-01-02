@@ -1,4 +1,4 @@
-import { randomInt, randomUUID } from 'node:crypto'
+import { randomBytes, randomInt, randomUUID } from 'node:crypto'
 import { isTableSize, type TableSize } from '../src/tableSize.ts'
 import { limitName, nameLimit, nameKey, startBlocker } from '../src/room.ts'
 import { createGame, type Game } from './game.ts'
@@ -41,8 +41,10 @@ export function createRoomStore(nextCode?: () => string, nextPlayerId: () => str
     const code = availableCode()
     if (!code) return { error: 'All room codes are in use. Try again later.' }
 
-    const room = {
+    const room: RoomView = {
       code,
+      // Only four-letter rooms accept invitations. Developer seats stay local.
+      ...(/^[A-Z]{4}$/.test(code) && { inviteId: randomBytes(6).toString('hex') }),
       hostName,
       capacity: request.capacity,
       players: [{ id: nextPlayerId(), connected: true, name: hostName }],
@@ -59,6 +61,9 @@ export function createRoomStore(nextCode?: () => string, nextPlayerId: () => str
       return { error: 'Enter a room code.' }
     }
     const room = rooms.get(request.code.trim().toUpperCase())
+    if ('inviteId' in request && request.inviteId !== undefined && (!room || request.inviteId !== room.inviteId)) {
+      return { error: 'This invite has expired. Ask the host for a new link.' }
+    }
     if (!room) return { error: 'Room not found. Check the code.' }
     if (room.gameId) return { error: 'This game has already started.' }
     if (!('name' in request) || typeof request.name !== 'string' || !request.name.trim()) {

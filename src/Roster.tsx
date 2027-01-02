@@ -1,3 +1,4 @@
+import { RoomInvite } from './RoomInvite'
 import { startBlocker, type RoomView, type SeatChange } from './room'
 import { isTableSize, tableSizes } from './tableSize'
 
@@ -34,6 +35,8 @@ export function Roster({ room, isHost, pending, error, onChange, onStart, onCanc
         <h2>Room code</h2>
         <strong>{room.code}</strong>
       </div>
+      {canManage && room.inviteId && room.occupied < room.capacity &&
+        <RoomInvite key={room.inviteId} code={room.code} inviteId={room.inviteId} />}
       <div className="seat-summary">
         <p role="status">{room.occupied}/{room.capacity} seats filled</p>
         {canManage && onChange && (

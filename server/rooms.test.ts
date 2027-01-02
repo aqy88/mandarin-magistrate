@@ -120,3 +120,18 @@ it('cannot promote a guest if the host declined or cancelled a rematch', () => {
   room.rematch = 'declined'
   expect(store.rematch(room, room.players[1])).toHaveProperty('error')
 })
+
+it('expires links even when another lobby reuses the word', () => {
+  const rooms = createRoomStore(() => 'TEAS')
+  const original = rooms.create(request)
+  if ('error' in original) throw new Error(original.error)
+  const invite = { code: 'TEAS', inviteId: original.room.inviteId, name: 'Lin' }
+  expect(rooms.join(invite)).toHaveProperty('room')
+  rooms.close(original.room)
+  expect(rooms.join(invite)).toHaveProperty('error', expect.stringContaining('expired'))
+  const replacement = rooms.create(request)
+  if ('error' in replacement) throw new Error(replacement.error)
+  expect(rooms.join(invite)).toHaveProperty('error', expect.stringContaining('expired'))
+  expect(replacement.room.occupied).toBe(1)
+  expect(rooms.join({ code: 'TEAS', name: 'Lin' })).toHaveProperty('room')
+})

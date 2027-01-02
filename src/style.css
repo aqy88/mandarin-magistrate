@@ -335,3 +335,13 @@ button.switch, button.switch:enabled:hover {
   text-shadow: 0 1px 3px #061929;
   font-size: 17px;
 }
+
+.room-invite button {
+  width: auto;
+  min-height: 44px;
+  margin: 5px 0 0;
+  padding: 6px 20px;
+  font-size: 19px;
+}
+.room-invite label { display: block; margin-top: 8px; font-size: var(--label-size); }
+.room-invite input { width: 100%; min-height: 44px; padding: 6px; background: #fff7df; color: #402316; }

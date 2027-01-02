@@ -7,6 +7,7 @@ import '@fontsource/cormorant-garamond/latin-700.css'
 import { useLobby } from './useLobby'
 import { playtestSeeds } from './playtest'
 import { limitName } from './room'
+import { clearInvite, readInvite } from './RoomInvite'
 import { Roster } from './Roster'
 import './style.css'
 
@@ -14,11 +15,17 @@ function LobbyScreen() {
   const [players, setPlayers] = useState<TableSize>(3)
 
   const [name, setName] = useState('')
-  const [joining, setJoining] = useState(false)
-  const [code, setCode] = useState('')
+  const [invite, setInvite] = useState(readInvite)
+  const [joining, setJoining] = useState(invite !== undefined)
+  const [code, setCode] = useState(invite?.code ?? '')
+  function dismissInvite() {
+    clearInvite()
+    setInvite(undefined)
+  }
   const { room, phone, waitingForHost, tableAction, isHost, ready, pending, error, setError, enterRoom, manageSeats, startGame, cancelLobby, leaveLobby, discard, redrawLanded, playPhase } = useLobby()
   useEffect(() => {
     if (room) {
+      dismissInvite()
       setJoining(false)
       setCode('')
     }
@@ -43,15 +50,20 @@ function LobbyScreen() {
         ) : (
           <form onSubmit={event => {
             event.preventDefault()
-            if (name.trim()) enterRoom(name, players, joining ? code : undefined)
+            if (name.trim()) enterRoom(name, players, joining ? code : undefined, invite?.inviteId)
           }}>
             {joining ? (
               <>
                 <h2>Join a room</h2>
+                {invite === null && <p role="alert">Invalid invite. Enter the four-letter room code.</p>}
                 <label htmlFor="code">Room Code</label>
                 <input id="code" placeholder="Four-letter word" maxLength={4} autoCorrect="off" spellCheck={false} autoComplete="off"
                   required value={code} disabled={disabled} autoCapitalize="characters"
-                  onChange={event => setCode(event.target.value.trim().toUpperCase())} />
+                  onChange={event => {
+                    dismissInvite()
+                    setError('')
+                    setCode(event.target.value.trim().toUpperCase())
+                  }} />
               </>
             ) : (
               <fieldset disabled={disabled}>
@@ -84,7 +96,7 @@ function LobbyScreen() {
               {joining ? (pending ? 'Joining…' : 'Join room') : (pending ? 'Creating…' : 'Create room')}
             </button>
             <button type="button" className="switch" disabled={disabled}
-              onClick={() => { setJoining(!joining); setError('') }}>
+              onClick={() => { dismissInvite(); setJoining(!joining); setError('') }}>
               {joining ? 'Create a room instead' : 'Join with a room code'}
             </button>
           </form>

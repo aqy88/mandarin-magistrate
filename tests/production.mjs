@@ -1,3 +1,4 @@
+import { checkInvites } from './invites.mjs'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
@@ -188,6 +189,7 @@ try {
   await checkSockets(url)
   browser = process.argv.includes('--webkit') ? await webkit.launch()
     : await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+  await checkInvites(browser, url)
   for (const size of [3, 6]) await play(browser, url, size)
 } finally {
   server.kill('SIGTERM')

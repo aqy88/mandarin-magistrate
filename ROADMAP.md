@@ -11,9 +11,9 @@ One Node process serves the built app and the existing Socket.IO room server. Ga
 | M26a | Add a production entry point, a start command and a tested Node runtime. Serve only the client build, attach the existing room server once and expose a health check. | A clean build starts on the configured port without Vite running. The health check, page, artwork and Socket.IO handshake work. Server source, developer rooms and test fixtures are unavailable. | Medium |
 | M26b | Exercise the production process in the browser test suite. Keep existing development tests. | Three and six clients start games. Check private hands, a discard, a declaration, an inspection, a reconnect and host cancellation. A missing asset returns 404. | High |
 
-## Next milestone · M27 and the path to recovery
+## Cloud hosting, invitations and recovery
 
-[Render setup and acceptance checks](docs/M27-render.md) are ready on `feature/hosted-server`. M27 stays open until a live deployment passes the network and cold-start checks.
+[Render setup and acceptance checks](docs/M27-render.md) are ready on `feature/hosted-server`. M27 is live on Render. Cross-network play and cold-start verification remain open. M28 is implemented on the feature branch. Verify the iPhone share sheet after deploying it. M29 is next.
 
 | ID | Scope | Acceptance check | Astra |
 | --- | --- | --- | --- |

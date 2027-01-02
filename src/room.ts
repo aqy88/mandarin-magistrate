@@ -2,13 +2,14 @@ import type { WarehouseRequest, NoticeRequest, BribeRequest, DeclarationRequest,
 import type { TableSize } from './tableSize'
 
 export type RoomRequest = { hostName: string; capacity: TableSize }
-export type JoinRequest = { code: string; name: string; token?: string }
+export type JoinRequest = { code: string; name: string; token?: string; inviteId?: string }
 export type Player = { id: string; name: string; connected: boolean }
 export type SeatChange =
   | { type: 'resize'; capacity: TableSize }
   | { type: 'remove'; playerId: string }
 export type RoomView = RoomRequest & {
   code: string
+  inviteId?: string
   occupied: number
   players: Player[]
   readonly gameId?: string

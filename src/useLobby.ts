@@ -116,11 +116,11 @@ export function useLobby() {
     }
   }
 
-  function enterRoom(name: string, capacity: TableSize, code?: string) {
+  function enterRoom(name: string, capacity: TableSize, code?: string, inviteId?: string) {
     return submit(async () => {
       const result = code === undefined
         ? await socket.timeout(timeout).emitWithAck('createRoom', { hostName: name, capacity })
-        : await socket.timeout(timeout).emitWithAck('joinRoom', { name, code, token: savedToken(code, name) })
+        : await socket.timeout(timeout).emitWithAck('joinRoom', { name, code, inviteId, token: savedToken(code, name) })
       accept(result)
     })
   }

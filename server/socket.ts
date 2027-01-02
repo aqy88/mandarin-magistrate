@@ -80,7 +80,8 @@ export function attachRoomServer(server: HttpServer | Http2SecureServer, rooms =
       if (socket.data.seat) return reply(bind(socket.data.seat))
       // A fresh tab can recover a closed tab's seat, but never displace a live one.
       const saved = request?.token && seats.find(request.token)
-      if (saved && !saved.socketId && typeof request.code === 'string' &&
+      if (saved && !saved.socketId && (request.inviteId === undefined || request.inviteId === saved.room.inviteId) &&
+          typeof request.code === 'string' &&
           typeof request.name === 'string' && request.code.trim().toUpperCase() === saved.room.code &&
           nameKey(request.name) === nameKey(saved.player.name)) {
         return reply(bind(saved))
