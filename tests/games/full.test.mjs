@@ -18,12 +18,17 @@ const id = i => names[i]
 const changed = result => assert.deepEqual(result, { changed: true })
 const repeated = result => assert.deepEqual(result, { changed: false })
 
-function open(size, seeds) {
+function table(size, seeds) {
   let index = 0
   const store = createRoomStore(() => 'ABCDEF', () => id(index++), seeds)
   const { room } = store.create({ hostName: names[0], capacity: size })
   for (const name of names.slice(1, size)) store.join({ code: room.code, name })
   assert.ok(store.start(room).room)
+  return { store, room }
+}
+
+function open(size, seeds) {
+  const { store, room } = table(size, seeds)
   return store.gameFor(room)
 }
 
@@ -72,7 +77,7 @@ function verifyViews(g, r, final) {
   verifyGame(g)
 }
 
-function play(g, expected, reverse) {
+function play(g, expected, reverse, checkpoint = game => game) {
   for (const r of expected.rounds) {
     const base = { gameId: g.id, round: r.round }
     const final = r === expected.rounds.at(-1)
@@ -81,6 +86,7 @@ function play(g, expected, reverse) {
       for (const p of g.players.toReversed()) {
         assert.equal(phoneView(g, p.id).round, prev.round)
         changed(advanceRound(g, p.id, prev))
+        g = checkpoint(g)
         repeated(advanceRound(g, p.id, prev))
       }
     }
@@ -96,16 +102,23 @@ function play(g, expected, reverse) {
     }
     if (final) for (const p of g.players) {
       assert.ok(phoneView(g, p.id).gunboatNotice)
-      changed(acknowledgeNotice(g, p.id, { gameId: g.id, type: 'notice' }))
+      const notice = { gameId: g.id, type: 'notice' }
+      changed(acknowledgeNotice(g, p.id, notice))
+      g = checkpoint(g)
+      repeated(acknowledgeNotice(g, p.id, notice))
       assert.ok(!phoneView(g, p.id).gunboatNotice)
     }
     for (const m of queue) {
       const p = g.players[m.seat]
       const discard = { ...base, cardIds: m.discard.map(i => p.hand[i].id) }
       changed(confirmDiscard(g, p.id, discard))
+      g = checkpoint(g)
       repeated(confirmDiscard(g, p.id, discard))
     }
-    for (const m of queue) redrawLanded(g, id(m.seat), base)
+    for (const m of queue) {
+      redrawLanded(g, id(m.seat), base)
+      g = checkpoint(g)
+    }
     assert.equal(g.phase, 'Declaration')
     assert.deepEqual(g.players.map(p => p.hand.map(face)), r.after)
     for (const m of queue) {
@@ -113,6 +126,7 @@ function play(g, expected, reverse) {
       assert.equal(phoneView(g, id(m.inspector)).claims, undefined)
       const claim = { ...base, type: 'declare', good: m.good, cardIds: m.slots.map(i => p.hand[i].id) }
       changed(advanceDeclarations(g, p.id, claim))
+      g = checkpoint(g)
       repeated(advanceDeclarations(g, p.id, claim))
     }
     assert.equal(g.phase, 'Inspection')
@@ -128,12 +142,14 @@ function play(g, expected, reverse) {
       assert.equal(g.roundEnd, undefined)
       assert.equal(phoneView(g, merchant).inspection.state, 'available')
       changed(decideInspection(g, merchant, decide))
+      g = checkpoint(g)
       repeated(decideInspection(g, merchant, decide))
       assert.ok(advanceRound(g, merchant, base).error)
       if (m.decision === 'bribe') {
         const bribe = { ...crate, type: 'bribe', goods: m.payment,
           noPayment: !m.silver && !m.payment.length, amount: m.silver ? String(m.silver) : '' }
         changed(settleBribe(g, merchant, bribe))
+        g = checkpoint(g)
         repeated(settleBribe(g, merchant, bribe))
       } else {
         if (m.decision === 'inspect') {
@@ -142,17 +158,20 @@ function play(g, expected, reverse) {
           })
           const settle = { ...crate, type: 'settle' }
           changed(settleInspection(g, merchant, settle))
+          g = checkpoint(g)
           repeated(settleInspection(g, merchant, settle))
           if (m.silver < m.due) {
             const payer = m.compensation ? id(m.inspector) : merchant
             const pay = { ...crate, type: 'pay', goods: m.payment }
             changed(confirmPayment(g, payer, pay))
+            g = checkpoint(g)
             repeated(confirmPayment(g, payer, pay))
             if (!m.compensation) continue
           }
         }
         const back = { ...crate, type: 'return' }
         changed(confirmReturn(g, merchant, back))
+        g = checkpoint(g)
         repeated(confirmReturn(g, merchant, back))
       }
       verifyGame(g)
@@ -166,6 +185,34 @@ function play(g, expected, reverse) {
     assert.deepEqual(g.discardHistory.get(r.round).get(id(m.seat)).map(d => d.card.good), m.discarded)
   }
 }
+
+it.each(fixtures)('restores every action with %i seats (%s) through round %i', (size, variant) => {
+  const fixture = plan(size, variant)
+  const baseline = table(size, playtestSeeds)
+  // Compare to uninterrupted play from the exact same opening, including card IDs.
+  let store = createRoomStore()
+  let room = store.restore(baseline.store.snapshot(baseline.room))
+  const uninterrupted = baseline.store.gameFor(baseline.room)
+  play(uninterrupted, fixture, false)
+  const views = g => g.players.map(p => JSON.parse(JSON.stringify(phoneView(g, p.id))))
+  play(store.gameFor(room), fixture, false, game => {
+    const json = store.snapshot(room)
+    store = createRoomStore()
+    room = store.restore(json)
+    const restored = store.gameFor(room)
+    assert.equal(restored.id, game.id)
+    assert.equal(restored.supplyState, game.supplyState)
+    assert.deepEqual(restored.pendingRedraws, game.pendingRedraws)
+    assert.deepEqual(restored.inspections, game.inspections)
+    assert.deepEqual(restored.discardHistory, game.discardHistory)
+    assert.deepEqual(restored.drawPile, game.drawPile)
+    assert.deepEqual(restored.discardPile, game.discardPile)
+    assert.deepEqual(restored.players, game.players)
+    assert.deepEqual(views(restored), views(game))
+    return restored
+  })
+  assert.deepEqual(store.gameFor(room).scores, uninterrupted.scores)
+}, 30000)
 
 it.each(fixtures)('replays %i seats (%s) to round %i in both submission orders', (size, variant, length) => {
   const fixture = plan(size, variant)

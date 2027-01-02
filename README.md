@@ -51,6 +51,24 @@ npm run test:production -- --webkit
 
 Each run rebuilds the client and launches a separate server on an ephemeral loopback port. The suite checks HTTP, both Socket.IO transports, private hands, lobby cancellation and a full opening round with three and six independent browser sessions. Production uses random deals and excludes the developer namespace.
 
+## Test room snapshots (M30a)
+
+**Live rooms still end when the server restarts.** This milestone adds a server-only format and restoration tests. No database, deployment or live game is needed to run the checks. With Node 24, run these commands from the repository root.
+
+```sh
+npm ci
+npm run test:snapshots
+```
+
+Look for six passing “restores every action” cases. Each starts from the same opening as an uninterrupted game. After each action the test loads JSON into a fresh room store, compares private phone views, players and pile order, then continues play. The standard three- through six-seat games and the Debt and Gunboats scenarios must produce identical final scores. Additional cases cover interrupted exchanges, concurrent inspectors, private warehouse disclosure, rematches and corrupt input.
+
+### Server contract
+
+- `store.snapshot(room)` returns detached version 1 JSON for one active lobby or game. Keep it private. It includes every hand, hidden good, pending payment and future draw. Never put it in logs, public files or a socket response.
+- `store.restore(json)` validates the version, structure and game invariants before registering the room. It rejects conflicting codes and invalid snapshots. Every restored seat starts offline. The saved invitation and original host remain associated with the table.
+- Card IDs reference a single ordered catalog. Restoration reuses the existing deal and schedule. A seeded game also restores its supply cursor. Live games continue to use fresh randomness for future shuffles and emergency draws.
+- M30b must persist the snapshot and private seat reservations together, retire cancelled rooms, and rearm `watchRedraws` if animation acknowledgements are outstanding. A saved exchange is already dealt. Replaying it would draw twice.
+
 ## Play a repeatable full game
 
 From the project directory with Node.js 22.12+ and dependencies installed, run

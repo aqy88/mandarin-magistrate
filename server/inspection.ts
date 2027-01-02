@@ -50,6 +50,20 @@ function validateCrate(game: Game, seatId: string, request: WarehouseRequest | I
   return { inspectorId: assignment.magistrate }
 }
 
+export function inspectionVerdict(packed: Card[], declared: GoodId) {
+  const admitted = packed.filter(c => c.good === declared)
+  const confiscated = packed.filter(c => c.good !== declared)
+  const caught = confiscated.length > 0
+  const chargeable = caught ? confiscated : admitted
+  const result: InspectionResult = {
+    kind: caught ? 'fine' : 'compensation',
+    amount: chargeable.reduce((sum, card) => sum + goods.find(g => g.id === card.good)!.penalty, 0),
+    admitted: admitted.map(c => c.good),
+    confiscated: confiscated.map(c => c.good),
+  }
+  return { admitted, confiscated, result }
+}
+
 export function decideInspection(game: Game, seatId: string, request: InspectionRequest) {
   const assignment = validateCrate(game, seatId, request)
   if (assignment.error !== undefined) return { error: assignment.error }
@@ -71,16 +85,7 @@ export function decideInspection(game: Game, seatId: string, request: Inspection
     return { error: 'The packed cards do not match the locked crate.' }
   }
   if (request.decision === 'inspect') {
-    const admitted = packed.filter(c => c.good === declared)
-    const confiscated = packed.filter(c => c.good !== declared)
-    const caught = confiscated.length > 0
-    const chargeable = caught ? confiscated : admitted
-    const result: InspectionResult = {
-      kind: caught ? 'fine' : 'compensation',
-      amount: chargeable.reduce((sum, card) => sum + goods.find(g => g.id === card.good)!.penalty, 0),
-      admitted: admitted.map(c => c.good),
-      confiscated: confiscated.map(c => c.good),
-    }
+    const { admitted, confiscated, result } = inspectionVerdict(packed, declared)
     // Commit the card moves and verdict together. Reconnects only read this record.
     admitCrate(player, packed, admitted)
     game.discardPile.push(...confiscated)

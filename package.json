@@ -10,6 +10,7 @@
     "dev": "vite",
     "playtest": "vite --mode playtest --port 5174 --strictPort",
     "test:games": "node tests/full-games.mjs",
+    "test:snapshots": "vitest run --reporter=verbose server/snapshot.test.ts tests/games/full.test.mjs",
     "test:production": "npm run build && node tests/production.mjs",
     "test:hosted": "node tests/hosted.mjs",
     "build": "tsc --noEmit && vite build",
@@ -23,7 +24,8 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "socket.io": "^4.8.4",
-    "socket.io-client": "^4.8.4"
+    "socket.io-client": "^4.8.4",
+    "zod": "4.1.12"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

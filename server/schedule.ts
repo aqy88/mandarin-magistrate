@@ -6,7 +6,10 @@ export function scheduleOfficials(playerIds: readonly string[], seed?: number): 
     throw new Error('Expected three to six distinct players.')
   }
 
-  const order = shuffled(playerIds, seed)
+  return scheduleForOrder(shuffled(playerIds, seed))
+}
+
+export function scheduleForOrder(order: readonly string[]): ScheduledRound[] {
   if (order.length === 6) return pairedSchedule(order)
 
   return Array.from({ length: order.length * 3 }, (_, i) => {
@@ -20,7 +23,7 @@ export function scheduleOfficials(playerIds: readonly string[], seed?: number): 
 }
 
 // Section 3. Each triple contains the official followed by their two merchants.
-function pairedSchedule([A, B, C, D, E, F]: string[]): ScheduledRound[] {
+function pairedSchedule([A, B, C, D, E, F]: readonly string[]): ScheduledRound[] {
   const pairs = [
     [[A, D, F], [B, C, E]],
     [[C, A, E], [D, B, F]],
