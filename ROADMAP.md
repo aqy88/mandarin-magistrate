@@ -13,6 +13,8 @@ One Node process serves the built app and the existing Socket.IO room server. Ga
 
 ## Next milestone · M27 and the path to recovery
 
+[Render setup and acceptance checks](docs/M27-render.md) are ready on `feature/hosted-server`. M27 stays open until a live deployment passes the network and cold-start checks.
+
 | ID | Scope | Acceptance check | Astra |
 | --- | --- | --- | --- |
 | M27 | Deploy one instance at a stable HTTPS address. Render is the initial candidate. Use controlled deployments during testing. | Join from Wi-Fi and cellular. Check a cold start, WebSocket upgrade, polling fallback and reconnect. Document that a restart still ends games. | Medium |

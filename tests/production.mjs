@@ -126,6 +126,7 @@ async function play(browser, url, size) {
   const merchants = []
   const officials = []
   for (const p of pages) {
+    assert.equal(await p.locator('.room-reminder').innerText(), 'Room ' + code)
     assert.equal((await hand(p)).length, 6)
     if (await p.locator('.confirm-discard').count()) merchants.push(p)
     else officials.push(p)

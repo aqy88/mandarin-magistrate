@@ -11,6 +11,7 @@
     "playtest": "vite --mode playtest --port 5174 --strictPort",
     "test:games": "node tests/full-games.mjs",
     "test:production": "npm run build && node tests/production.mjs",
+    "test:hosted": "node tests/hosted.mjs",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
     "test:reconnect": "node tests/reconnect.mjs",

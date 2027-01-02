@@ -134,14 +134,14 @@ try {
   for (let i = 0; i < 2; i++) {
     await host.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
   }
-  async function checkStarted(page) {
+  async function checkStarted(page, isHost = page === host) {
     await page.locator('.phone').waitFor()
     assert.equal(await page.locator('.phase h1').innerText(), 'Discard Phase')
     await page.locator('.redraw-back').first().waitFor({ state: 'detached' })
-    assert.equal(await page.locator('.phone').getByText('Room ' + code, { exact: true }).count(), 0)
-    assert.equal(await page.locator('.phone-footer').count(), Number(page === host))
+    assert.equal(await page.locator('.room-reminder').innerText(), 'Room ' + code)
+    assert.equal(await page.locator('.host-trigger').count(), Number(isHost))
     assert.equal(await page.locator('dialog[open], .goods-card[data-selected]').count(), 0)
-    if (page === host) {
+    if (isHost) {
       await page.getByRole('button', { name: 'Admin Menu' }).tap()
       assert.equal(await page.locator('.host-options strong').innerText(), code)
       await page.getByRole('button', { name: 'Close', exact: true }).tap()
@@ -160,7 +160,16 @@ try {
   await third.reload()
   await checkStarted(third)
   assert.deepEqual(await hand(third), thirdHand)
-  console.log('Passed: status spacing, reconnect, Start eligibility, double tap and locked roster.')
+  // Recover the closed host tab using only the code visible on a guest phone.
+  const context = host.context()
+  await host.close()
+  await third.getByText('Offline · Andy').waitFor()
+  code = await third.locator('.room-reminder strong').innerText()
+  const reopened = await phone(context)
+  await join(reopened, 'Andy')
+  await checkStarted(reopened, true)
+  assert.deepEqual(await hand(reopened), before)
+  console.log('Passed: new-tab host recovery, status spacing, reconnect, Start eligibility, double tap and locked roster.')
 } finally {
   await browser?.close()
   await server.close()

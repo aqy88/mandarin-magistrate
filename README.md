@@ -2,6 +2,10 @@
 
 [Design v1.1](docs/Mandarin-Magistrate-Design.md) · [PDF](docs/Mandarin-Magistrate-Design.pdf) · [M01–M25](docs/Mandarin-Magistrate-Roadmap.md) · [Hosting roadmap](ROADMAP.md)
 
+## Play over the internet
+
+[Set up Render and check phone reconnection](docs/M27-render.md). Hosting still uses the in-person rules and phone handoff.
+
 ## Run the production server on a Mac
 
 Use Node.js 24 (tested on 24.24.0). With nvm, run `nvm install` from this directory to use the version in `.nvmrc`. Then run

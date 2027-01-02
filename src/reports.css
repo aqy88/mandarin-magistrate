@@ -95,7 +95,7 @@ main.phone.reporting {
   .manifest .report-line:nth-child(5) { animation-delay: 1.53s; }
 }
 @keyframes write-line { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-.reporting .phone-footer { display: flex; gap: 8px; justify-content: center; }
+.reporting .phone-footer { gap: 8px; }
 .reporting .phone-footer button { font-size: 16px; padding: 4px 10px; margin: 0; width: auto; min-height: 44px; }
 @media (max-height: 680px) {
   .report-copy .ledger-brand { display: none; }

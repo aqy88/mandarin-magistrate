@@ -216,10 +216,11 @@ export function PlayerScreen({ room, host, waitingForHost, onTable, view, error,
         <button className="values-trigger" aria-haspopup="dialog" onClick={() => setDetail('values')}>Goods Values</button>
       </nav>
       </>}
-      {(host || (onExit && !returning)) && <footer className="phone-footer">
+      <footer className="phone-footer">
         {host && <HostMenu code={room.code} blocked={blocked} end={() => onTable('end')} />}
         {onExit && !returning && <button onClick={onExit}>Back to developer room</button>}
-      </footer>}
+        <small className="room-reminder">Room <strong>{room.code}</strong></small>
+      </footer>
       <dialog ref={dialog} className={card ? 'zoom' : dialogClass}
         aria-label={detail === 'balances' ? 'Trade Ledger' : card?.name}
         aria-labelledby={titleId} onClose={() => setDetail(undefined)}
