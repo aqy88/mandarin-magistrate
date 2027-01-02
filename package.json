@@ -6,9 +6,11 @@
     "node": ">=22.12"
   },
   "scripts": {
+    "start": "node --experimental-strip-types server/index.ts",
     "dev": "vite",
     "playtest": "vite --mode playtest --port 5174 --strictPort",
     "test:games": "node tests/full-games.mjs",
+    "test:production": "npm run build && node tests/production.mjs",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
     "test:reconnect": "node tests/reconnect.mjs",

@@ -1,6 +1,37 @@
 # Mandarin Magistrate
 
-[Design v1.1](docs/Mandarin-Magistrate-Design.md) · [PDF](docs/Mandarin-Magistrate-Design.pdf) · [Milestone roadmap](docs/Mandarin-Magistrate-Roadmap.md)
+[Design v1.1](docs/Mandarin-Magistrate-Design.md) · [PDF](docs/Mandarin-Magistrate-Design.pdf) · [M01–M25](docs/Mandarin-Magistrate-Roadmap.md) · [Hosting roadmap](ROADMAP.md)
+
+## Run the production server on a Mac
+
+Use Node.js 24 (tested on 24.24.0). With nvm, run `nvm install` from this directory to use the version in `.nvmrc`. Then run
+
+```sh
+npm ci
+npm run build
+npm start
+```
+
+One Node process serves the built game and Socket.IO. Open [the game](http://localhost:3000/) on the Mac. On an iPhone on the same Wi-Fi, open the printed **Network** address for the Mac's Wi-Fi interface. If needed, find the Mac's IP address under System Settings → Wi-Fi → Details → TCP/IP and use `http://<Mac-IP>:3000`. Allow incoming Node connections if macOS asks. Guest Wi-Fi may block connections between devices.
+
+The default listener uses all IPv4 interfaces. Use `HOST=127.0.0.1 npm start` for Mac-only testing or `PORT=8080 npm start` to change the port. Rebuild and restart after client changes. **Stopping or restarting the process loses all rooms.** Keep the Mac awake during a game.
+
+### Quick production check
+
+1. Check that [the health endpoint](http://localhost:3000/health) returns `{"ok":true}`. The paths `/dev-room` and `/tests/games/` should return 404. Use `npm run dev` or `npm run playtest` for those tools.
+2. Host a three-seat table on the Mac. Join by word code from another browser and the iPhone. Start should unlock only after both join. Check that each player sees six cards and **Goods Values** loads all eight pictures.
+3. Have one merchant discard one card and the other keep all. Refresh the first merchant at Declaration and check the same hand returns. Declare one card each. Inspect one, pass the other and check the round reports.
+4. Choose **Admin Menu → End Game → End Game for Everyone** on the host. Check that everyone returns to the menu and the old code fails.
+
+For automated checks, install the browsers once and run
+
+```sh
+npx playwright install chromium webkit
+npm run test:production
+npm run test:production -- --webkit
+```
+
+Each run rebuilds the client and launches a separate server on an ephemeral loopback port. The suite checks HTTP, both Socket.IO transports, private hands, lobby cancellation and a full opening round with three and six independent browser sessions. Production uses random deals and excludes the developer namespace.
 
 ## Play a repeatable full game
 

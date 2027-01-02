@@ -2,16 +2,16 @@
 
 The next priority is a cloud-hosted game that friends can open from a phone and resume after an interruption. This file tracks upcoming work. See the [original milestone roadmap](docs/Mandarin-Magistrate-Roadmap.md) for M01–M25 and the [game design](docs/Mandarin-Magistrate-Design.md) for the rules.
 
-## Next milestone · M26 — Production Node.js server
+## M26a and M26b complete on `feature/hosted-server` · Production Node.js server
 
-Keep Vite for local development, seeded playtests and building the browser app. Start production with one Node process serving both the built app and the existing Socket.IO room server. Keep the current game rules, phone messages and in-memory storage for this milestone.
+One Node process serves the built app and the existing Socket.IO room server. Game rules, phone messages and in-memory storage are unchanged. Vite still handles development, seeded playtests and browser builds. [Run the production checks on a Mac](README.md#run-the-production-server-on-a-mac).
 
 | Step | Scope | Acceptance check | Astra |
 | --- | --- | --- | --- |
 | M26a | Add a production entry point, a start command and a tested Node runtime. Serve only the client build, attach the existing room server once and expose a health check. | A clean build starts on the configured port without Vite running. The health check, page, artwork and Socket.IO handshake work. Server source, developer rooms and test fixtures are unavailable. | Medium |
 | M26b | Exercise the production process in the browser test suite. Keep existing development tests. | Three and six clients start games. Check private hands, a discard, a declaration, an inspection, a reconnect and host cancellation. A missing asset returns 404. | High |
 
-## Cloud hosting and resilience
+## Next milestone · M27 and the path to recovery
 
 | ID | Scope | Acceptance check | Astra |
 | --- | --- | --- | --- |
@@ -26,6 +26,6 @@ A stable URL and a recoverable game are separate deliverables. Keep one authorit
 
 ## Nice to have
 
-- **In-person / Online play selector.** Keep the existing phone handoff for in-person games. Defer online design, especially how remote bribe negotiation, agreement and settlement should work.
+- **Local Play / Online Play.** Add a main-menu selector before changing bribes for remote play. Local Play keeps the phone handoff and spoken negotiation even when the server runs in the cloud. Design remote negotiation, agreement and settlement separately.
 - **Short custom domain.** Revisit once the permanent hosting address and invite flow work.
 - **Release-based deployment.** Publish tested versions independently of routine pushes to main. Verify rollback with saved games first.
