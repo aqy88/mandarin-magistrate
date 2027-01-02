@@ -16,7 +16,7 @@ export function HostMenu({ code, end, blocked }: { code: string; end: () => void
     {panelName && <dialog className="ledger-dialog" ref={panel} aria-labelledby="host-title" onClose={() => setPanel(undefined)}>
       <div key={panelName} className="ledger host-options">
         {panelName === 'confirm' ? <>
-          <p id="host-title"><strong>WARNING:</strong> This will end the current session and kick everyone back to the start lobby. Are you sure?</p>
+          <p id="host-title"><strong>WARNING:</strong> This will end the current session and kick everyone back to the main menu. Are you sure?</p>
           <button disabled={blocked} onClick={() => { panel.current?.close(); end() }}>End Game for Everyone</button>
           <button ref={safeAction} onClick={() => setPanel('menu')}>Cancel</button>
         </> : <>

@@ -5,7 +5,7 @@ import { image, countGoods } from './cardArt'
 import { copiesFor, goods, type GoodId } from './goods'
 import { Stack, Stock } from './StockCards'
 import { HandCard } from './HandCard'
-import type { PhoneView, PhaseRequest } from './phone'
+import type { InspectionTransfer, PhoneView, PhaseRequest } from './phone'
 import type { RoomView } from './room'
 import { InspectionActions } from './InspectionActions'
 import './declaration.css'
@@ -26,6 +26,21 @@ function describeBatch(batch: GoodId[]) {
     const count = counts.get(id)
     return count ? [count === 1 ? name : name + ' × ' + count] : []
   }).join(' · ')
+}
+
+function TransferLine({ transfer }: { transfer: InspectionTransfer }) {
+  const counts = countGoods(transfer.goods)
+  const sign = transfer.direction === 'received' ? '+' : '−'
+  const items = transfer.silver ? [sign + transfer.silver + ' silver'] : []
+  for (const { id, name } of goods) {
+    const count = counts.get(id)
+    if (count) items.push(sign + count + ' ' + name)
+  }
+  const report = 'Result: ' + items.join(', ')
+  return <div className="inspection-result" role="status" aria-label={report}>
+    <span aria-hidden="true">{Array.from(report, (letter, i) =>
+      <span key={i} style={{ animationDelay: 300 + i * 29 + 'ms' }}>{letter}</span>)}</span>
+  </div>
 }
 
 const goodName = (id: GoodId) => goods.find(g => g.id === id)!.name
@@ -135,6 +150,7 @@ export function Declaration({ room, view, blocked, error, onPhase, enlarge }: Pr
                 {claim.complete && <img src={image('approved')} alt="" />}
               </span>}
             </div>
+            {claim.transfer && <TransferLine transfer={claim.transfer} />}
             {batch && <p>Discards: {describeBatch(batch.goods)}</p>}
           </div>
         )

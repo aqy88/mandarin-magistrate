@@ -49,6 +49,6 @@ M01–M23 are complete. The M23 update also delivers the planned M24 scoring and
 | ID | Scope | Acceptance check | Astra |
 | --- | --- | --- | --- |
 | M22 | Round transition | Wait for all returns. Advance each phone independently. Credit officials once, rotate, refill to six at round start. End after three turns each. | High |
-| M23 | Gunboats | Show the panorama on every phone at the scheduled finale or early exhaustion. Exercise exact exhaustion, weighted generation and the five-player round 9 example. No extra round. | High |
+| M23 | Gunboats | Show the panorama as each player enters the final round, including early exhaustion. Exercise exact exhaustion, weighted generation and the five-player round 9 example. No extra round. | High |
 | M24 | Bonuses and scores | Apply Canton Trade Honors and stamp gold and silver medallions. Reveal warehouses, exclude zero holdings, split ties and rank shared totals. Test all sizes, verify conservation and offer a shared rematch lobby. | High |
 | M25 | Host-only game cancellation | **Admin Menu** in the footer shows the invite code and **End Game**. **Cancel** dismisses the warning without changing play. **End Game for Everyone** closes the room without scoring and returns all connected players to the title screen with a notice. Verify cancellation works while a player is offline, the server rejects guest requests and reconnecting cannot restore the canceled game. | Medium |

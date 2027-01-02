@@ -149,7 +149,7 @@ export function attachRoomServer(server: HttpServer | Http2SecureServer, rooms =
       if (!seat || seat.socketId !== socket.id) return reply({ error: 'No active seat.' })
       const game = rooms.gameFor(seat.room)
       if (!game) return reply({ error: 'Start the game first.' })
-      if (game.reviews.has(seat.player.id) && apply !== advanceRound && apply !== acknowledgeNotice) {
+      if (game.reviews.has(seat.player.id) && apply !== advanceRound) {
         return reply({ error: 'Advance to the next round first.' })
       }
       const result = apply(game, seat.player.id, request)

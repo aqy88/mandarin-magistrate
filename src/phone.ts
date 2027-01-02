@@ -8,6 +8,12 @@ export type WarehouseView = {
   ownHidden?: GoodId[]
 }
 
+export type InspectionTransfer = {
+  direction: 'received' | 'paid'
+  silver: number
+  goods: GoodId[]
+}
+
 export type Score = {
   playerId: string
   rank: number
@@ -31,7 +37,7 @@ export type PhoneView = {
   phase: 'Discard' | 'Declaration' | 'Inspection'
   ownDeclaration?: { cardIds: string[]; good: GoodId }
   inspection?: InspectionChoice | { state: 'bribe'; disclosure?: { version: number; open: boolean } } | DebtView | { state: 'revealed'; cards: GoodId[]; result: InspectionResult } | { state: 'returning' } | WarehouseSummary
-  claims?: { playerId: string; count: number; good: GoodId; complete: boolean }[]
+  claims?: { playerId: string; count: number; good: GoodId; complete: boolean; transfer?: InspectionTransfer }[]
   ownDiscard?: { good: GoodId; slot: number }[]
   waiting: number
   redrawing: boolean

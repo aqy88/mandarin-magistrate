@@ -56,8 +56,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .gunboats[data-ready=true] .river { animation: ash .45s .4s both; }
   .gunboats[data-ready=true] img { animation: river-pan 4s .55s ease-in-out both; }
-  .gunboats[data-ready=true] h2 { animation: ash .65s 4.6s both; }
-  .gunboats[data-ready=true] button { animation: ash .4s 5.15s both; }
+  .gunboats[data-ready=true] h2 { animation: ash .65s 1.6s both; }
+  .gunboats[data-ready=true] button { animation: ash .4s 4.55s both; }
 }
 @keyframes river-pan {
   from { transform: translate3d(calc(var(--frame) - 100%), 0, 0); }

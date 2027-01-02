@@ -7,9 +7,9 @@ import type { PhoneView, WarehouseSummary } from '../src/phone'
 // Construct the payload explicitly. No game, replay or player object crosses the wire.
 export function phoneView(game: Game, playerId: string): PhoneView {
   const review = game.reviews.get(playerId)
-  // The announcement reaches the whole table together, even during review.
+  // The first advance deals for everyone, but each seat enters the round separately.
+  if (review) return review
   const notice = isFinalRound(game) && !game.scores && !game.noticeSeen.has(playerId)
-  if (review) return notice ? { ...review, gunboatNotice: true } : review
   const player = game.players.find(p => p.id === playerId)
   if (!player) throw new Error('Unknown game seat')
   const { assignments } = game.schedule[game.round - 1]
@@ -74,9 +74,12 @@ export function phoneView(game: Game, playerId: string): PhoneView {
   // Only officials get the table's claims. Decisions stay on the individual crate.
   const claims = official && game.phase === 'Inspection' ? game.players.flatMap(({ id }) => {
     const claim = game.declarations.get(id)
+    const record = game.inspections.get(id)
+    const complete = record?.returnedAt !== undefined
+    const transfer = complete && record?.inspectorId === playerId ? record.transfer : undefined
     return claim ? [{
-      playerId: id, count: claim.cardIds.length, good: claim.good,
-      complete: game.inspections.get(id)?.returnedAt !== undefined,
+      playerId: id, count: claim.cardIds.length, good: claim.good, complete,
+      ...(transfer && { transfer: { ...transfer, goods: [...transfer.goods] } }),
     }] : []
   }) : undefined
   // Both officials see every merchant in seat order, including Keep All.

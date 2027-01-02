@@ -276,13 +276,15 @@ it.each(tableSizes)('announces the scheduled final round to every %i-seat phone 
   expect(game.round).toBe(game.schedule.length)
   expect(game.gunboats).toBe(false)
   expect(game.extras).toHaveLength(0)
-  for (const p of game.players) {
-    expect(phoneView(game, p.id)).toMatchObject({ round: p === first ? round + 1 : round, gunboatNotice: true })
+  expect(phoneView(game, first.id).gunboatNotice).toBe(true)
+  for (const p of others) {
+    expect(phoneView(game, p.id).round).toBe(round)
+    expect(phoneView(game, p.id).gunboatNotice).toBeUndefined()
+    expect(acknowledgeNotice(game, p.id, notice)).toHaveProperty('error')
+    advanceRound(game, p.id, { gameId, round })
+    expect(phoneView(game, p.id).gunboatNotice).toBe(true)
     expect(acknowledgeNotice(game, p.id, notice)).toEqual({ changed: true })
     expect(acknowledgeNotice(game, p.id, notice)).toEqual({ changed: false })
-  }
-  for (const p of others) {
-    advanceRound(game, p.id, { gameId, round })
     expect(phoneView(game, p.id).gunboatNotice).toBeUndefined()
     expect(phoneView(game, p.id).finalRound).toBe(true)
   }

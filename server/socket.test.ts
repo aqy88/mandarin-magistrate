@@ -599,7 +599,7 @@ it('lets reviewers leave or opt into a shared fresh lobby without resetting anot
   }
 })
 
-it('announces Gunboats to the whole table during review and remembers individual acknowledgments', async () => {
+it('announces Gunboats on each seat’s own advance and remembers individual acknowledgments', async () => {
   const { host, guest, third, fresh, b } = await fillTable()
   const { prepareLastCrate } = await import('./roundSample')
   const create = games.createGame
@@ -628,18 +628,22 @@ it('announces Gunboats to the whole table during review and remembers individual
   await host.timeout(2000).emitWithAck('advanceRound', { gameId, round })
   const phones = await Promise.all(notices)
   expect(phones.map(v => v.round)).toEqual([2, 1, 1])
-  expect(phones.map(v => v.gunboatNotice)).toEqual([true, true, true])
+  expect(phones.map(v => !!v.gunboatNotice)).toEqual([true, false, false])
   const ack = { type: 'notice' as const, gameId }
+  expect(await guest.timeout(2000).emitWithAck('acknowledgeNotice', ack)).toHaveProperty('error')
   const acknowledged = clients.map(next)
-  await guest.timeout(2000).emitWithAck('acknowledgeNotice', ack)
-  expect((await Promise.all(acknowledged)).map(v => !!v.gunboatNotice)).toEqual([true, false, true])
+  await host.timeout(2000).emitWithAck('acknowledgeNotice', ack)
+  expect((await Promise.all(acknowledged)).map(v => !!v.gunboatNotice)).toEqual([false, false, false])
   const restored = next(fresh)
   await fresh.timeout(2000).emitWithAck('resumeSeat', b.seat.token)
   expect(await restored).toMatchObject({ round: 1, roundEnd: 'next' })
   const advanced = next(fresh)
   await fresh.timeout(2000).emitWithAck('advanceRound', { gameId, round })
   const current = await advanced
-  expect(current.gunboatNotice).toBeUndefined()
+  expect(current.gunboatNotice).toBe(true)
+  const seen = next(fresh)
+  await fresh.timeout(2000).emitWithAck('acknowledgeNotice', ack)
+  expect((await seen).gunboatNotice).toBeUndefined()
   expect(current.gunboats).toBe(true)
   expect(current.hand).toHaveLength(6)
 })

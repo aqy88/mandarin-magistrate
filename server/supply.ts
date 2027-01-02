@@ -44,7 +44,7 @@ export function isFinalRound(game: Game) {
 }
 
 export function acknowledgeNotice(game: Game, id: string, request: NoticeRequest) {
-  if (request?.gameId !== game.id || !isFinalRound(game) || !game.roster.playerIds.includes(id)) {
+  if (request?.gameId !== game.id || !isFinalRound(game) || game.reviews.has(id) || !game.roster.playerIds.includes(id)) {
     return { error: 'No Gunboats announcement for this seat.' }
   }
   if (game.noticeSeen.has(id)) return { changed: false }

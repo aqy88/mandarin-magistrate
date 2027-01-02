@@ -4,7 +4,7 @@ On your Mac, run `git pull` and `npm run dev -- --host`. Open the Network URL on
 
 ## One phone
 
-**Scheduled ending** — Choose **Last crate · Before final round → Preview phone → Pass → Yes → Confirm**. Tap **Advance to next round**. Expect the grey screen, then the scrolling image, then the message above it. Tap **Continue**. Check the final round number (9, 12, 15 or 9 for three through six seats). Switch to another seat. It gets the notice before leaving its own review. Advancing that seat should never repeat the notice.
+**Scheduled ending** — Choose **Last crate · Before final round → Preview phone → Pass → Yes → Confirm**. Tap **Advance to next round**. Expect the grey screen and scrolling image. The message fades in while the image moves. Tap **Continue**. Check the final round number (9, 12, 15 or 9 for three through six seats). Switch to another seat. It stays on the previous review until you tap **Advance to next round** on that seat. Expect one notice on advance and no repeat after **Continue**.
 
 1. **Gunboats.** Choose five seats and **Gunboats · Round 9**. Expand the Round 9 row. Expect six cards each, empty piles and 18 extra cards. Deck composition should show 222 unique IDs. Tap **Preview phone**. The screen fades to grey, the image pans from the ships to the forts, and the announcement appears above it. With Reduce Motion enabled the image is still.
 2. **One announcement per player.** Tap **Continue**. Expect the **Final Round** banner and six cards. Leave and reopen this preview. Only the banner remains. Switch to a different seat and preview that phone. It gets its own notice.
@@ -21,4 +21,4 @@ Use the ordinary Network URL without `/dev-room`. Use three phones or browser ta
 
 ## Automated checks
 
-Run `npm test`, `npm run build`, `node tests/rounds.mjs`, `node tests/bribe.mjs` and `npm run test:phone`. For WebKit run the browser scripts with `--webkit` or `npm run test:phone -- --webkit`. The rules tests cover exact exhaustion, weighted replacement, tied awards, simultaneous announcement during review, reconnects, guest rejection and replay.
+Run `npm test`, `npm run build`, `node tests/rounds.mjs`, `node tests/bribe.mjs` and `npm run test:phone`. For WebKit run the browser scripts with `--webkit` or `npm run test:phone -- --webkit`. The rules tests cover exact exhaustion, weighted replacement, tied awards, individual announcement timing, reconnects, guest rejection and replay.

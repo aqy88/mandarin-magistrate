@@ -107,6 +107,11 @@ try {
   await tap('Preview phone')
   await page.locator('.assignment').waitFor()
   assert.equal(await page.locator('.purse strong').textContent(), '53 silver')
+  assert.equal(await page.locator('.inspection-result').textContent(), 'Result: +3 silver, +2 Tea, +1 Silk, +1 Salt')
+  assert.equal(await page.locator('.inspection-mark img').evaluate(el => getComputedStyle(el).animationName), 'approve-crate')
+  const letters = await page.locator('.inspection-result span span').evaluateAll(nodes =>
+    nodes.map(el => parseFloat(getComputedStyle(el).animationDelay)))
+  assert.ok(letters.length > 10 && letters.every((delay, i) => !i || delay > letters[i-1]))
   assert.equal(await page.locator('.inspection-mark img').count(), 1)
   await tap('Trade Ledger')
   await tap('Open warehouse for Sam')
@@ -152,6 +157,7 @@ try {
   await page.locator('dialog .ledger-nav').waitFor()
   assert.equal(await page.locator('dialog img[alt=Salt]').count(), 0)
   assert.equal(await page.locator('dialog .stock-card').count(), 3)
+  assert.equal(await page.locator('.inspection-result').count(), 0)
   console.log('Passed: handoff, 17-silver payment, voluntary disclosure, ledger privacy and explicit No Payment.')
 } finally {
   await browser?.close()

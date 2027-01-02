@@ -42,6 +42,10 @@ function verifyViews(g, r, final) {
     assert.deepEqual(view.balances.map(p => p.silver), r.end.map(p => p.coins))
     assert.equal(view.claims !== undefined, !!view.merchantIds.length)
     assert.equal(view.discardReport !== undefined, !!view.merchantIds.length)
+    if (view.claims) assert.deepEqual(view.claims.map(c => c.transfer), r.moves.map(m =>
+      m.inspector === seat && (m.silver || m.payment?.length)
+        ? { direction: m.compensation ? 'paid' : 'received', silver: m.silver, goods: m.payment }
+        : undefined))
     for (const [other, w] of view.warehouses.entries()) {
       const stock = r.end[other].stock
       const hidden = stock.filter(good => !legal(good))

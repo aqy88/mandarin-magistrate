@@ -42,7 +42,7 @@ The rules suite compares the server to an independent [script and scoring model]
 
 ## Gunboats and the end of trade
 
-To test the normal finale in `/dev-room`, select **Last crate · Before final round → Preview phone → Pass → Yes → Confirm → Advance to next round**. The first advance into the last scheduled round starts the Pearl River panorama on every phone, including anyone still reviewing the previous round. Tap **Continue** once per seat. Only a card shortage changes the supply.
+To test the normal finale in `/dev-room`, select **Last crate · Before final round → Preview phone → Pass → Yes → Confirm → Advance to next round**. Each phone starts the Pearl River panorama when its player advances. The message appears during the pan. Tap **Continue** once per seat. Only a card shortage changes the supply.
 
 [Check M23 on one phone](docs/M23-test-plan.md). In `/dev-room`, choose five seats and **Gunboats · Round 9** for the final deal or **Gunboats · Last crate** to jump to scoring. The five-player example starts Round 9 with six ordinary cards left and generates 18 more. The notice appears on every phone. Trade ends after that round, including all settlements.
 
@@ -152,7 +152,7 @@ After **Yes**, discarded cards fly off to the right and leave empty slots. The l
 
 The server opens **Declaration Phase** automatically when all replacement hands have landed, or immediately if everyone keeps all six cards. A suspended or disconnected phone can delay this transition by at most three seconds after the deal. Officials see **Awaiting merchant declarations...** beneath their hand.
 
-Merchants select one to six cards from their refreshed hand and choose a legal label. The count is automatic. **Confirm Declaration** locks the choice. The merchant’s phone shows their name, the declared card with its count, and their discards grouped by good. The packed cards stay private. When everyone confirms, the server opens **Inspection Phase** and sends all claims to the officials. Merchants see only their own claim and discards. On the merchant’s phone, Trade Ledger locks at confirmation. Pass, Take a Look-see and Bribe appear after all claims are in. Each official can handle one crate at a time. Live reconnects restore the same decisions.
+Merchants select one to six cards from their refreshed hand and choose a legal label. The count is automatic. **Confirm Declaration** locks the choice. The merchant’s phone shows their name, the declared card with its count, and their discards grouped by good. The packed cards stay private. When everyone confirms, the server opens **Inspection Phase** and sends all claims to the officials. Merchants see only their own claim and discards. On the merchant’s phone, Trade Ledger locks at confirmation. Pass, Take a Look-see and Bribe appear after all claims are in. Each official can handle one crate at a time. Completed crates receive a red 可 stamp. Only the assigned official sees the signed silver and goods transfer under the merchant’s name, when there is one. Live reconnects restore the same decisions.
 
 **Pass** deposits every packed card once. Legal goods go face up even when declared as a different type. Contraband stays face down. **Confirm** on the return prompt frees the official, stamps the declaration and opens the merchant’s warehouse with Trade Ledger available. The black count shows the full stack. A gold badge below the card shows how many arrived this round. Four Tea plus two more shows **×6** and **2 NEW** for the entire return summary.
 

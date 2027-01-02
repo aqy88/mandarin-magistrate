@@ -14,7 +14,7 @@ export function Gunboats({ dismiss, blocked, error }: { dismiss: () => void; blo
   return <dialog className="gunboats" ref={dialog} aria-labelledby="gunboat-title"
     onCancel={e => e.preventDefault()} data-ready={ready}>
     <div className="dispatch">
-      <h2 id="gunboat-title">We are firing upon the Qing forts! <span>All trade ends next turn.</span></h2>
+      <h2 id="gunboat-title">We are firing upon the Qing forts! <span>All trade ends next round.</span></h2>
       <div className="river">
         <img alt="Ships on the Pearl River, 1841" draggable={false} src={engraving}
           onLoad={() => setReady(true)} onError={() => setReady(true)} />

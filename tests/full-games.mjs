@@ -83,16 +83,19 @@ async function inspect(pages, move) {
 async function playRound(pages, r, final) {
   const all = fn => Promise.all(pages.map(fn))
   if (r.round > 1) {
-    // When Gunboats fires, it interrupts the previous summary on other phones.
     await tap(pages[0], 'Advance to next round')
+    if (final) {
+      await pages[0].locator('.gunboats[open]').waitFor()
+      for (const p of pages.slice(1)) assert.equal(await p.locator('.gunboats').count(), 0)
+    }
+    await Promise.all(pages.slice(1).map(p => tap(p, 'Advance to next round')))
     if (final) await all(async p => {
       await p.locator('.gunboats[open]').waitFor()
       assert.equal(await p.locator('#gunboat-title').textContent(),
-        'We are firing upon the Qing forts! All trade ends next turn.')
+        'We are firing upon the Qing forts! All trade ends next round.')
       await tap(p, 'Continue')
       await p.locator('.gunboats').waitFor({ state: 'detached' })
     })
-    await Promise.all(pages.slice(1).map(p => tap(p, 'Advance to next round')))
   }
   await all(async (p, seat) => {
     await heading(p, 'Discard Phase')

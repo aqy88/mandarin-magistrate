@@ -125,6 +125,8 @@ When a merchant locks their crate, disable their Trade Ledger, keep silver visib
 
 Show the merchant’s name above the declared card and exact count on the left and three equal red, gold-beveled buttons on the right. Group illustrated discards underneath. Use Cormorant Garamond throughout. On each official’s phone show all names, claims, **Discards:** with a text list, red **Your inspection** labels on assigned merchants and a thin square per merchant. Only two visible states exist, empty or marked with a vermilion brush **可**. No action buttons appear on the official’s overview.
 
+When a crate completes, the **可** stamp fades in and shrinks into its box. On the assigned official’s phone only, type a **Result** line below the name if silver or goods changed hands. Show actual receipts with + and payments with −. Group goods by kind and exclude forgiven debt, confiscated cards and goods kept by the merchant. Pass and No Payment get only the stamp. Keep the results for that round’s review. Reduce Motion shows the stamp and line immediately.
+
 ### Closing the round
 
 Finish every crate, debt and required acknowledgment. Record the round once. Credit one turn to each official who served, including both officials in a six-player game.
@@ -133,7 +135,7 @@ If Gunboats triggered this round or everyone has served three times, score once 
 
 ### Host controls
 
-The host can tap **Admin Menu** in the footer to see the room code. **End Game** appears above **Close**. The warning reads “WARNING: This will end the current session and kick everyone back to the start lobby. Are you sure?” **Cancel** sits below the confirmation and leaves the game intact. **End Game for Everyone** closes the room, revokes all reservations including disconnected seats and returns connected players to the main menu. Only the active host can authorize this on the server.
+The host can tap **Admin Menu** in the footer to see the room code. **End Game** appears above **Close**. The warning reads “WARNING: This will end the current session and kick everyone back to the main menu. Are you sure?” **Cancel** sits below the confirmation and leaves the game intact. **End Game for Everyone** closes the room, revokes all reservations including disconnected seats and returns connected players to the main menu. Only the active host can authorize this on the server.
 
 ## 5. Inspection and settlement
 
@@ -191,13 +193,13 @@ On the warehouse summary, show the fine or compensation on the second ruled line
 
 ### Announcement and supply
 
-The first player to advance into the final scheduled round triggers the announcement on every phone. This happens even if the draw pile is full. In that case play the round with normal draws and recycling.
+Each player sees the announcement when they personally advance into the final scheduled round. The first advance deals for the table without interrupting anyone else’s review. This happens even if the draw pile is full. In that case play the round with normal draws and recycling.
 
 When the draw pile empties, shuffle any available discards into it and continue drawing. If the last draw leaves **both piles empty**, mark the current round as the final round. This also applies when the last card fills a hand exactly. Display this notice once to everyone and keep a final-round banner visible.
 
-Fade the table to grey and pan across the Pearl River engraving. Show the following text above the image, then **Continue**. Each player acknowledges it independently, including anyone still reviewing the previous round. Remember each acknowledgment on reconnect. With Reduce Motion enabled, show a still image immediately.
+Fade the table to grey and pan across the Pearl River engraving. Fade in the text above the image while it is still moving. Show **Continue** after the pan. Each player acknowledges it independently. Remember each acknowledgment on reconnect. With Reduce Motion enabled, show a still image immediately.
 
-> We are firing upon the Qing forts! All trade ends next turn.
+> We are firing upon the Qing forts! All trade ends next round.
 
 The announcement refers to the round being dealt. The **Final Round** banner marks that round through settlement.
 

@@ -2,7 +2,7 @@ import { goods, type GoodId } from '../src/goods.ts'
 import { markReturned } from './rounds.ts'
 import { quoteBribe } from '../src/bribe.ts'
 import { quotePayment } from '../src/payment.ts'
-import { decisions, type WarehouseRequest, type BribeRequest, type PaymentRequest, type InspectionRequest, type InspectionResult, type ReturnRequest, type SettlementRequest } from '../src/phone.ts'
+import { decisions, type WarehouseRequest, type BribeRequest, type PaymentRequest, type InspectionRequest, type InspectionResult, type InspectionTransfer, type ReturnRequest, type SettlementRequest } from '../src/phone.ts'
 import type { Card } from './deck'
 import type { Game } from './game'
 
@@ -14,6 +14,7 @@ type Payment =
 export type Inspection = {
   inspectorId: string
   returnedAt?: number
+  transfer?: InspectionTransfer
 } & (
   | { decision: 'inspect'; cards: readonly GoodId[]; result: InspectionResult; payment?: Payment }
   | { decision: 'pass' }
@@ -118,6 +119,7 @@ export function settleInspection(game: Game, seatId: string, request: Settlement
   const silver = Math.min(amount, payer.silver)
   payer.silver -= silver
   recipient.silver += silver
+  if (silver === amount) record.transfer = { direction: kind === 'fine' ? 'received' : 'paid', silver, goods: [] }
   record.payment = silver === amount
     ? { state: 'paid', silver, payerId: payer.id, goodsValue: 0, cardIds: [] }
     : { state: 'pending', silver, payerId: payer.id }
@@ -145,6 +147,10 @@ export function confirmPayment(game: Game, seatId: string, request: PaymentReque
 
   const moved = transferGoods(payer, recipient, stock, request.goods)
   record.payment = { ...payment, state: 'paid', goodsValue: quote.value, cardIds: moved.map(c => c.id) }
+  if (payment.silver || moved.length) {
+    record.transfer = { direction: seatId === record.inspectorId ? 'paid' : 'received',
+      silver: payment.silver, goods: moved.map(c => c.good) }
+  }
   // A merchant confirming their own payment has already taken the phone back.
   if (seatId === request.merchantId) markReturned(game, record)
   return { changed: true }
@@ -200,12 +206,14 @@ export function settleBribe(game: Game, seatId: string, request: BribeRequest) {
     return { error: 'Confirm No Payment only for an empty bribe.' }
   }
 
-  transferGoods(payer, recipient, stock, request.goods)
+  const moved = transferGoods(payer, recipient, stock, request.goods)
+  if (quote.silver || moved.length) {
+    record.transfer = { direction: 'received', silver: quote.silver, goods: moved.map(c => c.good) }
+  }
   payer.silver -= quote.silver
   recipient.silver += quote.silver
   delete record.disclosure
-  // The merchant already holds the phone. A return stamp is enough for
-  // retries and releases the inspector without saving any negotiated terms.
+  // Only the completed transfer survives until this round's review.
   markReturned(game, record)
   return { changed: true }
 }
