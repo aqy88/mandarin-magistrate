@@ -93,7 +93,7 @@ export function PlayerScreen({ room, host, onTable, view, error, blocked, onDisc
             <div className="round-line">
               <span className="round">Round {view.round}</span>
               <button className="honors-trigger" aria-haspopup="dialog" onClick={() => setDetail('honors')}>
-                Bonuses
+                Trade Honors
               </button>
             </div>
             <h1 className={phase !== 'Discard' ? 'declaration-heading' : undefined}>{heading}</h1>
@@ -124,7 +124,8 @@ export function PlayerScreen({ room, host, onTable, view, error, blocked, onDisc
             )
           })}
         </div>}
-        {!view.roundEnd && !debt && view.merchantIds.length > 0 &&
+        {official && view.roundEnd && <p className="phase-message">All inspections complete.</p>}
+        {!view.roundEnd && !debt && official &&
           <p className="assignment phase-message">You are to inspect {new Intl.ListFormat('en').format(view.merchantIds.map(name))}.</p>}
       </div>
       {returning && inspectorId && <ReturnCrate name={name(view.playerId)}
@@ -193,6 +194,11 @@ export function PlayerScreen({ room, host, onTable, view, error, blocked, onDisc
           )}
         </div>
       </>}
+      {/* Keep the inspection area steady as the round action replaces the status. */}
+      {!view.roundEnd && (returned || (official && phase === 'Inspection' && !debt)) &&
+        <div className="round-action-space">
+          {official && <p className="phase-message" role="status">All merchants have declared their goods.</p>}
+        </div>}
       {view.roundEnd && <button className="next-round" disabled={blocked && !view.scores}
         onClick={() => view.scores ? setShowScores(true)
           : onPhase({ type: 'advance', gameId: view.gameId, round: view.round })}>

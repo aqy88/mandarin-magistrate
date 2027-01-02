@@ -28,7 +28,7 @@ try {
   const view = page.getByLabel('View as')
   const start = button('Start Game')
   async function checkHonors(size) {
-    await button('Bonuses').tap()
+    await button('Trade Honors').tap()
     const honors = page.getByRole('dialog', { name: 'Canton Trade Honors' })
     await honors.waitFor()
     const expected = [['Tea', '20', '10'], ['Camphor', '15', '10'], ['Silk', '10', '5']]
@@ -36,6 +36,10 @@ try {
     assert.deepEqual(await honors.locator('tbody tr').evaluateAll(rows =>
       rows.map(row => Array.from(row.cells, cell => cell.textContent))), expected)
     assert.equal(await honors.locator('tbody img').count(), expected.length)
+    assert.deepEqual(await honors.locator('td .medal').evaluateAll(medals =>
+      medals.map(m => [m.dataset.good, m.dataset.place, getComputedStyle(m).animationName])),
+    expected.flatMap(([good]) => ['1', '2'].map(place => [good.toLowerCase(), place, 'none'])))
+    assert.ok(await honors.locator('.honors-page').evaluate(el => el.scrollWidth <= el.clientWidth))
     assert.equal(await honors.locator('details[open]').count(), 0)
     await honors.getByText('How Ties Work').tap()
     await honors.getByText(/Round each share down/).waitFor()

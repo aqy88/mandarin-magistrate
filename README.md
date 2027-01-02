@@ -72,7 +72,7 @@ After the last settlement and phone return, each official earns one turn. Each p
 
 [Check M15 and M16 on one phone](docs/M16-test-plan.md). In `/dev-room`, choose six seats and tap **Load inspection sample** → **Preview phone**. Try **Pass** with Andy’s six Tea claim, then reset and try **Take a Look-see** on the same shipment. Change **Crate size** before loading to try one to six cards.
 
-Tap **Bonuses** beside the round number for **Canton Trade Honors**. The panel lists silver awards and tie rules for the goods in play. It stays available while the handoff scroll is visible and Trade Ledger is locked.
+Tap **Trade Honors** beside the round number for **Canton Trade Honors**. The panel lists silver awards and tie rules for the goods in play. It stays available while the handoff scroll is visible and Trade Ledger is locked.
 
 ## Private phones, warehouses and declarations
 

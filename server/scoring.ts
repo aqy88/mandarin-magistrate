@@ -26,7 +26,7 @@ export function finalScores(game: Game): Score[] {
       if (!group.length) return
       const silver = Math.floor(purse / group.length)
       for (const { score } of group) {
-        score.honors.push({ good: good.id, silver, place })
+        score.honors.push({ good: good.id, silver, place, tied: group.length > 1 })
         score.total += silver
       }
     }

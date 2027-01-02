@@ -13,6 +13,10 @@ main.phone {
   color: #fff3d7;
   overflow-wrap: anywhere;
 }
+/* Center the inspection content in the free space, even for guests without
+   a footer. Auto margins collapse to zero on short screens. */
+.phone > .declarations,
+.phone > .warehouse-summary:not(.standings) { margin-block: auto; }
 .phone .phase, .hand-title {
   display: flex;
   align-items: center;

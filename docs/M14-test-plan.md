@@ -15,7 +15,7 @@ Choose **6** seats → **Load inspection sample** → **Preview phone**. Use **B
 | Andy | Check the declaration and discards. Tap **Pass** → **No**. | Only Andy’s claim appears. The ledger stays gray and all three choices remain available. |
 | Lily | Check the three actions. | All enabled. Andy’s canceled prompt never reserved Sam. |
 | Andy | **Pass** → **Yes**. Open Trade Ledger. | **Decision Recorded** shows **Pass**. The scroll and action buttons disappear. The ledger opens, everyone still has 50 silver and all warehouses are empty. |
-| Lily | Try to select a decision. | Sam is handling another crate. All three buttons and the ledger are disabled. Bonuses still works. |
+| Lily | Try to select a decision. | Sam is handling another crate. All three buttons and the ledger are disabled. Trade Honors still works. |
 | Lin | **Bribe** → **Yes**. | Alex is independent of Sam. Lin’s bribe is recorded without moving any silver. |
 | Mei | Check the three actions. | Alex is busy. All three are disabled. |
 | Sam and Alex | Check the overviews. | Both see four declarations with discards, two assignments each and four empty squares. No decision buttons or bribe history. |

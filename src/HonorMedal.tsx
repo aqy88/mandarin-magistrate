@@ -11,13 +11,14 @@ const engraving = {
   silk: 'M11 30L37 13C45 8 58 22 52 31L29 48 M11 30C2 37 19 59 29 48C37 39 19 23 11 30Z M17 41C21 48 29 42 21 36Q14 31 12 38 M21 30L44 15 M32 40L53 25 M32 23Q40 25 41 34 M36 38L48 42L55 36 M29 48L45 53L57 44L48 42 M41 47L45 48',
 }
 
-export function HonorMedal({ award, index }: { award: Score['honors'][number]; index: number }) {
+export function HonorMedal({ award, index }: { award: Pick<Score['honors'][number], 'good' | 'place' | 'silver'>; index?: number }) {
   const good = goods.find(g => g.id === award.good)
   if (good?.category !== 'legal') return null
   const label = good.name + ' · ' + (award.place === 1 ? 'First' : 'Second') + ' Merchant · +' + award.silver
   const path = engraving[good.id]
   return <span role="img" title={label} aria-label={label} data-good={good.id}
-    data-place={award.place} className="medal" style={{ animationDelay: (150 + index * 330) + 'ms' }}>
+    data-place={award.place} className={index === undefined ? 'medal' : 'medal stamp'}
+    style={index === undefined ? undefined : { animationDelay: (150 + index * 330) + 'ms' }}>
     <svg aria-hidden="true" viewBox="0 0 64 64" fill="none" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round">
       <path d={path} stroke="var(--glint)" transform="translate(0 2.4)" />
       <path d={path} stroke="currentColor" />

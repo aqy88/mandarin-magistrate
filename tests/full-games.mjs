@@ -174,7 +174,11 @@ async function run(browser, url, game) {
       await heading(p, 'Final Scores')
       assert.deepEqual(await p.locator('.score-rows summary').evaluateAll(rows =>
         rows.map(row => [...row.querySelectorAll('.medal')].map(m => [m.dataset.good, Number(m.dataset.place)]))),
-      game.scores.map(s => s.honors.map(h => [h.good, h.place])))
+      game.scores.map(s => [...s.honors].sort((a, b) => a.place - b.place).map(h => [h.good, h.place])))
+      assert.deepEqual(await p.locator('.score-rows details').evaluateAll(rows =>
+        rows.map(row => [...row.querySelectorAll('.awards span')].map(el => el.textContent))),
+      game.scores.map(s => [...s.honors].sort((a, b) => a.place - b.place).map(h =>
+        label(h.good) + ' · ' + (h.place === 1 ? 'First' : 'Second') + ' Merchant +' + h.silver + (h.tied ? ' (Tie)' : ''))))
       assert.ok(await p.locator('.score-rows').evaluate(el => el.scrollWidth <= el.clientWidth))
       assert.deepEqual(await p.locator('.score-rows summary').evaluateAll(rows => rows.map(row =>
         ['.rank','bdi','strong','small'].map(s => row.querySelector(s).textContent))),

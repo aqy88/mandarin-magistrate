@@ -1,3 +1,4 @@
+import { HonorMedal } from './HonorMedal'
 import { image } from './cardArt'
 import { copiesFor, goods } from './goods'
 import type { TableSize } from './tableSize'
@@ -21,8 +22,14 @@ export function TradeHonors({ capacity, close }: { capacity: TableSize; close: (
             {goods.map(g => g.bonuses && copiesFor(g, capacity) > 0 &&
               <tr key={g.id}>
                 <th scope="row"><img src={image(g.id)} alt="" draggable={false} />{g.name}</th>
-                <td>{g.bonuses[0]}</td>
-                <td>{g.bonuses[1]}</td>
+                {g.bonuses.map((silver, index) => (
+                  <td key={index}>
+                    <span className="honor-value">
+                      <HonorMedal award={{ good: g.id, place: index === 0 ? 1 : 2, silver }} />
+                      {silver}
+                    </span>
+                  </td>
+                ))}
               </tr>)}
           </tbody>
         </table>

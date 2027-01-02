@@ -56,7 +56,6 @@ export function Declaration({ room, view, blocked, error, onPhase, enlarge }: Pr
   const discarded = view.ownDiscard?.map(d => d.good) ?? []
   const name = (id: string) => room.players.find(p => p.id === id)!.name
 
-  const inspecting = view.phase === 'Inspection'
   const confirmed = !!ownDeclaration
   useLayoutEffect(() => {
     // On a short phone the packing controls can be a full screen below the claim.
@@ -137,7 +136,6 @@ export function Declaration({ room, view, blocked, error, onPhase, enlarge }: Pr
           ? <div className="discard-stacks"><Stock cards={discarded} /></div>
           : <p>Kept all</p>}
       </div>}
-      {official && inspecting && !view.roundEnd && <p className="phase-message" role="status">All merchants have declared their goods.</p>}
       {official && claims?.map(claim => {
         const batch = discardReport?.find(b => b.playerId === claim.playerId)
         return (

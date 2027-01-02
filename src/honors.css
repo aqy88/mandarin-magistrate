@@ -15,12 +15,16 @@
 /* Extend the tap target without increasing the header height. */
 .honors-trigger::after { content: ""; position: absolute; inset: -6px 0; }
 @media (max-width: 360px) {
-  .round-line { gap: 6px; }
-  .phone .round { letter-spacing: .06em; }
+  .phone .round-line .round { font-size: 14px; }
   .phone .declaration-heading { font-size: 6.8vw; }
-  .phone .ledger-trigger { padding-inline: 9px; }
+  .phone .ledger-trigger { font-size: 16px; padding-inline: 8px; }
   .honors thead { font-size: 16px; }
-  .phone .honors-trigger { padding-inline: 6px; }
+  .phone .phase { gap: 6px; }
+}
+@media (max-width: 410px) {
+  .phone .round-line { gap: 5px; }
+  .phone .round-line .round { letter-spacing: .045em; }
+  .phone .round-line .honors-trigger { font-size: 16px; padding-inline: 7px; }
 }
 .phone dialog.honors-dialog { max-width: 95vw; }
 .honors-page {
@@ -53,6 +57,8 @@
   box-shadow: 0 2px 3px #50210e55;
 }
 .honors td { font-size: clamp(26px, 7.6vw, 32px); text-align: center; }
+.honor-value { display: inline-flex; align-items: center; gap: clamp(4px, 1.4vw, 7px); }
+.honor-value .medal { width: clamp(27px, 8vw, 34px); }
 .honors td:first-of-type { color: #922718; }
 .honors summary { cursor: pointer; padding: 12px 0; color: #842717; list-style: none; }
 .honors summary::-webkit-details-marker { display: none; }

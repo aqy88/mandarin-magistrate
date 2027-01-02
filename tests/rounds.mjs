@@ -99,6 +99,12 @@ try {
   const medals = await p.locator('.medal').evaluateAll(nodes => nodes.map(el =>
     [getComputedStyle(el).animationName, parseFloat(getComputedStyle(el).animationDelay)]))
   assert.ok(medals.length >= 2)
+  const mei = p.locator('.score-rows details').filter({ has: p.getByText('Mei', { exact: true }) })
+  assert.deepEqual(await mei.locator('.medal').evaluateAll(nodes => nodes.map(m => m.dataset.place)), ['1', '2'])
+  assert.deepEqual(await p.locator('.score-rows details').first().locator('.awards span').allTextContents(),
+    ['Tea · First Merchant +20', 'Silk · First Merchant +5 (Tie)'])
+  assert.ok(await p.locator('.score-rows summary small').first().evaluate(el =>
+    parseFloat(getComputedStyle(el).marginTop) >= parseFloat(getComputedStyle(el).fontSize)))
   assert.ok(medals.every(([animation, delay], i) => animation === 'honor-stamp' && (!i || delay > medals[i-1][1])))
   await p.locator('.score-rows summary').first().tap()
   await p.locator('.score-rows details[open] img').first().waitFor()

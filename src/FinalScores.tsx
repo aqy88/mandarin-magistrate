@@ -23,20 +23,21 @@ export function FinalScores({ scores, warehouses, name, onTable, blocked }: Prop
       <div className="score-rows">
         {scores.map(s => {
           const stock = warehouses.find(w => w.playerId === s.playerId)!
+          const honors = [...s.honors].sort((a, b) => a.place - b.place)
           return <details key={s.playerId}>
             <summary>
               <span className="rank">{s.rank}</span>
               <span className="score-player">
                 <bdi>{name(s.playerId)}</bdi>
-                {!!s.honors.length && <span className="medals">
-                  {s.honors.map(h => <HonorMedal key={h.good} award={h} index={medalIndex++} />)}
+                {!!honors.length && <span className="medals">
+                  {honors.map(h => <HonorMedal key={h.good} award={h} index={medalIndex++} />)}
                 </span>}
               </span>
               <strong>{s.total}</strong>
               <small>Coins {s.coins} · Goods {s.value} · Honors {s.total - s.coins - s.value}</small>
             </summary>
-            {s.honors.length > 0 && <p className="awards">
-              {s.honors.map(h => <span key={h.good}>{goods.find(g => g.id === h.good)!.name} · {h.place === 1 ? 'First' : 'Second'} Merchant +{h.silver}</span>)}
+            {honors.length > 0 && <p className="awards">
+              {honors.map(h => <span key={h.good}>{goods.find(g => g.id === h.good)!.name} · {h.place === 1 ? 'First' : 'Second'} Merchant +{h.silver}{h.tied && ' (Tie)'}</span>)}
             </p>}
             {stock.faceUp.length ? <div className="stock-grid"><Stock cards={stock.faceUp} /></div>
               : <p>Empty warehouse</p>}

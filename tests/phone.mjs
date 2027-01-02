@@ -280,7 +280,7 @@ try {
     const discard = exchanges.includes(p) ? prior[pages.indexOf(p)][0] : 'Kept all'
     assert.equal(await p.locator('.packed-discards p').innerText(), discard)
     if (!i) {
-      await p.getByRole('button', { name: 'Bonuses' }).tap()
+      await p.getByRole('button', { name: 'Trade Honors' }).tap()
       await p.getByRole('dialog', { name: 'Canton Trade Honors' }).waitFor()
       await p.getByRole('button', { name: 'Close' }).tap()
       assert.equal(await p.locator('.goods-card[data-selected]').count(), 1)
@@ -321,7 +321,7 @@ try {
     assert.equal(await p.locator('.manifest').count(), merchants.includes(p) ? 1 : merchants.length)
     if (merchants.includes(p)) assert.equal(await p.locator('.claim-line').count(), 0)
     assert.equal(await p.locator('.crate-notice').count(), Number(merchants.includes(p)))
-    assert.ok(await p.getByRole('button', { name: 'Bonuses' }).isEnabled())
+    assert.ok(await p.getByRole('button', { name: 'Trade Honors' }).isEnabled())
     assert.equal(await p.locator('.claim-line + p').count(), merchants.includes(p) ? 0 : merchants.length)
     assert.equal(await p.locator('.ledger-trigger').isDisabled(), merchants.includes(p))
     assert.deepEqual(await p.locator('.inspection-actions button').allTextContents(),
@@ -333,10 +333,19 @@ try {
         return [fontFamily, fontWeight, fontSize, lineHeight]
       }
       assert.deepEqual(await p.locator('.assignment').evaluate(typography),
-        await p.locator('.declarations [role=status]').evaluate(typography))
+        await p.locator('.round-action-space [role=status]').evaluate(typography))
     }
     assert.equal(await p.locator('.manifest small').count(), merchants.includes(p) ? 0 : 2)
   }
+  // Tall guest phones have no admin footer to keep space below the crate.
+  const guest = merchants.find(p => p !== host)
+  await guest.setViewportSize({ width: 490, height: 1053 })
+  assert.ok(await guest.locator('.declarations').evaluate(el => {
+    const header = document.querySelector('.round-info').getBoundingClientRect()
+    const box = el.getBoundingClientRect()
+    return box.top - header.bottom > 40 && innerHeight - box.bottom > 40
+  }))
+  await guest.setViewportSize({ width: sizes[pages.indexOf(guest)][0], height: sizes[pages.indexOf(guest)][1] })
   const inspected = merchants[0]
   const sibling = merchants.find((p, i) => i && inspectors[i] === inspectors[0])
   const independent = merchants.find((p, i) => inspectors[i] !== inspectors[0])
@@ -481,8 +490,15 @@ try {
   await choose(sibling, 'Yes')
   await sibling.locator('.crate-return[open]').waitFor()
   for (const p of pages) assert.equal(await p.locator('.round').textContent(), 'Round 1')
+  // Passing the last crate must not displace cards on other phones.
+  const watched = [independent, recipient]
+  for (const p of watched) await p.setViewportSize({ width: 490, height: 1053 })
+  const positions = () => Promise.all(watched.map(p =>
+    p.locator('.warehouse-summary, .manifest').first().evaluate(el => el.getBoundingClientRect().top + scrollY)))
+  const beforeCompletion = await positions()
   await choose(sibling, 'Confirm')
   await Promise.all(pages.map(p => p.getByRole('heading', { name: 'Round Complete' }).waitFor()))
+  assert.deepEqual(await positions(), beforeCompletion)
   const balances = await Promise.all(pages.map(p => p.locator('.purse strong').textContent()))
   await choose(sibling, 'Advance to next round')
   await sibling.getByRole('heading', { name: 'Discard Phase' }).waitFor()

@@ -19,7 +19,7 @@ export type Score = {
   rank: number
   coins: number
   value: number
-  honors: { good: GoodId; silver: number; place: 1 | 2 }[]
+  honors: { good: GoodId; silver: number; place: 1 | 2; tied: boolean }[]
   total: number
 }
 

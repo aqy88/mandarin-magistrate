@@ -97,7 +97,7 @@ Every player serves with three different partners, holds each office at least on
 
 ## 4. Playing a round
 
-Every phone shows the round number, current phase and officials. Merchants see their assigned inspector at the top. Tap **Bonuses** beside the round number to see **Canton Trade Honors** without losing a selection. It lists available goods, First and Second Merchant awards and tie rules. It shows no standings and stays available during handoff.
+Every phone shows the round number, current phase and officials. Merchants see their assigned inspector at the top. Tap **Trade Honors** beside the round number to see **Canton Trade Honors** without losing a selection. It lists available goods, First and Second Merchant awards and tie rules. It shows no standings and stays available during handoff.
 
 ### Opening the round
 
