@@ -36,6 +36,7 @@ export interface RoomEvents {
   decideInspection: (request: InspectionRequest, reply: (result: { error?: string }) => void) => void
   advanceDeclarations: (request: DeclarationRequest, reply: (result: { error?: string }) => void) => void
   confirmDiscard: (request: DiscardRequest, reply: (result: { error?: string }) => void) => void
+  leaveLobby: (code: string, reply: (result: { error?: string }) => void) => void
   cancelLobby: (code: string, reply: (result: { error?: string }) => void) => void
   startGame: (reply: (result: RoomResult) => void) => void
   manageSeats: (change: SeatChange, reply: (result: RoomResult) => void) => void

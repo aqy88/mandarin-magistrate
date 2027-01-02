@@ -178,6 +178,15 @@ export function useLobby() {
     })
   }
 
+  function leaveLobby() {
+    if (!room || room.gameId || isHost) return
+    return submit(async () => {
+      const result = await socket.timeout(timeout).emitWithAck('leaveLobby', room.code)
+      if (result.error) setError(result.error)
+      else leaveTable()
+    })
+  }
+
   function cancelLobby() {
     if (!room || room.gameId || !isHost) return
     return submit(async () => {
@@ -190,5 +199,5 @@ export function useLobby() {
     return submit(async () => updateRoom(await socket.timeout(timeout).emitWithAck('startGame')))
   }
 
-  return { room, phone, tableAction, isHost, pending, ready, error, setError, enterRoom, manageSeats, startGame, cancelLobby, discard, redrawLanded, playPhase }
+  return { room, phone, tableAction, isHost, pending, ready, error, setError, enterRoom, manageSeats, startGame, cancelLobby, leaveLobby, discard, redrawLanded, playPhase }
 }

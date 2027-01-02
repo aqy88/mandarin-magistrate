@@ -19,12 +19,12 @@ export function attachRoomServer(server: HttpServer | Http2SecureServer, rooms =
     server, { serveClient: false, destroyUpgrade: false },
   )
 
-  function detach(seat: Seat, reason: 'removed' | 'replaced' | 'ended' | 'lobbyCancelled') {
+  function detach(seat: Seat, reason?: 'removed' | 'replaced' | 'ended' | 'lobbyCancelled') {
     const previous = seat.socketId && io.sockets.sockets.get(seat.socketId)
     if (previous) {
       delete previous.data.seat
       previous.leave(seat.room.code)
-      previous.emit(reason)
+      if (reason) previous.emit(reason)
     }
     delete seat.socketId
   }
@@ -115,6 +115,19 @@ export function attachRoomServer(server: HttpServer | Http2SecureServer, rooms =
         sendPhones(room)
       }
       reply(result)
+    })
+
+    socket.on('leaveLobby', (code, reply) => {
+      if (typeof reply !== 'function') return
+      const seat = socket.data.seat
+      if (!seat || seat.socketId !== socket.id || seat.room.code !== code) return reply({ error: 'No active seat.' })
+      const { room, player } = seat
+      if (room.gameId) return reply({ error: 'This game has already started.' })
+      if (!seats.revokeGuest(room, player.id)) return reply({ error: 'Only guests can leave the lobby.' })
+      rooms.removeGuest(room, player)
+      detach(seat)
+      socket.to(room.code).emit('rosterChanged', room)
+      reply({})
     })
 
     socket.on('cancelLobby', (code, reply) => {

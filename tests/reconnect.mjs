@@ -80,6 +80,16 @@ try {
   assert.ok(await start.isEnabled())
   await checkRoster(third)
   assert.equal(await third.locator('.start').count(), 0)
+  assert.equal(await host.getByRole('button', { name: 'Leave Lobby' }).count(), 0)
+  await third.getByRole('button', { name: 'Leave Lobby' }).tap()
+  await third.getByText('Create room', { exact: true }).waitFor()
+  for (const page of [host, guest]) await page.getByText('2/3 seats filled').waitFor()
+  assert.ok(await start.isDisabled())
+  await third.reload()
+  await third.getByLabel('Host Name').waitFor()
+  await join(third, 'Mei')
+  await checkRoster(host)
+  assert.ok(await start.isEnabled())
 
   // Closing a tab drops its session storage but retains the phone's saved seat.
   const device = guest.context()

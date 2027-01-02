@@ -7,6 +7,7 @@ type Props = {
   pending: boolean
   error: string
   onChange?: (change: SeatChange) => void
+  onLeave?: () => void
   onCancel?: () => void
   onStart: () => void
 }
@@ -24,7 +25,7 @@ function guardStartTap(x: number, y: number) {
   window.setTimeout(() => window.removeEventListener('click', guard, true), 400)
 }
 
-export function Roster({ room, isHost, pending, error, onChange, onStart, onCancel }: Props) {
+export function Roster({ room, isHost, pending, error, onChange, onStart, onCancel, onLeave }: Props) {
   const canManage = isHost && !room.gameId
   const blocker = startBlocker(room)
   return (
@@ -94,6 +95,9 @@ export function Roster({ room, isHost, pending, error, onChange, onStart, onCanc
         }}>
           Cancel Lobby
         </button>
+      )}
+      {!isHost && !room.gameId && onLeave && (
+        <button className="leave-lobby" disabled={pending} onClick={onLeave}>Leave Lobby</button>
       )}
       {room.gameId && <p className="started" role="status">Game started</p>}
     </div>
