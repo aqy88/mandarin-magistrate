@@ -1,3 +1,4 @@
+import { Silver } from './Silver'
 import { useLayoutEffect, type ReactNode } from 'react'
 import { image } from './cardArt'
 import { goods } from './goods'
@@ -19,8 +20,8 @@ function Line({ label, children }: { label: string; children: ReactNode }) {
   return <div className="report-line"><span>{label}</span><div>{children}</div></div>
 }
 
-function Silver({ amount }: { amount: number }) {
-  return <span className={amount > 0 ? 'gain' : amount < 0 ? 'loss' : undefined}>{signed(amount)} silver</span>
+function SignedSilver({ amount }: { amount: number }) {
+  return <span className={amount > 0 ? 'gain' : amount < 0 ? 'loss' : undefined}><Silver amount={signed(amount)} /></span>
 }
 
 export function ActionDetails({ report, official = false }: { report: ActionReport; official?: boolean }) {
@@ -36,23 +37,21 @@ export function ActionDetails({ report, official = false }: { report: ActionRepo
       ? accepted.map(g => <div key={g.id}>{g.label}</div>) : 'None'}</Line>
     {inspected && <Line label="Confiscated Goods">{honest ? 'None' :
       groups(report.confiscated, goods).map(g => <div key={g.id}>
-        {g.label} (<Silver amount={-sign * g.count * g.penalty} />)
+        {g.label} (<SignedSilver amount={-sign * g.count * g.penalty} />)
       </div>)}</Line>}
     {paid && (report.action === 'bribe' || honest || inGoods) &&
       <Line label={report.action === 'bribe' ? 'Paid Bribe' : honest ? 'Compensation' : 'Paid Fine'}>
-        {!!paid.silver && <Silver amount={sign * (honest ? 1 : -1) * paid.silver} />}
+        {!!paid.silver && <SignedSilver amount={sign * (honest ? 1 : -1) * paid.silver} />}
         {!!paid.silver && inGoods && ' · '}{inGoods}
         {!paid.silver && !inGoods && 'None'}
       </Line>}
-    {inspected && report.forgiven > 0 && <Line label="Forgiven">{report.forgiven} silver</Line>}
+    {inspected && report.forgiven > 0 && <Line label="Forgiven"><Silver amount={report.forgiven} /></Line>}
   </div>
 }
 
 function Change({ net }: { net: NetChange }) {
   return <>
-    <Line label="Net Change"><span className="net-silver">
-      <span className="report-coin" aria-hidden="true" /><Silver amount={net.silver} />
-    </span></Line>
+    <Line label="Net Change"><span className="net-silver"><SignedSilver amount={net.silver} /></span></Line>
     {!!net.goods.length && <div className="net-goods">
       {catalog.map(({ id, name }) => {
         const count = net.goods.find(g => g.good === id)?.count

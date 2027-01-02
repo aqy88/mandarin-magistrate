@@ -88,7 +88,16 @@ try {
       inspectors.push(who)
     }
     const balance = p.locator('.purse strong')
-    assert.equal(await balance.innerText(), '50 silver')
+    assert.equal(await balance.textContent(), '50 silver')
+    assert.ok(await balance.locator('.silver-coin').evaluate(coin => {
+      const parent = coin.parentElement
+      const box = coin.getBoundingClientRect()
+      const value = document.createRange()
+      value.selectNodeContents(parent.firstChild)
+      return coin.getAttribute('aria-hidden') === 'true' && parent.textContent === '50 silver' &&
+        Math.abs(box.height - parseFloat(getComputedStyle(parent).fontSize)) < 1 &&
+        box.left > value.getBoundingClientRect().right && box.height === box.width
+    }))
     await balance.tap()
     assert.equal(await p.locator('dialog[open]').count(), 0)
     await p.getByRole('button', { name: 'Trade Ledger', exact: true }).tap()
@@ -98,6 +107,7 @@ try {
     assert.equal(await p.locator('dialog li span').filter({ hasText: '(You)' }).textContent(), names[i] + ' (You)')
     assert.deepEqual(await p.locator('.ledger-list strong span').allTextContents(),
       Array(6).fill(['50 silver (coins)', '0 silver (goods)']).flat())
+    assert.equal(await p.locator('.ledger-list .silver-coin').count(), 12)
     assert.ok(await p.locator('.ledger-list li > span').evaluateAll(nodes => nodes.every(n =>
       n.offsetHeight <= 2.3 * parseFloat(getComputedStyle(n).fontSize))))
     const sketches = p.locator('dialog li > span + strong + button img')
@@ -200,10 +210,15 @@ try {
   for (const p of exchanges) await p.evaluate(() => {
     window.flights = []
     new MutationObserver(() => {
-      const slot = document.querySelector('[data-flight=out], [data-flight=in]')
+      const slot = document.querySelector('[data-flight=out], [data-flight=in], [data-flight=flip]')
       const animation = slot?.querySelector('button')?.getAnimations()[0]
       if (!animation || window.flights.at(-1)?.direction === slot.dataset.flight) return
       const direction = slot.dataset.flight
+      if (direction === 'flip') {
+        window.flights.push({ direction, phase: document.querySelector('.phase h1').textContent })
+        animation.finished.then(() => { window.flipped = true }, () => {})
+        return
+      }
       const frames = animation.effect.getKeyframes()
       const x = new DOMMatrix(frames.at(direction === 'out' ? -1 : 0).transform).m41
       const box = slot.getBoundingClientRect()
@@ -248,7 +263,10 @@ try {
   for (const p of exchanges) {
     assert.equal(await p.evaluate(() => !!window.overflowed), false)
     assert.deepEqual(await p.evaluate(() => window.flights),
-      [{ direction: 'out', clearsEdge: true }, { direction: 'in', clearsEdge: true }])
+      [{ direction: 'out', clearsEdge: true }, { direction: 'in', clearsEdge: true },
+        { direction: 'flip', phase: 'Discard Phase' }])
+    assert.equal(await p.evaluate(() => window.flipped), true)
+    assert.equal(await p.locator('.redraw-back').count(), 0)
   }
   const after = await Promise.all(pages.map(hand))
   for (const [i, p] of pages.entries()) {

@@ -202,6 +202,9 @@ main.phone { margin-inline: auto; }
   background: #05152366;
 }
 .card-slot[data-flight] .goods-card { z-index: 2; pointer-events: none; }
+.goods-card .redraw-back { position: absolute; inset: 0; }
+.goods-card .redraw-back + img { opacity: 0; }
+[data-flight=flip] .redraw-back + img { transform: scaleX(-1); }
 .inactive .goods-card img { filter: grayscale(1) brightness(.78); }
 .discard-actions p { margin: 0 0 16px; font-size: 19px; }
 .phone .confirm-discard { font-size: 23px; min-height: 50px; margin: 0; }

@@ -39,7 +39,10 @@ try {
   assert.deepEqual(await page.locator('.payment-good b').allTextContents(), ['×2', '×1', '×1'])
   const silver = page.getByLabel('Silver', { exact: true })
   const total = page.locator('.bribe-total')
-  const check = async value => assert.equal(await total.locator('span').textContent(), value + ' silver')
+  const check = async value => {
+    assert.equal(await total.locator('span').textContent(), value + ' silver')
+    assert.equal(await total.locator('.silver-coin').count(), 1)
+  }
   assert.equal(await silver.getAttribute('inputmode'), 'numeric')
   await check(0)
   for (const bad of ['0', '-1', '2.5', '3e1', '51']) {

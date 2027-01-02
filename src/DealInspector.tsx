@@ -1,3 +1,4 @@
+import { Silver } from './Silver'
 import type { DeveloperView } from './developer'
 import { goods } from './goods'
 
@@ -17,7 +18,7 @@ export function DealInspector({ view, pending, retry }: {
     <details className="inspector deal">
       <summary>{round === 1 && phase === 'Discard' ? 'Opening deal' : 'Round ' + round} · {dealt} cards in hand</summary>
       <div>
-        <p>Draw pile {deal.draw} · Discard pile {deal.discard} · {total} silver</p>
+        <p>Draw pile {deal.draw} · Discard pile {deal.discard} · <Silver amount={total} /></p>
         {view.phone.round !== round && <p>Reviewing round {view.phone.round} on this phone</p>}
         {view.phone.gunboats && <p>Gunboats · {deal.extras} extra cards</p>}
         <table aria-label="Hands and balances">

@@ -3,7 +3,7 @@ import type { PhoneView, RoundRequest } from './phone'
 import { goods } from './goods'
 import { image } from './cardArt'
 
-type Stage = 'initial' | 'away' | 'settled'
+type Stage = 'initial' | 'away' | 'landed' | 'settled'
 
 function fly(card: HTMLElement, incoming: boolean, index: number) {
   const bounds = card.getBoundingClientRect()
@@ -19,6 +19,23 @@ function fly(card: HTMLElement, incoming: boolean, index: number) {
   }, { duration: incoming ? 460 : 340, delay: index * 48, fill: 'both' })
 }
 
+// Turn a single plane, swapping the art edge-on so WebKit never shows
+// a mirrored face. Every slot starts on the same frame after the last landing.
+function flip(card: HTMLElement) {
+  const [back, face] = card.querySelectorAll('img')
+  const timing = { duration: 440, delay: 140, fill: 'both' } as const
+  const offset = [0, .499, .501, 1]
+  return [
+    card.animate({ transform: [
+      'perspective(720px) translateZ(0) rotateY(0deg)',
+      'perspective(720px) translateZ(36px) rotateY(90deg)',
+      'perspective(720px) translateZ(0) rotateY(180deg)',
+    ] }, { ...timing, easing: 'ease-in-out' }),
+    back.animate({ opacity: [1, 1, 0, 0], offset }, timing),
+    face.animate({ opacity: [0, 0, 1, 1], offset }, timing),
+  ]
+}
+
 export function useRedraw(view: PhoneView, onLanded?: (request: RoundRequest) => void, previewArrival = false) {
   const grid = useRef<HTMLDivElement>(null)
   const { gameId, round, waiting, redrawing, ownDiscard } = view
@@ -29,29 +46,29 @@ export function useRedraw(view: PhoneView, onLanded?: (request: RoundRequest) =>
   // The developer room can replay a returning seat's exchange after the table advances.
   const showExchange = view.phase === 'Discard' || (!onLanded && view.phase === 'Declaration' && !view.ownDeclaration)
   const flight = !showExchange || !exchanged || timedOut || stage === 'settled' ? undefined
-    : stage === 'initial' ? 'out' : waiting ? 'empty' : 'in'
+    : stage === 'initial' ? 'out' : waiting ? 'empty' : stage === 'landed' ? 'flip' : 'in'
 
-  // Cache the possible faces while the merchant chooses, so a new good is
-  // ready to paint as soon as its card crosses the edge of the screen.
+  // Warm both sides while the merchant chooses cards.
   useEffect(() => {
     if (view.phase !== 'Discard' || view.merchantIds.length) return
-    for (const { id } of goods) {
+    for (const id of ['back', ...goods.map(g => g.id)]) {
       const face = new Image()
       face.src = image(id)
     }
   }, [view.phase, view.merchantIds.length])
 
   useLayoutEffect(() => {
-    if (flight !== 'out' && flight !== 'in') return
-    const next = flight === 'out' ? 'away' : 'settled'
+    if (!flight || flight === 'empty') return
+    const next = flight === 'out' ? 'away' : flight === 'in' ? 'landed' : 'settled'
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate) {
-      setStage(next)
+      setStage(flight === 'out' ? 'away' : 'settled')
       return
     }
     // Play the whole wave before changing faces, including for the last merchant
     // whose confirmation and replacement hand arrive in a single server message.
     const cards = [...grid.current!.querySelectorAll<HTMLElement>('[data-flight] .goods-card')]
-    const animations = cards.reverse().map((card, i) => fly(card, flight === 'in', i))
+    const animations = flight === 'flip' ? cards.flatMap(flip)
+      : cards.reverse().map((card, i) => fly(card, flight === 'in', i))
     let active = true
     Promise.allSettled(animations.map(a => a.finished)).then(() => {
       if (active) setStage(next)

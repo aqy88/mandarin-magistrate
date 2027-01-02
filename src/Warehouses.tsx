@@ -1,3 +1,4 @@
+import { Silver } from './Silver'
 import { useState } from 'react'
 import { Stack, Stock } from './StockCards'
 import type { PhoneView, WarehouseView } from './phone'
@@ -23,8 +24,8 @@ export function Warehouses({ room, view, close }: { room: RoomView; view: PhoneV
               <li key={p.id}>
                 <span><bdi>{p.name}</bdi>{p.id === view.playerId && ' (You)'}{!p.connected && ' · Offline'}</span>
                 <strong>
-                  <span>{silver(p.id)} silver <small>(coins)</small></span>
-                  <span>{values.total} silver <small>(goods)</small></span>
+                  <span><Silver amount={silver(p.id)} /> <small>(coins)</small></span>
+                  <span><Silver amount={values.total} /> <small>(goods)</small></span>
                 </strong>
                 <button className="warehouse-link" aria-label={'Open warehouse for ' + p.name}
                   title={'Open warehouse for ' + p.name} onClick={() => setSeat(i)}>
@@ -40,7 +41,7 @@ export function Warehouses({ room, view, close }: { room: RoomView; view: PhoneV
           <button aria-label="Previous warehouse" onClick={() => setSeat((seat + players.length - 1) % players.length)}>‹</button>
           <div aria-live="polite">
             <h2><bdi>{player.name}</bdi>{player.id === view.playerId && ' (You)'}</h2>
-            <p>{silver(player.id)} silver</p>
+            <p><Silver amount={silver(player.id)} /></p>
           </div>
           <button aria-label="Next warehouse" onClick={() => setSeat((seat + 1) % players.length)}>›</button>
         </div>
@@ -60,11 +61,11 @@ function WarehouseInventory({ stock }: { stock: WarehouseView }) {
     <div className="ledger-page" role="region" aria-label="Warehouse inventory" tabIndex={0}>
       {!stock.faceUp.length && !stock.hiddenCount && <p className="ledger-empty">No goods stored yet.</p>}
       {stock.faceUp.length > 0 && <>
-        <h3>Face up <span>({faceUp} silver)</span></h3>
+        <h3>Face up <span>(<Silver amount={faceUp} />)</span></h3>
         <div className="stock-grid"><Stock cards={stock.faceUp} /></div>
       </>}
       {stock.hiddenCount > 0 && <>
-        <h3>Face down{faceDown !== undefined && <> <span>({faceDown} silver)</span></>}</h3>
+        <h3>Face down{faceDown !== undefined && <> <span>(<Silver amount={faceDown} />)</span></>}</h3>
         <div className="stock-grid">
           {stock.ownHidden ? <Stock cards={stock.ownHidden} /> :
             <Stack good="back" label="Face-down cards" count={stock.hiddenCount} />}

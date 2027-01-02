@@ -1,3 +1,4 @@
+import { Silver } from './Silver'
 import { useLayoutEffect, useState } from 'react'
 import { countGoods } from './cardArt'
 import { goods, type GoodId } from './goods'
@@ -68,16 +69,16 @@ export function DebtSettlement({ debt, view, blocked, name, onPhase }: Props) {
       <h2>{fine ? 'Pay Fine' : 'Pay Compensation'}</h2>
       <p>To <bdi>{recipient}</bdi></p>
       <div className="debt-amounts">
-        <span>Owed<b>{amount} silver</b></span>
-        <span>Paid<b>{silver} silver</b></span>
-        <span>Due<b>{due} silver</b></span>
+        <span>Owed<b><Silver amount={amount} /></b></span>
+        <span>Paid<b><Silver amount={silver} /></b></span>
+        <span>Due<b><Silver amount={due} /></b></span>
       </div>
       <PaymentGoods stock={stock} selected={selected} blocked={blocked} stopAdding={quote.canPay}
         showContraband={quote.showContraband} onAdd={id => setSelected([...selected, id])}
         onRemove={remove} empty={notice} />
       {stock.length > 0 && <div className="payment-totals" aria-live="polite">
-        <p>Selected <b>{quote.value} silver</b></p>
-        {!notice && <p>Outstanding <b>{quote.outstanding} silver</b></p>}
+        <p>Selected <b><Silver amount={quote.value} /></b></p>
+        {!notice && <p>Outstanding <b><Silver amount={quote.outstanding} /></b></p>}
         {!quote.canPay && hasHidden && <small>{quote.showContraband
           ? 'Select contraband for the balance.' : 'Use all legal goods before contraband.'}</small>}
       </div>}

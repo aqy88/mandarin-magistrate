@@ -1,3 +1,4 @@
+import { Silver } from './Silver'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { quoteBribe } from './bribe'
 import type { GoodId } from './goods'
@@ -47,7 +48,7 @@ export function BribeSettlement({ merchant, recipient, warehouse, balance, block
       <h2>Settle Bribe</h2>
       <p>To <bdi>{recipient}</bdi></p>
       <label className="bribe-coins">
-        <span>Silver <small>{balance} available</small></span>
+        <span>Silver <small><Silver amount={balance} /> available</small></span>
         <input aria-label="Silver" type="text" inputMode="numeric" autoComplete="off" placeholder="0"
           disabled={blocked} value={amount} onChange={event => setAmount(event.target.value)}
           aria-invalid={!!quote.error} aria-describedby={quote.error ? 'bribe-error' : undefined} />
@@ -57,7 +58,7 @@ export function BribeSettlement({ merchant, recipient, warehouse, balance, block
         onAdd={id => setSelected([...selected, id])}
         onRemove={id => setSelected(selected.filter((_, i) => i !== selected.lastIndexOf(id)))} />
       <div className="bribe-total">
-        Total Bribe Value <span aria-live="polite">{quote.error ? '—' : quote.total + ' silver'}</span>
+        Total Bribe Value <span aria-live="polite">{quote.total === undefined ? '—' : <Silver amount={quote.total} />}</span>
       </div>
       <div className="ledger-actions bribe-actions">
         <button aria-haspopup="dialog" disabled={blocked || sharing} onClick={() => setPanel('goods')}>
@@ -86,12 +87,12 @@ export function BribeSettlement({ merchant, recipient, warehouse, balance, block
           <h2 id="bribe-title">Confirm Bribe</h2>
           <p>To <bdi>{recipient}</bdi></p>
           <div className="ledger-page">
-            <p><span>Coins</span><span>{quote.silver} silver</span></p>
+            <p><span>Coins</span><span><Silver amount={quote.silver} /></span></p>
             {quote.items.map(item => <p key={item.id}>
               <span>{item.name} · {item.count} × {item.value}</span>
-              <span>{item.subtotal} silver</span>
+              <span><Silver amount={item.subtotal} /></span>
             </p>)}
-            <p><span>Total</span><span>{quote.total} silver</span></p>
+            <p><span>Total</span><span><Silver amount={quote.total} /></span></p>
           </div>
           <button disabled={blocked || quote.total === 0} onClick={() => submit(false)}>Confirm Payment</button>
           <button onClick={() => dialog.current?.close()}>Back</button>

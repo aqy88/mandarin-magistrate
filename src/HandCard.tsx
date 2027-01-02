@@ -6,11 +6,12 @@ type Props = {
   position: number
   selected: boolean
   redrawn?: boolean
+  back?: string
   onTap?: () => void
   onEnlarge: () => void
 }
 
-export function HandCard({ src, label, position, selected, redrawn, onTap, onEnlarge }: Props) {
+export function HandCard({ src, label, position, selected, redrawn, back, onTap, onEnlarge }: Props) {
   const press = useRef<{ x: number; y: number; timer: number } | null>(null)
   const skipClick = useRef(false)
 
@@ -71,6 +72,7 @@ export function HandCard({ src, label, position, selected, redrawn, onTap, onEnl
         if (onTap) onTap()
         else if (!event.detail) onEnlarge()
       }}>
+      {back && <img className="redraw-back" src={back} alt="" draggable={false} />}
       <img src={src} alt={label} draggable={false} />
     </button>
   )

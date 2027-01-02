@@ -1,3 +1,4 @@
+import { Silver } from './Silver'
 import type { ReactNode } from 'react'
 import { countGoods } from './cardArt'
 import { goods, type GoodId } from './goods'
@@ -27,7 +28,7 @@ export function PaymentGoods({ stock, selected, blocked, stopAdding, showContrab
         const quantity = quantities.get(id) ?? 0
         return <div className="payment-good" key={id}>
           <Stack good={id} label={name} count={count} />
-          <div>{name}<small>{value} silver each</small></div>
+          <div>{name}<small><Silver amount={value} /> each</small></div>
           <div className="quantity">
             <button aria-label={'Remove ' + name} disabled={blocked || !quantity} onClick={() => onRemove(id)}>−</button>
             <span>{quantity}</span>

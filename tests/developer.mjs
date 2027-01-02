@@ -195,9 +195,36 @@ try {
   await page.getByText('Draw pile 164 · Discard pile 4 · 300 silver').waitFor()
   assert.equal(await page.locator('.deal .hand').innerText(), 'Camphor · Tea · Tea · Silk · Tea · Opium')
   await page.locator('.deal summary').tap()
+  // Record both sides in the browser so slow test runners cannot miss the flip.
+  await page.evaluate(() => {
+    const observer = new MutationObserver(() => {
+      const arriving = [...document.querySelectorAll('[data-flight=in] button')]
+      if (arriving.length && !window.arrival) {
+        window.arrival = arriving.map(card => {
+          const [back, face] = card.querySelectorAll('img')
+          return [back.src.endsWith('back.webp'), getComputedStyle(back).opacity, getComputedStyle(face).opacity]
+        })
+        window.wave = arriving.map(card => card.getAnimations()[0])
+      }
+      const slots = [...document.querySelectorAll('[data-flight=flip]')]
+      if (!slots.length) return
+      observer.disconnect()
+      window.finishedWave = window.wave.every(a => a.playState !== 'running')
+      const turns = slots.map(slot => slot.querySelector('button').getAnimations()[0])
+      Promise.all(turns.map(a => a.ready)).then(() => {
+        window.synchronized = new Set(turns.map(a => a.startTime)).size === 1
+      })
+    })
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true })
+  })
   await button('Preview phone').tap()
   assert.equal(await marked.count(), 0)
   await page.getByText('Declaration Phase', { exact: true }).waitFor()
+  assert.deepEqual(await page.evaluate(() => window.arrival), Array(4).fill([true, '1', '0']))
+  assert.ok(await page.evaluate(() => window.finishedWave && window.synchronized))
+  assert.equal(await page.locator('.redraw-back').count(), 0)
+  assert.deepEqual(await cards.locator('img').evaluateAll(nodes => nodes.map(img => img.alt)),
+    ['Camphor', 'Tea', 'Tea', 'Silk', 'Tea', 'Opium'])
   assert.deepEqual(await cards.evaluateAll(nodes => nodes.map(n => n.hasAttribute('data-redrawn'))),
     [false, true, true, true, true, false])
   await button('Back to developer room').tap()

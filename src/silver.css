@@ -1,0 +1,18 @@
+.silver-amount {
+  display: inline-flex;
+  align-items: center;
+  gap: .21em;
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.silver-coin {
+  display: inline-grid;
+  place-items: center;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  border: 1px solid #6f6c66;
+  box-shadow: inset 0 0 0 1px #f8f6f1, inset 0 0 0 2px #99968d, 0 1px 1px #3b291b40;
+  background: linear-gradient(135deg, #a6a6a1, #fdfdfb 45%, #a6a6a4 84%);
+}
+.silver-coin::before { content: '銀'; color: #484847; font: 700 .62em/1 serif; text-shadow: 0 1px #fff; }

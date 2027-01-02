@@ -1,3 +1,4 @@
+import { Silver } from './Silver'
 import { useEffect, useRef, useState } from 'react'
 import { goods, type GoodId } from './goods'
 import type { DiscardRequest, PhaseRequest, PhoneView, RoundRequest } from './phone'
@@ -103,7 +104,7 @@ export function PlayerScreen({ room, host, waitingForHost, onTable, view, error,
             <h1 className={phase !== 'Discard' ? 'declaration-heading' : undefined}>{heading}</h1>
           </div>
           <div className="purse">
-            <strong>{silver(view.playerId)} silver</strong>
+            <strong><Silver amount={silver(view.playerId)} /></strong>
             <button className="ledger-trigger" disabled={ledgerLocked} aria-haspopup="dialog" onClick={() => setDetail('balances')}>
               Trade Ledger
             </button>
@@ -174,6 +175,7 @@ export function PlayerScreen({ room, host, waitingForHost, onTable, view, error,
                 <div key={i} className="card-slot" data-flight={motion} inert={!!motion}>
                   {motion !== 'empty' && (
                     <HandCard key={motion === 'out' ? 'discard' : card.id} src={image(good)} label={label} position={i + 1}
+                      back={motion === 'in' || motion === 'flip' ? image('back') : undefined}
                       redrawn={!!discard && !view.waiting && motion !== 'out'}
                       selected={selected.includes(card.id)} onTap={canChoose ? () => toggle(card.id) : undefined}
                       onEnlarge={() => setDetail(good)} />

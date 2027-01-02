@@ -36,7 +36,7 @@ try {
       el.scrollTop = 0
       const top = positions()
       const start = el.querySelector('.report-line').getBoundingClientRect().top - el.getBoundingClientRect().top
-      const coin = el.querySelector('.report-coin')
+      const coin = el.querySelector('.net-silver .silver-coin')
       const size = parseFloat(getComputedStyle(coin).fontSize)
       el.scrollTop = el.scrollHeight
       return start >= 7 && start <= 10 && Math.abs(coin.getBoundingClientRect().height - size) < 1 &&

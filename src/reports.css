@@ -67,18 +67,6 @@ main.phone.reporting {
   background: #8b2a19;
   border-radius: 3px;
 }
-.net-silver { display: inline-flex; align-items: center; gap: 5px; }
-.report-coin {
-  display: inline-grid;
-  place-items: center;
-  width: 1em;
-  height: 1em;
-  border-radius: 50%;
-  border: 1px solid #6f6c66;
-  box-shadow: inset 0 0 0 1px #f8f6f1, inset 0 0 0 2px #99968d, 0 1px 1px #3b291b40;
-  background: linear-gradient(135deg, #a6a6a1, #fdfdfb 45%, #a6a6a4 84%);
-}
-.report-coin::before { content: '銀'; color: #484847; font: 700 .62em/1 serif; text-shadow: 0 1px #fff; }
 .net-goods {
   display: flex;
   justify-content: flex-end;
