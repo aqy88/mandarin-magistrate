@@ -146,6 +146,8 @@ The server keeps rooms and reservations in memory until restart. Closing the hos
 3. Restore the guest's seat and double-tap **Start Game**. Each phone shows **Round 1** and **Discard Phase** with its own six cards. The server creates one game and locks the roster and table size.
 4. Refresh the host and a guest. Both return to the same game. The size selector and removal buttons stay hidden. A new player cannot join.
 
+All six cards fly in face down and flip together once the last card lands. On subsequent rounds, only new cards make this entrance. Kept cards stay face up. The final refill waits until you dismiss the Gunboats notice. Refreshing the page restores your hand without replaying the deal.
+
 Tap or click up to five cards to toggle their gold outlines. Hold a card to enlarge it. Merchants choose **Confirm Discard** or **Keep All** and review the choice before locking it in. Officials can enlarge their cards but cannot discard.
 
 After **Yes**, discarded cards fly off to the right and leave empty slots. The last merchant to confirm triggers a single exchange for the table. The server puts all discards into the pile, then replaces the chosen cards in seat order. Kept cards stay in their slots. Replacement cards fly in face down from the left, even when the same good returns. Once the last card lands, all replacements pause briefly and flip together. Reduce Motion skips both flights and the flip. The server reshuffles the discard pile if the draw pile runs out. Each merchant’s discard record survives the reshuffle.

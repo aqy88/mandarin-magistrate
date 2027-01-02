@@ -1,9 +1,31 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { PhoneView, RoundRequest } from './phone'
+import type { RoomView } from './room'
 import { goods } from './goods'
 import { image } from './cardArt'
 
-type Stage = 'initial' | 'away' | 'landed' | 'settled'
+// The server appends refills after the surviving cards. Remember only the
+// slot boundary across round screens. A restored phone has no pending deal.
+export function useRoundDeal(room?: RoomView, view?: PhoneView) {
+  const [next, setNext] = useState<{ code: string; round: number; from: number; player?: string }>()
+  const code = room?.code
+  const lobby = room && !room.gameId
+  const remaining = view?.roundEnd === 'next' ? view.hand.length : undefined
+  useLayoutEffect(() => {
+    if (!code) setNext(undefined)
+    else if (lobby) {
+      const back = new Image()
+      back.src = image('back')
+      setNext({ code, round: 1, from: 0 })
+    } else if (remaining !== undefined && view) {
+      setNext({ code, round: view.round + 1, from: remaining, player: view.playerId })
+    }
+  }, [code, lobby, remaining, view?.round, view?.playerId])
+  if (next && next.code === code && next.round === view?.round &&
+      (!next.player || next.player === view.playerId)) return next.from
+}
+
+type Stage = 'deal' | 'turn' | 'initial' | 'away' | 'landed' | 'settled'
 
 function fly(card: HTMLElement, incoming: boolean, index: number) {
   const bounds = card.getBoundingClientRect()
@@ -36,16 +58,20 @@ function flip(card: HTMLElement) {
   ]
 }
 
-export function useRedraw(view: PhoneView, onLanded?: (request: RoundRequest) => void, previewArrival = false) {
+export function useRedraw(view: PhoneView, onLanded?: (request: RoundRequest) => void, previewArrival = false, dealFrom?: number) {
   const grid = useRef<HTMLDivElement>(null)
   const { gameId, round, waiting, redrawing, ownDiscard } = view
-  // A restored seat starts at the current snapshot, without replaying past flights.
-  const [stage, setStage] = useState<Stage>(() => !waiting && !previewArrival ? 'settled' : ownDiscard ? 'away' : 'initial')
+  const [stage, setStage] = useState<Stage>(() => {
+    if (view.phase === 'Discard' && !ownDiscard && dealFrom !== undefined && dealFrom < view.hand.length) return 'deal'
+    return !waiting && !previewArrival ? 'settled' : ownDiscard ? 'away' : 'initial'
+  })
+  const dealing = (stage === 'deal' || stage === 'turn') && view.phase === 'Discard'
   const exchanged = !!ownDiscard?.length
   const timedOut = onLanded && !waiting && !redrawing
   // The developer room can replay a returning seat's exchange after the table advances.
   const showExchange = view.phase === 'Discard' || (!onLanded && view.phase === 'Declaration' && !view.ownDeclaration)
-  const flight = !showExchange || !exchanged || timedOut || stage === 'settled' ? undefined
+  const flight = dealing ? (view.gunboatNotice ? 'empty' : stage === 'deal' ? 'in' : 'flip')
+    : !showExchange || !exchanged || timedOut || stage === 'settled' ? undefined
     : stage === 'initial' ? 'out' : waiting ? 'empty' : stage === 'landed' ? 'flip' : 'in'
 
   // Warm both sides while the merchant chooses cards.
@@ -59,9 +85,11 @@ export function useRedraw(view: PhoneView, onLanded?: (request: RoundRequest) =>
 
   useLayoutEffect(() => {
     if (!flight || flight === 'empty') return
-    const next = flight === 'out' ? 'away' : flight === 'in' ? 'landed' : 'settled'
+    // After the opening wave, leave the discard animation ready to start.
+    const finished = dealing ? 'initial' : flight === 'out' ? 'away' : 'settled'
+    const next = flight === 'in' ? (dealing ? 'turn' : 'landed') : finished
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate) {
-      setStage(flight === 'out' ? 'away' : 'settled')
+      setStage(finished)
       return
     }
     // Play the whole wave before changing faces, including for the last merchant
@@ -77,11 +105,11 @@ export function useRedraw(view: PhoneView, onLanded?: (request: RoundRequest) =>
       active = false
       animations.forEach(a => a.cancel())
     }
-  }, [flight])
+  }, [flight, dealing])
 
   useEffect(() => {
     if (redrawing && exchanged && stage === 'settled') onLanded?.({ gameId, round })
   }, [redrawing, exchanged, stage, onLanded, gameId, round])
 
-  return { grid, flight }
+  return { grid, flight, dealing }
 }

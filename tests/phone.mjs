@@ -42,12 +42,42 @@ try {
   }))
   await host.getByText('6/6 seats filled').waitFor()
   await checkType(host, '.room strong, .identity, .seat-summary select, .room button')
+  // Capture both stages before tapping. By the time we check the last phone,
+  // its whole deal may have finished.
+  async function watchDeal(p) {
+    await p.evaluate(() => {
+      window.deal = []
+      const observer = new MutationObserver(() => {
+        const slots = [...document.querySelectorAll('.card-slot[data-flight]')]
+        if (!slots.length) return
+        const stage = slots[0].dataset.flight
+        if (window.deal.at(-1)?.stage === stage) return
+        window.deal.push({
+          stage,
+          positions: slots.map(s => [...s.parentElement.children].indexOf(s)),
+          backs: slots.every(s => s.inert && s.querySelector('.redraw-back')?.src.endsWith('back.webp')),
+          locked: !document.querySelector('.confirm-discard:enabled'),
+        })
+        if (stage === 'flip') observer.disconnect()
+      })
+      observer.observe(document.body, { subtree: true, childList: true, attributes: true })
+    })
+  }
+  async function checkDeal(p, positions) {
+    await p.locator('.card-slot[data-flight]').first().waitFor({ state: 'detached' })
+    const stages = positions.length ? ['in', 'flip'] : []
+    assert.deepEqual(await p.evaluate(() => window.deal),
+      stages.map(stage => ({ stage, positions, backs: true, locked: true })))
+    assert.equal(await p.locator('.goods-card img').count(), 6)
+  }
+  await Promise.all(pages.map(watchDeal))
   await host.locator('.start').tap()
   const merchants = []
   const inspectors = []
   const officials = []
   for (const [i, p] of pages.entries()) {
     await p.locator('.phone').waitFor()
+    await checkDeal(p, [0, 1, 2, 3, 4, 5])
     await p.evaluate(async () => {
       await document.fonts.ready
       await Promise.all([...document.images].map(image => image.decode()))
@@ -529,14 +559,18 @@ try {
   }
   const snapshot = await fourth.locator('.report-scroll').textContent()
   const balances = await Promise.all(pages.map(p => p.locator('.purse strong').textContent()))
+  await Promise.all(pages.map(watchDeal))
   await choose(sibling, 'Advance to next round')
   await sibling.getByRole('heading', { name: 'Discard Phase' }).waitFor()
   await fourth.reload()
   await fourth.getByRole('heading', { name: 'Round Complete' }).waitFor()
   assert.equal(await fourth.locator('.report-scroll').textContent(), snapshot)
+  await watchDeal(fourth)
   await Promise.all(pages.filter(p => p !== sibling).map(p => choose(p, 'Advance to next round')))
   await Promise.all(pages.map(p => p.getByRole('heading', { name: 'Discard Phase' }).waitFor()))
   for (const [i, p] of pages.entries()) {
+    // Each merchant packed the first card. Both old officials kept all six.
+    await checkDeal(p, merchants.includes(p) ? [5] : [])
     assert.equal(await p.locator('.round').textContent(), 'Round 2 / 9')
     assert.equal(await p.locator('.goods-card').count(), 6)
     assert.equal(await p.locator('.purse strong').textContent(), balances[i])
@@ -547,6 +581,7 @@ try {
   const refill = await hand(sibling)
   await sibling.reload()
   await sibling.getByRole('heading', { name: 'Discard Phase' }).waitFor()
+  assert.equal(await sibling.locator('[data-flight]').count(), 0)
   assert.deepEqual(await hand(sibling), refill)
   assert.equal(await pages[1].getByRole('button', { name: 'Admin Menu' }).count(), 0)
   await choose(host, 'Admin Menu')

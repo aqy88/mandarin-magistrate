@@ -1,3 +1,4 @@
+import { useRoundDeal } from './useRedraw'
 import { PlayerScreen } from './PlayerScreen'
 import { DealInspector } from './DealInspector'
 import { ScheduleInspector } from './ScheduleInspector'
@@ -52,12 +53,15 @@ export function DeveloperRoom() {
     }
   }, [])
 
+  const dealFrom = useRoundDeal(view?.room, view?.phone)
   if (!view) return <p className="dev-loading" role="status">{error || 'Opening developer room…'}</p>
   const { room, seat, paused } = view
   const stocked = view.phone?.warehouses.some(w => w.faceUp.length > 0 || w.hiddenCount > 0)
   if (preview && view.phone) {
     // Show arrivals once when returning to a merchant who was offscreen during the deal.
     const deal = [view.phone.gameId, view.phone.round, seat].join('/')
+    const wave = deal + (view.phone.waiting ? '/deal' : '/exchange')
+    const unseen = !viewedDeals.includes(wave)
     return <PlayerScreen key={deal} room={room} view={view.phone} error={error} blocked={pending || paused}
       host={seat === 0} onTable={action => {
         if (action === 'again') {
@@ -65,10 +69,10 @@ export function DeveloperRoom() {
           send({ type: 'reset', capacity: room.capacity })
         } else window.location.assign('/')
       }}
-      previewArrival={!viewedDeals.includes(deal)}
+      previewArrival={unseen} dealFrom={unseen ? dealFrom : undefined}
       onPhase={request => send({ type: 'phase', request })}
       onDiscard={request => send({ type: 'discard', request })} onExit={() => {
-        if (!view.phone?.waiting && !viewedDeals.includes(deal)) setViewedDeals([...viewedDeals, deal])
+        if (unseen) setViewedDeals([...viewedDeals, wave])
         setPreview(false)
       }} />
   }

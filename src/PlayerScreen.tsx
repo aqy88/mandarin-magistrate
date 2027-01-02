@@ -31,12 +31,13 @@ type Props = {
   blocked: boolean
   onPhase: (request: PhaseRequest) => void
   onDiscard: (choice: DiscardRequest) => void
+  dealFrom?: number
   previewArrival?: boolean
   onLanded?: (request: RoundRequest) => void
   onExit?: () => void
 }
 
-export function PlayerScreen({ room, host, waitingForHost, onTable, view, error, blocked, onDiscard, onPhase, onLanded, previewArrival, onExit }: Props) {
+export function PlayerScreen({ room, host, waitingForHost, onTable, view, error, blocked, onDiscard, onPhase, onLanded, previewArrival, dealFrom, onExit }: Props) {
   const [detail, setDetail] = useState<GoodId | 'balances' | 'honors' | 'values' | 'confirm'>()
   const [draft, setDraft] = useState<string[]>([])
   const official = view.merchantIds.length > 0
@@ -50,8 +51,8 @@ export function PlayerScreen({ room, host, waitingForHost, onTable, view, error,
   const ledgerLocked = !!view.ownDeclaration && !revealed && !(bribe && reviewingBribe)
   const locked = view.ownDiscard !== undefined
   const selected = locked ? [] : draft
-  const { grid, flight } = useRedraw(view, onLanded, previewArrival)
-  const canChoose = !official && !locked && !blocked
+  const { grid, flight, dealing } = useRedraw(view, onLanded, previewArrival, dealFrom)
+  const canChoose = !official && !locked && !blocked && !dealing
   const phase = flight ? 'Discard' : view.phase
   const awaiting = official && phase === 'Declaration'
   const heading = view.roundEnd === 'finished' ? 'Game Over'
@@ -168,7 +169,7 @@ export function PlayerScreen({ room, host, waitingForHost, onTable, view, error,
           <div ref={grid} className={official ? 'card-grid inactive' : 'card-grid'}>
             {view.hand.map((card, i) => {
               const discard = view.ownDiscard?.find(d => d.slot === i)
-              const motion = discard && flight
+              const motion = (dealing ? dealFrom !== undefined && i >= dealFrom : !!discard) ? flight : undefined
               const good = discard && motion === 'out' ? discard.good : card.good
               const label = goods.find(g => g.id === good)!.name
               return (
@@ -187,7 +188,8 @@ export function PlayerScreen({ room, host, waitingForHost, onTable, view, error,
         </div>
         <div className="discard-actions">
           <p role="status">
-            {awaiting ? 'Awaiting merchant declarations...' :
+            {dealing ? 'Dealing cards…' :
+              awaiting ? 'Awaiting merchant declarations...' :
               !view.waiting ? 'Dealing replacement cards…' :
               official || locked ? 'Waiting for ' + view.waiting + (view.waiting === 1 ? ' merchant' : ' merchants') :
                 selected.length + ' of 5 selected'}

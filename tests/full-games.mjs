@@ -99,6 +99,7 @@ async function playRound(pages, r, final, previous) {
   }
   await all(async (p, seat) => {
     await heading(p, 'Discard Phase')
+    await p.locator('.card-slot[data-flight]').first().waitFor({ state: 'detached' })
     assert.equal(await p.locator('.round').textContent(), 'Round ' + r.round + ' / ' +
       (final ? r.round : pages.length === 6 ? 9 : 3 * pages.length))
     assert.deepEqual(await hand(p), r.before[seat].map(label))

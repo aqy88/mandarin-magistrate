@@ -137,6 +137,7 @@ try {
   async function checkStarted(page) {
     await page.locator('.phone').waitFor()
     assert.equal(await page.locator('.phase h1').innerText(), 'Discard Phase')
+    await page.locator('.redraw-back').first().waitFor({ state: 'detached' })
     assert.equal(await page.locator('.phone').getByText('Room ' + code, { exact: true }).count(), 0)
     assert.equal(await page.locator('.phone-footer').count(), Number(page === host))
     assert.equal(await page.locator('dialog[open], .goods-card[data-selected]').count(), 0)

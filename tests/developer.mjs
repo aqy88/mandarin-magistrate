@@ -92,6 +92,7 @@ try {
       assert.equal(await button('Load sample warehouses').count(), 0)
       await button('Preview phone').tap()
       await page.getByRole('heading', { name: 'Discard Phase' }).waitFor()
+      await page.locator('.redraw-back').first().waitFor({ state: 'detached' })
       assert.deepEqual(await page.locator('.goods-card img').evaluateAll(images => images.map(img => img.alt)),
         game.rounds[0].before[0].map(label))
       await button('Back to developer room').tap()
@@ -144,6 +145,7 @@ try {
     await button('Close').tap()
     assert.equal(await page.locator('.official.featured bdi').innerText(), featured)
     if (seat === 0) {
+      await page.locator('.redraw-back').first().waitFor({ state: 'detached' })
       assert.deepEqual(await page.locator('.goods-card img').evaluateAll(images => images.map(img => img.alt)),
         ['Camphor', 'Tea', 'Camphor', 'Silk', 'Camphor', 'Opium'])
     }

@@ -205,7 +205,7 @@ main.phone { margin-inline: auto; }
 .goods-card .redraw-back { position: absolute; inset: 0; }
 .goods-card .redraw-back + img { opacity: 0; }
 [data-flight=flip] .redraw-back + img { transform: scaleX(-1); }
-.inactive .goods-card img { filter: grayscale(1) brightness(.78); }
+.inactive .goods-card img:not(.redraw-back) { filter: grayscale(1) brightness(.78); }
 .discard-actions p { margin: 0 0 16px; font-size: 19px; }
 .phone .confirm-discard { font-size: 23px; min-height: 50px; margin: 0; }
 .phone .confirm-discard:disabled { background: #494d50; color: #ddd; border-color: #9a9c9f; }

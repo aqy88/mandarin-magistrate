@@ -1,3 +1,4 @@
+import { useRoundDeal } from './useRedraw'
 import { PlayerScreen } from './PlayerScreen'
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -22,9 +23,10 @@ function LobbyScreen() {
       setCode('')
     }
   }, [room])
+  const dealFrom = useRoundDeal(room, phone)
   const disabled = pending || !ready
   if (room && phone && room.gameId === phone.gameId) {
-    return <PlayerScreen key={phone.gameId + '/' + phone.round} room={room} view={phone} error={error}
+    return <PlayerScreen key={phone.gameId + '/' + phone.round} room={room} view={phone} dealFrom={dealFrom} error={error}
       host={isHost} waitingForHost={waitingForHost} onTable={tableAction} blocked={disabled} onDiscard={discard} onLanded={redrawLanded} onPhase={playPhase} />
   }
 
