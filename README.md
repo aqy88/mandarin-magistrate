@@ -6,6 +6,14 @@
 
 [Set up Render and check phone reconnection](docs/M27-render.md). Hosting still uses the in-person rules and phone handoff.
 
+### Add Magistrate to an iPhone Home Screen
+
+After deploying M29, open [the game](https://mandarin-magistrate.onrender.com/) in Safari. Choose **Share → Add to Home Screen**, turn on **Open as Web App** and tap **Add**. See [Apple's iPhone guide](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios).
+
+Launch **Magistrate** from its icon. The launch address is the game root, so it never hardcodes an invitation. Play requires a connection. There is no offline cache. For the best chance of resuming a seat, return through the same app or browser where you joined. If you return to the menu, use your original name and the code on another player's screen. The room must still be running.
+
+For a device check, host from the icon, share an invitation in Messages and return to the lobby. Start a round, lock and unlock the phone, and check the hand, host controls and layout around the status bar and bottom gesture area. Repeat from Safari with a separate game.
+
 ### Invite friends
 
 Create a room at the public game address. While seats remain, the host can tap **Share Invite** under the room code and choose Messages or another app. Browsers without native sharing show **Copy Invite Link**. If clipboard access is unavailable, select and copy the displayed URL. On a local network, host from the Mac's Network URL so guests can reach it from their phones.

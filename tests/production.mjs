@@ -15,6 +15,23 @@ async function checkHttp(url) {
   assert.equal(page.headers.get('cache-control'), 'no-store')
   const html = await page.text()
   assert.match(html, /<title>Mandarin Magistrate<\/title>/)
+  assert.ok(html.includes('rel="manifest" href="/manifest.webmanifest"'))
+  assert.ok(html.includes('rel="apple-touch-icon" sizes="180x180" href="/magistrate-180.png"'))
+  const manifest = await fetch(url + '/manifest.webmanifest')
+  assert.equal(manifest.headers.get('content-type'), 'application/manifest+json')
+  const app = await manifest.json()
+  assert.equal(app.display, 'standalone')
+  assert.equal(app.start_url, '/')
+  assert.equal(app.id, '/')
+  assert.equal(app.scope, '/')
+  assert.deepEqual(app.icons.map(icon => icon.sizes), ['192x192', '512x512'])
+  for (const { src, sizes } of [...app.icons, { src: '/magistrate-180.png', sizes: '180x180' }]) {
+    const icon = await fetch(url + src)
+    assert.equal(icon.headers.get('content-type'), 'image/png')
+    assert.equal(icon.headers.get('cache-control'), 'no-cache')
+    const png = Buffer.from(await icon.arrayBuffer())
+    assert.equal(png.readUInt32BE(16) + 'x' + png.readUInt32BE(20), sizes)
+  }
   for (const ext of ['js', 'css']) {
     const path = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)]
       .map(match => match[1]).find(p => p.endsWith('.' + ext))
@@ -115,6 +132,10 @@ async function play(browser, url, size) {
     await tap(p, 'Join room')
     await host.getByText((i + 2) + '/' + size + ' seats filled').waitFor()
   }
+  // Reopen the app at its clean launch URL in the same session.
+  await host.goto(url + '/')
+  await host.getByText(size + '/' + size + ' seats filled').waitFor()
+  assert.equal(await host.locator('.room strong').innerText(), code)
   await tap(host, 'Start Game')
   await phase('Discard Phase')
   await tap(host, 'Goods Values')

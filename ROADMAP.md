@@ -13,7 +13,7 @@ One Node process serves the built app and the existing Socket.IO room server. Ga
 
 ## Cloud hosting, invitations and recovery
 
-[Render setup and acceptance checks](docs/M27-render.md) are ready on `feature/hosted-server`. M27 is live on Render. Cross-network play and cold-start verification remain open. M28 is implemented on the feature branch. Verify the iPhone share sheet after deploying it. M29 is next.
+[Render setup and acceptance checks](docs/M27-render.md) are ready on `feature/hosted-server`. M27 is live on Render. Cross-network play and cold-start verification remain open. M28 is implemented on the feature branch. Verify the iPhone share sheet after deploying it. M29 adds a standalone Home Screen launch. Verify installation and returning to play on a physical iPhone. M30a is next.
 
 | ID | Scope | Acceptance check | Astra |
 | --- | --- | --- | --- |

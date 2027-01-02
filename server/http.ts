@@ -18,6 +18,11 @@ export function clientHandler(): RequestListener {
   const build = new URL('../dist/', import.meta.url)
   const index = readFileSync(new URL('index.html', build))
   const assets = new Map<string, { type: string; body: Buffer }>()
+  // Home Screen files have stable URLs. Only hashed build assets are immutable.
+  for (const file of ['manifest.webmanifest', 'magistrate-180.png', 'magistrate-192.png', 'magistrate-512.png']) {
+    const type = file.endsWith('.png') ? 'image/png' : 'application/manifest+json'
+    assets.set('/' + file, { type, body: readFileSync(new URL(file, build)) })
+  }
   for (const entry of readdirSync(new URL('assets/', build), { withFileTypes: true })) {
     const type = types.get(extname(entry.name))
     if (!entry.isFile() || !type) continue
@@ -52,7 +57,7 @@ export function clientHandler(): RequestListener {
     res.writeHead(200, {
       'Content-Type': asset.type,
       'Content-Length': asset.body.length,
-      'Cache-Control': 'public, max-age=31536000, immutable',
+      'Cache-Control': path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
     }).end(asset.body)
   }
 }
