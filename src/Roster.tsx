@@ -7,10 +7,24 @@ type Props = {
   pending: boolean
   error: string
   onChange?: (change: SeatChange) => void
+  onCancel?: () => void
   onStart: () => void
 }
 
-export function Roster({ room, isHost, pending, error, onChange, onStart }: Props) {
+// The first hand can replace the lobby between taps of a double-tap.
+// Ignore only a repeat near Start Game, leaving other controls responsive.
+function guardStartTap(x: number, y: number) {
+  const guard = (event: MouseEvent) => {
+    if (event.detail && Math.hypot(event.clientX - x, event.clientY - y) < 20) {
+      event.preventDefault()
+      event.stopPropagation()
+    }
+  }
+  window.addEventListener('click', guard, true)
+  window.setTimeout(() => window.removeEventListener('click', guard, true), 400)
+}
+
+export function Roster({ room, isHost, pending, error, onChange, onStart, onCancel }: Props) {
   const canManage = isHost && !room.gameId
   const blocker = startBlocker(room)
   return (
@@ -64,8 +78,21 @@ export function Roster({ room, isHost, pending, error, onChange, onStart }: Prop
         ))}
       </ol>
       {canManage && (
-        <button className="start" disabled={pending || !!blocker} title={blocker} onClick={onStart}>
+        <button className="start" disabled={pending || !!blocker} title={blocker}
+          onClick={event => {
+            if (event.detail) guardStartTap(event.clientX, event.clientY)
+            onStart()
+          }}>
           Start Game
+        </button>
+      )}
+      {canManage && onCancel && (
+        <button className="cancel-lobby" disabled={pending} onClick={() => {
+          if (window.confirm('Cancel this lobby? Everyone will return to the main menu and the room code will stop working.')) {
+            onCancel()
+          }
+        }}>
+          Cancel Lobby
         </button>
       )}
       {room.gameId && <p className="started" role="status">Game started</p>}

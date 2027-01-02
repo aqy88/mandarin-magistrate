@@ -60,6 +60,9 @@ export function useLobby() {
         setReady(true)
       })
     }
+    function lobbyCancelled() {
+      leaveTable('The host cancelled the lobby.')
+    }
     function ended() {
       leaveTable('The host ended the game.')
     }
@@ -77,6 +80,7 @@ export function useLobby() {
     }
     socket.on('connect', connected)
     socket.on('connect_error', offline)
+    socket.on('lobbyCancelled', lobbyCancelled)
     socket.on('ended', ended)
     socket.on('removed', removed)
     socket.on('rosterChanged', setRoom)
@@ -89,6 +93,7 @@ export function useLobby() {
       socket.off('connect_error', offline)
       socket.off('rosterChanged', setRoom)
       socket.off('phoneView', setPhone)
+      socket.off('lobbyCancelled', lobbyCancelled)
       socket.off('ended', ended)
       socket.off('removed', removed)
       socket.off('replaced', replaced)
@@ -173,9 +178,17 @@ export function useLobby() {
     })
   }
 
+  function cancelLobby() {
+    if (!room || room.gameId || !isHost) return
+    return submit(async () => {
+      const result = await socket.timeout(timeout).emitWithAck('cancelLobby', room.code)
+      if (result.error) setError(result.error)
+    })
+  }
+
   function startGame() {
     return submit(async () => updateRoom(await socket.timeout(timeout).emitWithAck('startGame')))
   }
 
-  return { room, phone, tableAction, isHost, pending, ready, error, setError, enterRoom, manageSeats, startGame, discard, redrawLanded, playPhase }
+  return { room, phone, tableAction, isHost, pending, ready, error, setError, enterRoom, manageSeats, startGame, cancelLobby, discard, redrawLanded, playPhase }
 }

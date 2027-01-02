@@ -529,11 +529,30 @@ it('restores an accepted bribe and handles simultaneous confirmations once from 
   expect(after.balances).toEqual(result.balances)
 })
 
+it('restricts lobby cancellation to its host and revokes the code and all seats', async () => {
+  const { host, guest, third, other, fresh, code, a, b, c } = await fillTable()
+  const cancel = (client: Client, target = code) => client.timeout(2000).emitWithAck('cancelLobby', target)
+  expect(await cancel(guest)).toHaveProperty('error')
+  expect(await cancel(host, 'stale')).toHaveProperty('error')
+  const offline = nextRoster(host)
+  third.disconnect()
+  await offline
+  const closed = [host, guest].map(client => new Promise<void>(resolve => client.once('lobbyCancelled', resolve)))
+  expect(await cancel(host)).toEqual({})
+  await Promise.all(closed)
+  for (const { seat } of [a, b, c]) {
+    expect(await fresh.timeout(2000).emitWithAck('resumeSeat', seat.token)).toHaveProperty('error')
+  }
+  expect(await other.timeout(2000).emitWithAck('joinRoom', { code, name: 'New' })).toHaveProperty('error', 'Room not found. Check the code.')
+  expect(await host.timeout(2000).emitWithAck('createRoom', { hostName: 'Andy', capacity: 3 })).toHaveProperty('room')
+})
+
 it('limits cancellation to the host, closes the code and revokes offline seats too', async () => {
   const { host, guest, third, other, fresh, code, a, b, c } = await fillTable()
   const started = await start(host)
   if ('error' in started) throw new Error(started.error)
   const id = started.room.gameId!
+  expect(await host.timeout(2000).emitWithAck('cancelLobby', code)).toHaveProperty('error')
   const end = (client: Client, gameId = id) => client.timeout(2000).emitWithAck('tableAction', gameId, 'end')
   expect(await end(guest)).toHaveProperty('error')
   expect(await end(host, 'old')).toHaveProperty('error')

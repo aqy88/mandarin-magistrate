@@ -19,7 +19,7 @@ export function attachRoomServer(server: HttpServer | Http2SecureServer, rooms =
     server, { serveClient: false, destroyUpgrade: false },
   )
 
-  function detach(seat: Seat, reason: 'removed' | 'replaced' | 'ended') {
+  function detach(seat: Seat, reason: 'removed' | 'replaced' | 'ended' | 'lobbyCancelled') {
     const previous = seat.socketId && io.sockets.sockets.get(seat.socketId)
     if (previous) {
       delete previous.data.seat
@@ -27,6 +27,14 @@ export function attachRoomServer(server: HttpServer | Http2SecureServer, rooms =
       previous.emit(reason)
     }
     delete seat.socketId
+  }
+
+  function closeTable(room: RoomView, reason: 'ended' | 'lobbyCancelled') {
+    for (const player of room.players) {
+      const seat = seats.release(room, player.id)
+      if (seat) detach(seat, reason)
+    }
+    rooms.close(room)
   }
 
   function sendPhone(target: Socket<RoomEvents, LobbyEvents, {}, { seat?: Seat }>) {
@@ -109,6 +117,15 @@ export function attachRoomServer(server: HttpServer | Http2SecureServer, rooms =
       reply(result)
     })
 
+    socket.on('cancelLobby', (code, reply) => {
+      if (typeof reply !== 'function') return
+      const seat = socket.data.seat
+      if (!seat?.receipt.isHost || seat.socketId !== socket.id) return reply({ error: 'Only the host can cancel the lobby.' })
+      if (seat.room.code !== code || seat.room.gameId) return reply({ error: 'This lobby is no longer open.' })
+      closeTable(seat.room, 'lobbyCancelled')
+      reply({})
+    })
+
     socket.on('tableAction', (gameId, action, reply) => {
       if (typeof reply !== 'function') return
       const seat = socket.data.seat
@@ -118,11 +135,7 @@ export function attachRoomServer(server: HttpServer | Http2SecureServer, rooms =
       if (!game || game.id !== gameId) return reply({ error: 'This game is no longer active.' })
       if (action === 'end') {
         if (!seat.receipt.isHost) return reply({ error: 'Only the host can end the game.' })
-        for (const p of room.players) {
-          const released = seats.release(room, p.id)
-          if (released) detach(released, 'ended')
-        }
-        rooms.close(room)
+        closeTable(room, 'ended')
         return reply({ left: true })
       }
       if (!game.scores || (action !== 'again' && action !== 'menu')) {

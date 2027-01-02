@@ -14,7 +14,7 @@ function LobbyScreen() {
   const [name, setName] = useState('')
   const [joining, setJoining] = useState(false)
   const [code, setCode] = useState('')
-  const { room, phone, tableAction, isHost, ready, pending, error, setError, enterRoom, manageSeats, startGame, discard, redrawLanded, playPhase } = useLobby()
+  const { room, phone, tableAction, isHost, ready, pending, error, setError, enterRoom, manageSeats, startGame, cancelLobby, discard, redrawLanded, playPhase } = useLobby()
   useEffect(() => {
     if (room) {
       setJoining(false)
@@ -36,7 +36,7 @@ function LobbyScreen() {
         <div className="ornament" aria-hidden="true">◆</div>
         {room ? (
           <Roster room={room} isHost={isHost} pending={disabled} error={error}
-            onChange={manageSeats} onStart={startGame} />
+            onChange={manageSeats} onStart={startGame} onCancel={cancelLobby} />
         ) : (
           <form onSubmit={event => {
             event.preventDefault()

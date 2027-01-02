@@ -32,7 +32,8 @@ try {
   const [host, guest, third, outsider] = await Promise.all(Array.from({ length: 4 }, () => phone()))
   await host.getByLabel('Host Name').fill('Andy')
   await host.getByText('Create room', { exact: true }).tap()
-  const code = await host.locator('.room strong').innerText()
+  assert.equal(await host.title(), 'Mandarin Magistrate')
+  let code = await host.locator('.room strong').innerText()
   const start = host.getByRole('button', { name: 'Start Game' })
   assert.ok(await start.isDisabled())
 
@@ -53,6 +54,25 @@ try {
     assert.ok(gaps.every(gap => gap >= 8), `Seat number to status dot gaps: ${gaps}`)
   }
 
+  await join(guest, 'Lin')
+  await host.getByText('2/3 seats filled').waitFor()
+  const cancel = host.getByRole('button', { name: 'Cancel Lobby' })
+  await guest.getByText('2/3 seats filled').waitFor()
+  assert.equal(await guest.locator('.cancel-lobby').count(), 0)
+  assert.ok(await host.locator('.start + .cancel-lobby').isEnabled())
+  host.once('dialog', prompt => prompt.dismiss())
+  await cancel.tap()
+  assert.equal(await host.locator('.room strong').innerText(), code)
+  host.once('dialog', prompt => prompt.accept())
+  await cancel.tap()
+  for (const page of [host, guest]) {
+    await page.getByText('Create room', { exact: true }).waitFor()
+    await page.reload()
+    await page.getByLabel('Host Name').waitFor()
+  }
+  await host.getByLabel('Host Name').fill('Andy')
+  await host.getByText('Create room', { exact: true }).tap()
+  code = await host.locator('.room strong').innerText()
   await join(guest, 'Lin')
   await host.getByText('2/3 seats filled').waitFor()
   await join(third, 'Mei')
@@ -104,6 +124,7 @@ try {
     assert.equal(await page.locator('.phase h1').innerText(), 'Discard Phase')
     assert.equal(await page.locator('.phone').getByText('Room ' + code, { exact: true }).count(), 0)
     assert.equal(await page.locator('.phone-footer').count(), Number(page === host))
+    assert.equal(await page.locator('dialog[open], .goods-card[data-selected]').count(), 0)
     if (page === host) {
       await page.getByRole('button', { name: 'Admin Menu' }).tap()
       assert.equal(await page.locator('.host-options strong').innerText(), code)
