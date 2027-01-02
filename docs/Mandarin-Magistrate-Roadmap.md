@@ -11,7 +11,7 @@ M01–M23 are complete. The M23 update also delivers the planned M24 scoring and
 | ID | One change | Acceptance check | Effort |
 | --- | --- | --- | --- |
 | M01 | Pick a table size locally | From a clean checkout, launch a phone-sized host screen. Select 3, 4, 5 or 6. A rules test rejects 2 and 7. Stop before creating a room. | Medium |
-| M02 | Create a room | Enter a host name and choose 3. The server returns a six-character code and the host sees 1/3 seats filled. A second room gets a different code. | Medium |
+| M02 | Create a room | Enter a host name and choose 3. The server returns a four-letter code and the host sees 1/3 seats filled. A second room gets a different code. | Medium |
 | M03 | Join by code | Join from an isolated browser session. Both screens show 2/3 without refreshing. An invalid code or duplicate name leaves the roster unchanged. | Medium |
 | M04 | Let the host manage seats | At 4/4, reject a fifth join and a reduction to 3. The host can remove a seat and then shrink to 3. Guests cannot change either setting. | Medium |
 | M05 | Reserve a disconnected seat | Drop one of three connections. The seat stays occupied but offline. A matching name alone cannot reclaim it. Reconnect with the same phone and restore the original seat. | High |

@@ -9,6 +9,7 @@ import { HostMenu } from './HostMenu'
 import { Gunboats } from './Gunboats'
 import { FinalScores } from './FinalScores'
 import './endgame.css'
+import { GoodsValues } from './GoodsValues'
 import { TradeHonors } from './TradeHonors'
 import { ReturnCrate, ReturnedWarehouse } from './CrateReturn'
 import { Warehouses } from './Warehouses'
@@ -21,6 +22,7 @@ import { image } from './cardArt'
 type Props = {
   room: RoomView
   host: boolean
+  waitingForHost?: boolean
   onTable: (action: TableAction) => void
   view: PhoneView
   error?: string
@@ -32,8 +34,8 @@ type Props = {
   onExit?: () => void
 }
 
-export function PlayerScreen({ room, host, onTable, view, error, blocked, onDiscard, onPhase, onLanded, previewArrival, onExit }: Props) {
-  const [detail, setDetail] = useState<GoodId | 'balances' | 'honors' | 'confirm'>()
+export function PlayerScreen({ room, host, waitingForHost, onTable, view, error, blocked, onDiscard, onPhase, onLanded, previewArrival, onExit }: Props) {
+  const [detail, setDetail] = useState<GoodId | 'balances' | 'honors' | 'values' | 'confirm'>()
   const [draft, setDraft] = useState<string[]>([])
   const official = view.merchantIds.length > 0
   const { inspection, inspectorId, warehouseInspection } = view
@@ -65,9 +67,10 @@ export function PlayerScreen({ room, host, onTable, view, error, blocked, onDisc
   const name = (id: string) => room.players.find(p => p.id === id)!.name
   const silver = (id: string) => view.balances.find(p => p.id === id)!.silver
   const offline = room.players.filter(p => !p.connected)
-  const dialogClass = detail === 'honors' ? 'ledger-dialog honors-dialog'
+  const dialogClass = detail === 'honors' || detail === 'values' ? 'ledger-dialog honors-dialog'
     : detail === 'balances' ? 'ledger-dialog' : undefined
-  const titleId = detail === 'confirm' ? 'detail-title' : detail === 'honors' ? 'honors-title' : undefined
+  const titleId = detail === 'confirm' ? 'detail-title' : detail === 'honors' ? 'honors-title'
+    : detail === 'values' ? 'values-title' : undefined
   const card = goods.find(g => g.id === detail)
   useEffect(() => {
     pressedInDialog.current = false
@@ -85,16 +88,14 @@ export function PlayerScreen({ room, host, onTable, view, error, blocked, onDisc
         dismiss={() => onPhase({ type: 'notice', gameId: view.gameId })} />}
       {showScores && view.scores ? <>
         {error && <p className="notice" role="alert">{error}</p>}
-        <FinalScores scores={view.scores} name={name} warehouses={view.warehouses} onTable={onTable} blocked={blocked} />
+        <FinalScores waitingForHost={waitingForHost} declined={room.rematch === 'declined'}
+          scores={view.scores} name={name} warehouses={view.warehouses} onTable={onTable} blocked={blocked} />
       </> : <>
       <div className="round-info">
         <header className="phase">
           <div>
             <div className="round-line">
-              <span className="round">Round {view.round}</span>
-              <button className="honors-trigger" aria-haspopup="dialog" onClick={() => setDetail('honors')}>
-                Trade Honors
-              </button>
+              <span className="round">Round {view.round} / {view.totalRounds}</span>
             </div>
             <h1 className={phase !== 'Discard' ? 'declaration-heading' : undefined}>{heading}</h1>
           </div>
@@ -204,6 +205,10 @@ export function PlayerScreen({ room, host, onTable, view, error, blocked, onDisc
           : onPhase({ type: 'advance', gameId: view.gameId, round: view.round })}>
         {view.scores ? 'View Final Scores' : 'Advance to next round'}
       </button>}
+      <nav className="reference-buttons" aria-label="Trade references">
+        <button className="honors-trigger" aria-haspopup="dialog" onClick={() => setDetail('honors')}>Trade Honors</button>
+        <button className="values-trigger" aria-haspopup="dialog" onClick={() => setDetail('values')}>Goods Values</button>
+      </nav>
       </>}
       {(host || (onExit && !returning)) && <footer className="phone-footer">
         {host && <HostMenu code={room.code} blocked={blocked} end={() => onTable('end')} />}
@@ -219,7 +224,9 @@ export function PlayerScreen({ room, host, onTable, view, error, blocked, onDisc
           if (card && event.detail && !pressedInDialog.current) event.stopPropagation()
         }}
         onClick={event => { if (event.target === event.currentTarget) dialog.current?.close() }}>
-        {detail === 'honors' ?
+        {detail === 'values' ?
+          <GoodsValues close={() => dialog.current?.close()} /> :
+        detail === 'honors' ?
           <TradeHonors capacity={room.capacity} close={() => dialog.current?.close()} /> :
         detail === 'balances' ?
           !ledgerLocked && <Warehouses room={room} view={view} close={() => dialog.current?.close()} /> :

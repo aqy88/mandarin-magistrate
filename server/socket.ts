@@ -154,8 +154,9 @@ export function attachRoomServer(server: HttpServer | Http2SecureServer, rooms =
       if (!game.scores || (action !== 'again' && action !== 'menu')) {
         return reply({ error: 'Finish the game first.' })
       }
-      const next = action === 'again' ? rooms.rematch(room, player.name) : undefined
-      if (next && 'error' in next) return reply(next)
+      const next = action === 'again' ? rooms.rematch(room, player) : undefined
+      if (next && ('error' in next || 'waiting' in next)) return reply(next)
+      if (!next && seat.receipt.isHost) room.rematch = 'declined'
       seats.release(room, player.id)
       delete socket.data.seat
       socket.leave(room.code)

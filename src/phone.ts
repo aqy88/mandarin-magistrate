@@ -28,6 +28,7 @@ export type PhoneView = {
   gameId: string
   playerId: string
   round: number
+  totalRounds: number
   roundEnd?: 'next' | 'finished'
   gunboats?: boolean
   finalRound?: boolean

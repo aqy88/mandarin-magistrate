@@ -31,7 +31,7 @@ it('creates distinct rooms over Socket.IO and handles a repeated request once', 
   const first = await a.timeout(2000).emitWithAck('createRoom', request)
   const second = await b.timeout(2000).emitWithAck('createRoom', request)
   expect(first).toMatchObject({
-    room: { ...request, code: expect.stringMatching(/^[A-Z2-9]{6}$/), occupied: 1 },
+    room: { ...request, code: expect.stringMatching(/^[A-Z]{4}$/), occupied: 1 },
   })
   expect(second).toHaveProperty('room.code')
   expect(second).not.toEqual(first)
@@ -614,20 +614,21 @@ it('lets reviewers leave or opt into a shared fresh lobby without resetting anot
   await clients[i].timeout(2000).emitWithAck('confirmReturn', { ...crate, type: 'return' })
   expect((await final).scores).toHaveLength(3)
   const again = (client: Client) => client.timeout(2000).emitWithAck('tableAction', gameId, 'again')
-  const first = await again(guest)
+  expect(await again(guest)).toEqual({ waiting: true })
+  const first = await again(host)
   if (!('room' in first)) throw new Error('Expected new lobby')
   expect(first.room.code).not.toBe(code)
-  expect(first.room.hostName).toBe('Lin')
+  expect(first.room.hostName).toBe(a.room.hostName)
   expect(first.seat.isHost).toBe(true)
-  expect(await again(guest)).toHaveProperty('error')
-  expect(await again(host)).toMatchObject({ room: { code: first.room.code, occupied: 2 }, seat: { isHost: false } })
+  expect(await again(host)).toHaveProperty('error')
+  expect(await again(guest)).toMatchObject({ room: { code: first.room.code, occupied: 2 }, seat: { isHost: false } })
   expect(await third.timeout(2000).emitWithAck('tableAction', gameId, 'menu')).toEqual({ left: true })
   for (const { seat } of [a,b,c]) {
     expect(await fresh.timeout(2000).emitWithAck('resumeSeat', seat.token)).toHaveProperty('error')
   }
   await third.timeout(2000).emitWithAck('joinRoom', { name: 'Mei', code: first.room.code })
   const views2 = clients.map(client => new Promise<PhoneView>(resolve => client.once('phoneView', resolve)))
-  await start(guest)
+  await start(host)
   for (const phone of await Promise.all(views2)) {
     expect(phone.gameId).not.toBe(gameId)
     expect(phone).toMatchObject({ phase: 'Discard', round: 1 })

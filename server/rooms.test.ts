@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest'
 import { createRoomStore } from './rooms'
+import { roomWords } from './words'
 
 const request = { hostName: '  Andy  ', capacity: 3 }
 
@@ -78,4 +79,44 @@ it.each([3, 4, 5, 6])('locks a full %i-seat table once and keeps the same game',
   expect(rooms.start(room)).toHaveProperty('room.gameId', gameId)
   expect(room.players.map(player => player.id)).toEqual(playerIds)
   expect(room.capacity).toBe(capacity)
+})
+
+it('limits names to 15 visible characters on both entry paths', () => {
+  const rooms = createRoomStore()
+  const guest = '林'.repeat(14) + '👩‍💻'
+  expect(rooms.create({ ...request, hostName: guest + 'x' })).toHaveProperty('error')
+  const result = rooms.create({ ...request, hostName: 'a'.repeat(15) })
+  if ('error' in result) throw new Error(result.error)
+  const code = result.room.code.toLowerCase()
+  expect(rooms.join({ code, name: guest + 'x' })).toHaveProperty('error')
+  expect(rooms.join({ code, name: guest })).toHaveProperty('room')
+})
+
+it('gives every active room a distinct word and releases closed codes even at capacity', () => {
+  const store = createRoomStore()
+  const rooms = roomWords.map(() => {
+    const next = store.create(request)
+    if ('error' in next) throw new Error(next.error)
+    return next.room
+  })
+  expect(new Set(rooms.map(room => room.code)).size).toBe(roomWords.length)
+  expect(rooms.every(room => /^[A-Z]{4}$/.test(room.code))).toBe(true)
+  expect(store.create(request)).toHaveProperty('error')
+  store.close(rooms[0])
+  expect(store.create(request)).toHaveProperty('room.code', rooms[0].code)
+})
+
+it('cannot promote a guest if the host declined or cancelled a rematch', () => {
+  const store = createRoomStore()
+  const first = store.create(request)
+  if ('error' in first) throw new Error(first.error)
+  const room = first.room
+  store.join({ code: room.code, name: 'Lin' })
+  expect(store.rematch(room, room.players[1])).toEqual({ waiting: true })
+  const replay = store.rematch(room, room.players[0])
+  if (!('room' in replay)) throw new Error('Expected a rematch')
+  store.close(replay.room)
+  expect(store.rematch(room, room.players[1])).toHaveProperty('error')
+  room.rematch = 'declined'
+  expect(store.rematch(room, room.players[1])).toHaveProperty('error')
 })

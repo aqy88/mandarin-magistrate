@@ -99,7 +99,8 @@ async function playRound(pages, r, final) {
   }
   await all(async (p, seat) => {
     await heading(p, 'Discard Phase')
-    assert.equal(await p.locator('.round').textContent(), 'Round ' + r.round)
+    assert.equal(await p.locator('.round').textContent(), 'Round ' + r.round + ' / ' +
+      (final ? r.round : pages.length === 6 ? 9 : 3 * pages.length))
     assert.deepEqual(await hand(p), r.before[seat].map(label))
     assert.deepEqual(await p.locator('.official bdi').allTextContents(), r.officials.map(a => names[a.official]))
     const move = r.moves.find(m => m.seat === seat)
@@ -185,10 +186,20 @@ async function run(browser, url, game) {
       game.scores.map(s => [String(s.rank), names[s.seat], String(s.total),
         'Coins ' + s.coins + ' · Goods ' + s.value + ' · Honors ' + (s.total - s.coins - s.value)]))
     }))
-    await tap(pages[0], 'Play again')
-    await pages[0].locator('.room strong').waitFor()
     await tap(pages[1], 'Play again')
-    await pages[0].getByText('2/' + game.size + ' seats filled').waitFor()
+    await button(pages[1], 'Waiting for host…').waitFor()
+    if (game.size === 3) {
+      await tap(pages[0], 'Main Menu')
+      await button(pages[1], 'Create room').waitFor()
+      await button(pages[2], 'Host left').waitFor()
+    } else {
+      await tap(pages[0], 'Play again')
+      await pages[0].locator('.room strong').waitFor()
+      assert.ok(await button(pages[0], 'Start Game').isDisabled())
+      await pages[1].getByText('Leave Lobby', { exact: true }).waitFor()
+      await pages[0].getByText('2/' + game.size + ' seats filled').waitFor()
+      assert.deepEqual(await pages[0].locator('li bdi').allTextContents(), names.slice(0, 2))
+    }
     await tap(pages[2], 'Main Menu')
     await button(pages[2], 'Create room').waitFor()
     assert.deepEqual(errors, [])

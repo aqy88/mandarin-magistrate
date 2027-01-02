@@ -17,7 +17,7 @@ The host chooses the player count. Every player's service count starts at zero. 
 
 ### Joining and starting
 
-- The host takes one seat and shares a six-character room code. Other players join by entering that code in a phone browser. Everyone chooses a unique display name. No account is required.
+- The host takes one seat and shares a four-letter room code. Other players join by entering that code in a phone browser. Everyone chooses a unique display name of up to 15 characters. No account is required.
 - The lobby shows names, connection status and occupied seats. Before play, the host can remove players or change capacity. Capacity must cover all occupied seats.
 - Only the host can select **Start Game**. The server checks that exactly the requested number of seats are occupied and every seat is connected. It locks the roster and settings and starts once.
 - Randomly assign seats and set the schedule. Shuffle the deck for the player count. Give everyone, including the officials, **six cards and 50 silver** once. Open the first Discard phase.
@@ -97,7 +97,7 @@ Every player serves with three different partners, holds each office at least on
 
 ## 4. Playing a round
 
-Every phone shows the round number, current phase and officials. Merchants see their assigned inspector at the top. Tap **Trade Honors** beside the round number to see **Canton Trade Honors** without losing a selection. It lists available goods, First and Second Merchant awards and tie rules. It shows no standings and stays available during handoff.
+Every phone shows the current round and total rounds, phase and officials. A supply shortage makes the current round the last. Merchants see their assigned inspector at the top. Tap **Goods Values** for all eight illustrated cards with values and penalties. Tap **Trade Honors** at the bottom of the screen to see **Canton Trade Honors** without losing a selection. It lists available goods, First and Second Merchant awards and tie rules. It shows no standings and stays available during handoff.
 
 ### Opening the round
 
@@ -228,7 +228,7 @@ Three players tied for first in Camphor receive 8 each from 25. Two tied for sec
 
 Display each player's silver, warehouse value, bonuses by good and final total. Rank players from highest total to lowest. Equal final totals share a rank. For example, two players tied for first are followed by third place.
 
-**View Final Scores** replaces **Advance to next round** after the final settlement. Stamp one medallion per honor beside the winner’s name, in standings order. Gold indicates First Merchant and silver indicates Second Merchant. The metal follows the place even if a tie reduces the payout. Reduce Motion shows all awards immediately. Expand a player’s row to see bonuses and revealed goods. **Play again** opens a fresh shared lobby with the same initial capacity and the first returning player as host. Other players can join with their existing names when ready. **Main Menu** leaves only the current player. Retire the old room when its last reservation is released.
+**View Final Scores** replaces **Advance to next round** after the final settlement. Stamp one medallion per honor beside the winner’s name, in standings order. Gold indicates First Merchant and silver indicates Second Merchant. The metal follows the place even if a tie reduces the payout. Reduce Motion shows all awards immediately. Expand a player’s row to see bonuses and revealed goods. **Play again** opens a fresh shared lobby with the original host and capacity. Guests who opt in first see **Waiting for host…** and enter automatically when the host opens the lobby. If the host chooses **Main Menu**, waiting guests also return to the menu. Other players can finish reviewing scores. Retire the old room when its last reservation is released.
 
 ## 7. Application design
 

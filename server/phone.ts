@@ -93,6 +93,7 @@ export function phoneView(game: Game, playerId: string): PhoneView {
     gameId: game.id,
     playerId,
     round: game.round,
+    totalRounds: game.gunboats ? game.round : game.schedule.length,
     phase: game.phase,
     roundEnd: game.roundEnd,
     ...(warehouseInspection && { warehouseInspection }),

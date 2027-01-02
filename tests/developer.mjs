@@ -28,6 +28,17 @@ try {
   const view = page.getByLabel('View as')
   const start = button('Start Game')
   async function checkHonors(size) {
+    assert.deepEqual(await page.locator('.reference-buttons button').allTextContents(), ['Trade Honors', 'Goods Values'])
+    await button('Goods Values').tap()
+    const values = page.getByRole('dialog', { name: 'Goods Values' })
+    await values.waitFor()
+    assert.deepEqual(await values.locator('img').evaluateAll(images => images.map(img => img.alt)),
+      ['Tea', 'Camphor', 'Porcelain', 'Silk', 'Salt', 'Opium', 'Guns', 'Christian Literature'])
+    assert.deepEqual(await values.locator('figcaption').allTextContents(),
+      [2, 3, 3, 4, 6, 7, 8, 9].map((v, i) => 'Value ' + v + 'Penalty ' + (i < 4 ? 2 : 4)))
+    await values.locator('figure').last().scrollIntoViewIfNeeded()
+    assert.ok(await values.locator('.values-grid').evaluate(el => el.scrollWidth <= el.clientWidth))
+    await button('Close').tap()
     await button('Trade Honors').tap()
     const honors = page.getByRole('dialog', { name: 'Canton Trade Honors' })
     await honors.waitFor()

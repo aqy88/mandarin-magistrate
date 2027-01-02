@@ -6,6 +6,9 @@
   --first-flip: calc(var(--fade) + var(--count) * var(--flight) + 400ms);
   --show-claim: calc(var(--first-flip) + var(--count) * var(--flip) + 1200ms);
   --spacing: clamp(7px, 2.5vw, 12px);
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  text-align: center;
   display: grid;
   justify-items: center;
   align-content: center;
@@ -82,6 +85,9 @@
    never paints a mirrored front through a face-down card. */
 .reveal-back { transform: scaleX(-1); }
 .reveal-claim {
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: center;
   display: flex;
   gap: 12px;
   align-items: baseline;

@@ -13,8 +13,9 @@ main.phone {
   color: #fff3d7;
   overflow-wrap: anywhere;
 }
-/* Center the inspection content in the free space, even for guests without
-   a footer. Auto margins collapse to zero on short screens. */
+/* Auto margins center short panels and collapse when the page needs to scroll. */
+.phone > .crate-reveal,
+.phone > .payment-panel,
 .phone > .declarations,
 .phone > .warehouse-summary:not(.standings) { margin-block: auto; }
 .phone .phase, .hand-title {
@@ -49,7 +50,7 @@ main.phone {
   line-height: 1.05;
   text-shadow: 0 2px 3px #051522;
 }
-.phone .ledger-trigger, .phone .honors-trigger, .ledger-list .warehouse-link {
+.phone .ledger-trigger, .phone .reference-buttons button, .ledger-list .warehouse-link {
   margin: 0;
   min-height: 44px;
   border: 1px solid #ffda8c;
@@ -203,7 +204,7 @@ main.phone { margin-inline: auto; }
 }
 .card-slot[data-flight] .goods-card { z-index: 2; pointer-events: none; }
 .inactive .goods-card img { filter: grayscale(1) brightness(.78); }
-.discard-actions p { margin: 0 0 8px; font-size: 19px; }
+.discard-actions p { margin: 0 0 16px; font-size: 19px; }
 .phone .confirm-discard { font-size: 23px; min-height: 50px; margin: 0; }
 .phone .confirm-discard:disabled { background: #494d50; color: #ddd; border-color: #9a9c9f; }
 .review-actions { display: flex; gap: 12px; }
@@ -220,7 +221,7 @@ main.phone { margin-inline: auto; }
   .hand-title h2 { font-size: 27px; }
   .card-grid { row-gap: 10px; }
   .official { padding: 6px 8px; }
-  .discard-actions p { margin-bottom: 4px; }
+  .discard-actions p { margin-bottom: 12px; }
   .phone .confirm-discard { min-height: 46px; }
   .official:only-child { grid-template-columns: 65px fit-content(60%); }
   .official span { font-size: 16px; }

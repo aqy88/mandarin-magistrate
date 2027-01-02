@@ -489,7 +489,7 @@ try {
   await choose(sibling, 'Pass')
   await choose(sibling, 'Yes')
   await sibling.locator('.crate-return[open]').waitFor()
-  for (const p of pages) assert.equal(await p.locator('.round').textContent(), 'Round 1')
+  for (const p of pages) assert.equal(await p.locator('.round').textContent(), 'Round 1 / 9')
   // Passing the last crate must not displace cards on other phones.
   const watched = [independent, recipient]
   for (const p of watched) await p.setViewportSize({ width: 490, height: 1053 })
@@ -507,7 +507,7 @@ try {
   await Promise.all(pages.filter(p => p !== sibling).map(p => choose(p, 'Advance to next round')))
   await Promise.all(pages.map(p => p.getByRole('heading', { name: 'Discard Phase' }).waitFor()))
   for (const [i, p] of pages.entries()) {
-    assert.equal(await p.locator('.round').textContent(), 'Round 2')
+    assert.equal(await p.locator('.round').textContent(), 'Round 2 / 9')
     assert.equal(await p.locator('.goods-card').count(), 6)
     assert.equal(await p.locator('.purse strong').textContent(), balances[i])
     assert.equal(await p.locator('.stock-new, .inspection-mark, .warehouse-summary, .payment-line').count(), 0)

@@ -48,7 +48,7 @@ To test the normal finale in `/dev-room`, select **Last crate · Before final ro
 
 The [Pearl River image supplied for Gunboats](https://cdn.britannica.com/69/197969-050-25685792/ships-British-battery-Chinese-Pearl-River-Opium-1841.jpg) is bundled locally for play over Wi-Fi.
 
-**View Final Scores** ranks players by coins, warehouse value and Canton Trade Honors. Gold and silver medallions land beside the names of First and Second Merchants, including tied winners. Tap a name for the revealed cards and bonuses. **Play again** joins a new shared lobby hosted by the first player to tap it. **Main Menu** leaves only your seat. During play, **Admin Menu** shows the room code and lets the host end the game for everyone with confirmation.
+**View Final Scores** ranks players by coins, warehouse value and Canton Trade Honors. Gold and silver medallions land beside the names of First and Second Merchants, including tied winners. Tap a name for the revealed cards and bonuses. **Play again** keeps the original host. Guests who tap it first wait for the host to open a new lobby. If the host chooses **Main Menu**, waiting guests return to the menu too. **Main Menu** leaves only your seat. During play, **Admin Menu** shows the room code and lets the host end the game for everyone with confirmation.
 
 ## Round transitions
 
@@ -72,7 +72,7 @@ After the last settlement and phone return, each official earns one turn. Each p
 
 [Check M15 and M16 on one phone](docs/M16-test-plan.md). In `/dev-room`, choose six seats and tap **Load inspection sample** → **Preview phone**. Try **Pass** with Andy’s six Tea claim, then reset and try **Take a Look-see** on the same shipment. Change **Crate size** before loading to try one to six cards.
 
-Tap **Trade Honors** beside the round number for **Canton Trade Honors**. The panel lists silver awards and tie rules for the goods in play. It stays available while the handoff scroll is visible and Trade Ledger is locked.
+Tap **Goods Values** for all eight illustrated cards with values and penalties. Tap **Trade Honors** at the bottom of the screen for **Canton Trade Honors**. The panel lists silver awards and tie rules for the goods in play. It stays available while the handoff scroll is visible and Trade Ledger is locked.
 
 ## Private phones, warehouses and declarations
 
@@ -126,7 +126,7 @@ Run `npm test -- server/deck.test.ts` for independent checks against the ruleboo
 
 1. Create a three-player room as **Andy**. The host appears first with a Host badge and the counter shows **1/3 seats filled**.
 2. In another tab, choose **Join with a room code**. Try an invalid code and then try the correct code with the name "andy". Both attempts should fail without changing the roster.
-3. Enter the six-character code and join as **Lin**. Both tabs should show Andy and Lin and **2/3 seats filled** immediately. Codes ignore case. Display names must be unique in the room, ignoring case and surrounding spaces.
+3. Enter the four-letter word and join as **Lin**. Both tabs should show Andy and Lin and **2/3 seats filled** immediately. Codes ignore case. Display names can have up to 15 characters and must be unique in the room, ignoring case and surrounding spaces.
 4. Fill the last seat in a third tab. Close Lin's tab. The other screens should show **Lin · Offline** and **3/3 seats filled**. The host can remove an offline guest to release the seat.
 
 ### Restore a seat

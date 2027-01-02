@@ -16,6 +16,7 @@ export function useLobby() {
   const [room, setRoom] = useState<RoomView>()
   const [phone, setPhone] = useState<PhoneView>()
   const [isHost, setHost] = useState(false)
+  const [waitingForHost, setWaitingForHost] = useState(false)
   const [pending, setPending] = useState(false)
   const [ready, setReady] = useState(false)
   const [error, setError] = useState('')
@@ -158,6 +159,7 @@ export function useLobby() {
   }
 
   function leaveTable(message = '') {
+    setWaitingForHost(false)
     forget()
     setHost(false)
     setPhone(undefined)
@@ -169,6 +171,10 @@ export function useLobby() {
     if (!phone) return
     return submit(async () => {
       const result = await socket.timeout(timeout).emitWithAck('tableAction', phone.gameId, action)
+      if ('waiting' in result) {
+        setWaitingForHost(true)
+        return
+      }
       if ('error' in result) setError(result.error)
       else if ('room' in result) {
         setPhone(undefined)
@@ -177,6 +183,14 @@ export function useLobby() {
       } else if (action === 'menu') leaveTable()
     })
   }
+
+  // The host's decision is part of the roster, so it also reaches a
+  // waiting guest who reconnects after the host made their choice.
+  useEffect(() => {
+    if (!waitingForHost || !ready || pending || !room?.rematch || !phone) return
+    setWaitingForHost(false)
+    tableAction(room.rematch === 'open' ? 'again' : 'menu')
+  }, [waitingForHost, room?.rematch, ready, pending, phone])
 
   function leaveLobby() {
     if (!room || room.gameId || isHost) return
@@ -199,5 +213,5 @@ export function useLobby() {
     return submit(async () => updateRoom(await socket.timeout(timeout).emitWithAck('startGame')))
   }
 
-  return { room, phone, tableAction, isHost, pending, ready, error, setError, enterRoom, manageSeats, startGame, cancelLobby, leaveLobby, discard, redrawLanded, playPhase }
+  return { room, phone, waitingForHost, tableAction, isHost, pending, ready, error, setError, enterRoom, manageSeats, startGame, cancelLobby, leaveLobby, discard, redrawLanded, playPhase }
 }

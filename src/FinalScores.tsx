@@ -11,9 +11,11 @@ type Props = {
   name: (id: string) => string
   onTable: (action: TableAction) => void
   blocked: boolean
+  waitingForHost?: boolean
+  declined: boolean
 }
 
-export function FinalScores({ scores, warehouses, name, onTable, blocked }: Props) {
+export function FinalScores({ scores, warehouses, name, onTable, blocked, waitingForHost, declined }: Props) {
   useLayoutEffect(() => { window.scrollTo(0, 0) }, [])
   let medalIndex = 0
   return <>
@@ -46,7 +48,9 @@ export function FinalScores({ scores, warehouses, name, onTable, blocked }: Prop
       </div>
     </article>
     <div className="ledger-actions score-actions">
-      <button disabled={blocked} onClick={() => onTable('again')}>Play again</button>
+      <button disabled={blocked || waitingForHost || declined} onClick={() => onTable('again')}>
+        {declined ? 'Host left' : waitingForHost ? 'Waiting for host…' : 'Play again'}
+      </button>
       <button disabled={blocked} onClick={() => onTable('menu')}>Main Menu</button>
     </div>
   </>

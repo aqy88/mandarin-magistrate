@@ -1,20 +1,30 @@
 import { randomInt, randomUUID } from 'node:crypto'
 import { isTableSize, type TableSize } from '../src/tableSize.ts'
-import { nameKey, startBlocker } from '../src/room.ts'
+import { limitName, nameLimit, nameKey, startBlocker } from '../src/room.ts'
 import { createGame, type Game } from './game.ts'
 import type { Player, RoomResult, RoomView } from '../src/room'
+import { roomWords } from './words.ts'
 
-const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-
-function randomCode() {
-  return Array.from({ length: 6 }, () => alphabet[randomInt(alphabet.length)]).join('')
-}
+const tooLong = 'Use a name of ' + nameLimit + ' characters or fewer.'
 
 type Seeds = (size: TableSize) => { scheduleSeed: number; deckSeed: number }
 
-export function createRoomStore(nextCode = randomCode, nextPlayerId: () => string = randomUUID, seeds?: Seeds) {
+export function createRoomStore(nextCode?: () => string, nextPlayerId: () => string = randomUUID, seeds?: Seeds) {
   const rooms = new Map<string, RoomView>()
   const games = new Map<string, Game>()
+
+  function availableCode() {
+    if (nextCode) {
+      // Custom code sources are used by the developer room and tests.
+      for (let attempt = 0; attempt <= rooms.size; attempt++) {
+        const candidate = nextCode()
+        if (!rooms.has(candidate)) return candidate
+      }
+      return
+    }
+    const available = roomWords.filter(word => !rooms.has(word))
+    return available.length ? available[randomInt(available.length)] : undefined
+  }
 
   function create(request: unknown): RoomResult {
     if (!request || typeof request !== 'object' ||
@@ -26,14 +36,16 @@ export function createRoomStore(nextCode = randomCode, nextPlayerId: () => strin
       return { error: 'Choose 3 to 6 players.' }
     }
 
-    let code = nextCode()
-    while (rooms.has(code)) code = nextCode()
+    const hostName = request.hostName.trim()
+    if (limitName(hostName) !== hostName) return { error: tooLong }
+    const code = availableCode()
+    if (!code) return { error: 'All room codes are in use. Try again later.' }
 
     const room = {
       code,
-      hostName: request.hostName.trim(),
+      hostName,
       capacity: request.capacity,
-      players: [{ id: nextPlayerId(), connected: true, name: request.hostName.trim() }],
+      players: [{ id: nextPlayerId(), connected: true, name: hostName }],
       get occupied() { return this.players.length },
       get gameId() { return games.get(code)?.id },
     }
@@ -53,6 +65,7 @@ export function createRoomStore(nextCode = randomCode, nextPlayerId: () => strin
       return { error: 'Enter your name.' }
     }
     const name = request.name.trim()
+    if (limitName(name) !== name) return { error: tooLong }
     if (room.players.some(player => nameKey(player.name) === nameKey(name))) {
       return { error: 'That name is taken. Choose another.' }
     }
@@ -94,14 +107,19 @@ export function createRoomStore(nextCode = randomCode, nextPlayerId: () => strin
     rooms.delete(room.code)
   }
 
-  // Reviewers keep their scores until they leave. The first player to opt in
-  // hosts the rematch and everyone else joins that same fresh lobby.
+  // Only the original host can open a new table. A cancelled rematch
+  // cannot be recreated by someone still reviewing the previous scores.
   const rematches = new WeakMap<RoomView, RoomView>()
-  function rematch(previous: RoomView, name: string): RoomResult {
+  function rematch(previous: RoomView, player: Player): RoomResult | { waiting: true } {
     const lobby = rematches.get(previous)
-    if (lobby && rooms.get(lobby.code) === lobby) return join({ code: lobby.code, name })
-    const next = create({ hostName: name, capacity: previous.capacity })
-    if ('room' in next) rematches.set(previous, next.room)
+    if (lobby && rooms.get(lobby.code) === lobby) return join({ code: lobby.code, name: player.name })
+    if (previous.rematch) return { error: 'The rematch is no longer available.' }
+    if (player !== previous.players[0]) return { waiting: true }
+    const next = create({ hostName: previous.hostName, capacity: previous.capacity })
+    if ('room' in next) {
+      previous.rematch = 'open'
+      rematches.set(previous, next.room)
+    }
     return next
   }
 

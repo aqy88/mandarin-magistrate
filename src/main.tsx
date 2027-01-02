@@ -5,6 +5,7 @@ import { isTableSize, tableSizes, type TableSize } from './tableSize'
 import '@fontsource/cormorant-garamond/latin-700.css'
 import { useLobby } from './useLobby'
 import { playtestSeeds } from './playtest'
+import { limitName } from './room'
 import { Roster } from './Roster'
 import './style.css'
 
@@ -14,7 +15,7 @@ function LobbyScreen() {
   const [name, setName] = useState('')
   const [joining, setJoining] = useState(false)
   const [code, setCode] = useState('')
-  const { room, phone, tableAction, isHost, ready, pending, error, setError, enterRoom, manageSeats, startGame, cancelLobby, leaveLobby, discard, redrawLanded, playPhase } = useLobby()
+  const { room, phone, waitingForHost, tableAction, isHost, ready, pending, error, setError, enterRoom, manageSeats, startGame, cancelLobby, leaveLobby, discard, redrawLanded, playPhase } = useLobby()
   useEffect(() => {
     if (room) {
       setJoining(false)
@@ -24,7 +25,7 @@ function LobbyScreen() {
   const disabled = pending || !ready
   if (room && phone && room.gameId === phone.gameId) {
     return <PlayerScreen key={phone.gameId + '/' + phone.round} room={room} view={phone} error={error}
-      host={isHost} onTable={tableAction} blocked={disabled} onDiscard={discard} onLanded={redrawLanded} onPhase={playPhase} />
+      host={isHost} waitingForHost={waitingForHost} onTable={tableAction} blocked={disabled} onDiscard={discard} onLanded={redrawLanded} onPhase={playPhase} />
   }
 
   return (
@@ -46,7 +47,7 @@ function LobbyScreen() {
               <>
                 <h2>Join a room</h2>
                 <label htmlFor="code">Room Code</label>
-                <input id="code" placeholder="Six-character code" autoComplete="off"
+                <input id="code" placeholder="Four-letter word" maxLength={4} autoCorrect="off" spellCheck={false} autoComplete="off"
                   required value={code} disabled={disabled} autoCapitalize="characters"
                   onChange={event => setCode(event.target.value.trim().toUpperCase())} />
               </>
@@ -75,7 +76,7 @@ function LobbyScreen() {
             <label htmlFor="name">{joining ? 'Your Name' : 'Host Name'}</label>
             <input id="name" autoComplete="nickname" placeholder="Enter your name"
               required value={name} disabled={disabled}
-              onChange={event => setName(event.target.value)} />
+              onChange={event => setName(limitName(event.target.value))} />
             {error && <p role="alert">{error}</p>}
             <button disabled={disabled || !name.trim() || (joining && !code)}>
               {joining ? (pending ? 'Joining…' : 'Join room') : (pending ? 'Creating…' : 'Create room')}

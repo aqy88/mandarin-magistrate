@@ -1,30 +1,41 @@
-.round-line {
-  display: flex;
+.round-line { margin-bottom: 5px; white-space: nowrap; }
+.reference-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  align-items: center;
-  margin-bottom: 3px;
-  white-space: nowrap;
 }
-.phone .honors-trigger {
-  position: relative;
-  width: auto;
-  min-height: 33px;
-  padding: 2px 10px;
-  font-size: var(--label-size);
+.phone .reference-buttons button {
+  padding-inline: 4px;
+  font-size: clamp(17px, 5vw, 21px);
 }
-/* Extend the tap target without increasing the header height. */
-.honors-trigger::after { content: ""; position: absolute; inset: -6px 0; }
+.values h2 { color: #882716; }
+.values-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.values-grid:focus { outline: none; }
+.values-grid:focus-visible { outline: 1px solid #90562c; outline-offset: 2px; }
+.values figure { margin: 0; }
+.values img { display: block; width: 100%; aspect-ratio: 5/7; border-radius: 6%; }
+.values figcaption {
+  margin-top: 5px;
+  display: flex;
+  justify-content: space-evenly;
+  gap: 2px 6px;
+  flex-wrap: wrap;
+  font-size: clamp(16px, 4.5vw, 18px);
+}
+.values figcaption span:last-child { color: #892416; }
+.values > button { flex: none; }
 @media (max-width: 360px) {
   .phone .round-line .round { font-size: 14px; }
   .phone .declaration-heading { font-size: 6.8vw; }
   .phone .ledger-trigger { font-size: 16px; padding-inline: 8px; }
   .honors thead { font-size: 16px; }
   .phone .phase { gap: 6px; }
-}
-@media (max-width: 410px) {
-  .phone .round-line { gap: 5px; }
-  .phone .round-line .round { letter-spacing: .045em; }
-  .phone .round-line .honors-trigger { font-size: 16px; padding-inline: 7px; }
 }
 .phone dialog.honors-dialog { max-width: 95vw; }
 .honors-page {

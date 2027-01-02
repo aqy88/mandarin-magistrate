@@ -23,7 +23,7 @@ Run `npm ci` after a fresh checkout, then `npm run dev -- --host`. On the same W
 
 ## Canton Trade Honors
 
-1. From Andy’s locked phone, tap the red, gold-trimmed **Trade Honors** button beside the round number. Check the four illustrated rows. First and Second Merchant awards should be Tea 20/10, Camphor 15/10, Porcelain 15/10 and Silk 10/5. No player standings should appear.
+1. From Andy’s locked phone, tap the red, gold-trimmed **Trade Honors** button at the bottom of the screen. Check the four illustrated rows. First and Second Merchant awards should be Tea 20/10, Camphor 15/10, Porcelain 15/10 and Silk 10/5. No player standings should appear.
 2. Expand **How Ties Work**. Check that the rules scroll on a short phone and **Close** stays reachable. Close the panel and check that the ledger remains locked.
 3. Check an official’s phone, then try a three-seat game. Porcelain should be absent with three seats.
 4. In a live game, open and close **Trade Honors** after marking discards and again after choosing a card and a label during declaration. Check that the selections survive.

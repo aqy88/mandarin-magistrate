@@ -29,6 +29,12 @@ try {
   assert.ok(await button('Trade Ledger').isDisabled())
   await tap('Settle Bribe')
   assert.ok(await button('Trade Ledger').isEnabled())
+  for (const width of [320, 390, 430, 500]) {
+    await page.setViewportSize({ width, height: 844 })
+    const box = await page.locator('.bribe-form').boundingBox()
+    assert.ok(Math.abs(2 * box.x + box.width - width) < 2, 'Centered bribe panel at ' + width)
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
   assert.equal(await page.locator('.bribe-form > p').textContent(), 'To Sam')
   assert.deepEqual(await page.locator('.payment-good b').allTextContents(), ['×2', '×1', '×1'])
   const silver = page.getByLabel('Silver', { exact: true })

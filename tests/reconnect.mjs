@@ -30,6 +30,8 @@ try {
   }
 
   const [host, guest, third, outsider] = await Promise.all(Array.from({ length: 4 }, () => phone()))
+  await host.getByLabel('Host Name').fill('1234567890123456')
+  assert.equal(await host.getByLabel('Host Name').inputValue(), '123456789012345')
   await host.getByLabel('Host Name').fill('Andy')
   await host.getByText('Create room', { exact: true }).tap()
   assert.equal(await host.title(), 'Mandarin Magistrate')
@@ -39,7 +41,10 @@ try {
 
   async function join(page, name) {
     await page.getByText('Join with a room code').tap()
-    await page.getByLabel('Room code').fill(code)
+    assert.match(code, /^[A-Z]{4}$/)
+    await page.getByLabel('Room code').fill(code.toLowerCase())
+    await page.getByLabel('Your name').fill('1234567890123456')
+    assert.equal(await page.getByLabel('Your name').inputValue(), '123456789012345')
     await page.getByLabel('Your name').fill(name)
     await page.getByText('Join room', { exact: true }).tap()
   }
