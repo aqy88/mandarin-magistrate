@@ -105,7 +105,15 @@ it.each(tableSizes)('passes every sample crate and updates all summaries at %i s
   for (const i of seats) {
     const view = phone(i)
     if (merchants.includes(i)) {
-      expect(view.inspection).toMatchObject({ state: 'returned', remaining: 0 })
+      const report = view.inspection
+      if (report?.state !== 'returned') throw new Error('Missing completed report')
+      expect(report.remaining).toBe(0)
+      expect(report.merchants[0].playerId).toBe(view.playerId)
+      expect(report.merchants).toHaveLength(merchants.length)
+      expect(report.officials.map(o => o.net)).toEqual(view.officials.map(() => ({ silver: 0, goods: [] })))
+      for (const row of report.merchants.slice(1)) {
+        expect(JSON.stringify(row)).not.toMatch(/"(opium|salt|christian-literature|guns)"/)
+      }
     } else {
       expect(view.claims?.filter(c => c.complete)).toHaveLength(merchants.length)
     }
@@ -115,7 +123,7 @@ it.each(tableSizes)('passes every sample crate and updates all summaries at %i s
     const stock = andy.warehouses[0]
     expect(stock.faceUp.filter(g => g === 'tea')).toHaveLength(14)
     expect(stock.ownHidden?.filter(g => g === 'opium')).toHaveLength(3)
-    expect(andy.inspection).toHaveProperty('highlights.faceDown', ['opium'])
+    expect(andy.inspection).toHaveProperty('merchants.0.net.goods', expect.arrayContaining([{ good: 'opium', count: 1 }]))
   }
 })
 
@@ -154,10 +162,12 @@ it.each(tableSizes)('settles cards and then silver exactly once at %i seats', ca
       expect(control({ type: 'phase', request: next })).toHaveProperty('phone.inspection', { state: 'returning' })
       expect(view.phone!.balances).toEqual(expectedBalances)
     }
-    const summary = { state: 'returned', payment: { kind, silver: amount, goodsValue: 0, forgiven: 0 }, remaining: capacity === 6 ? 3 : capacity - 2,
-      highlights: { faceUp: admitted, faceDown: [] } }
-    expect(control({ type: 'phase', request: { ...request, type: 'return' } })).toHaveProperty('phone.inspection', summary)
-    expect(control({ type: 'phase', request: next })).toHaveProperty('phone.inspection', summary)
+    const summary = { state: 'returned', remaining: capacity === 6 ? 3 : capacity - 2,
+      merchants: [{ report: { action: 'inspect', accepted: admitted, confiscated, payment: { silver: amount, goods: [] }, forgiven: 0 },
+        net: { silver: delta } }] }
+    for (const action of [{ ...request, type: 'return' } as const, next]) {
+      expect(control({ type: 'phase', request: action })).toMatchObject({ phone: { inspection: summary } })
+    }
     expect(view.phone!.balances).toEqual(expectedBalances)
     expect(view.deal!.discard).toBe(discard + confiscated.length)
   }

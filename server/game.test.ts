@@ -419,7 +419,8 @@ it.each(tableSizes)('admits packed goods once and releases the inspector only on
   const checkOverview = (complete: boolean) => {
     for (const { magistrate } of assignments) {
       expect(phoneView(game, magistrate).claims?.find(c => c.playerId === merchantId))
-        .toEqual({ playerId: merchantId, good: 'tea', count: 5, complete })
+        .toEqual({ playerId: merchantId, good: 'tea', count: 5, complete,
+          ...(complete && { report: { action: 'pass', accepted: ['tea', 'silk', 'contraband', 'tea', 'contraband'] } }) })
     }
   }
   checkOverview(false)
@@ -449,12 +450,14 @@ it.each(tableSizes)('admits packed goods once and releases the inspector only on
     const owner = phoneView(game, merchantId)
     expect(owner.ownDeclaration).toBeUndefined()
     expect(owner.warehouses.find(w => w.playerId === merchantId)?.ownHidden).toEqual(['salt', 'opium'])
-    expect(owner.inspection).toEqual({ state: 'returned', remaining: merchants.length - 1,
-      highlights: { faceUp: ['tea', 'silk', 'tea'], faceDown: ['salt', 'opium'] } })
+    expect(owner.inspection).toMatchObject({ state: 'returned', remaining: merchants.length - 1,
+      officials: [], merchants: [{ report: { action: 'pass', accepted: ['tea', 'silk', 'contraband', 'tea', 'contraband'] },
+        net: { silver: 0, goods: [{ good: 'tea', count: 2 }, { good: 'silk', count: 1 },
+          { good: 'salt', count: 1 }, { good: 'opium', count: 1 }] } }] })
     for (const { id } of game.players.filter(p => p.id !== merchantId)) {
       const other = phoneView(game, id)
       expect(other.warehouses.find(w => w.playerId === merchantId)?.ownHidden).toBeUndefined()
-      expect(other.inspection ?? {}).not.toHaveProperty('highlights')
+      expect(other.inspection ?? {}).not.toHaveProperty('merchants')
     }
     expect(phoneView(game, peer).inspection).toEqual({ state: 'available' })
     if (second) expect(phoneView(game, second.merchants[1]).inspection).toEqual({ state: 'busy' })

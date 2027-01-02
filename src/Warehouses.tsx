@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { Stack, Stock } from './StockCards'
-import type { PhoneView, WarehouseView, WarehouseSummary } from './phone'
+import type { PhoneView, WarehouseView } from './phone'
 import type { RoomView } from './room'
 import { image } from './cardArt'
 import { warehouseValues } from './warehouseValues'
@@ -54,24 +54,19 @@ export function Warehouses({ room, view, close }: { room: RoomView; view: PhoneV
   )
 }
 
-export function WarehouseInventory({ stock, highlights, children }: {
-  children?: ReactNode
-  stock: WarehouseView
-  highlights?: WarehouseSummary['highlights']
-}) {
+function WarehouseInventory({ stock }: { stock: WarehouseView }) {
   const { faceUp, faceDown } = warehouseValues(stock)
   return (
     <div className="ledger-page" role="region" aria-label="Warehouse inventory" tabIndex={0}>
-      {children}
       {!stock.faceUp.length && !stock.hiddenCount && <p className="ledger-empty">No goods stored yet.</p>}
       {stock.faceUp.length > 0 && <>
         <h3>Face up <span>({faceUp} silver)</span></h3>
-        <div className="stock-grid"><Stock cards={stock.faceUp} recent={highlights?.faceUp} /></div>
+        <div className="stock-grid"><Stock cards={stock.faceUp} /></div>
       </>}
       {stock.hiddenCount > 0 && <>
         <h3>Face down{faceDown !== undefined && <> <span>({faceDown} silver)</span></>}</h3>
         <div className="stock-grid">
-          {stock.ownHidden ? <Stock cards={stock.ownHidden} recent={highlights?.faceDown} /> :
+          {stock.ownHidden ? <Stock cards={stock.ownHidden} /> :
             <Stack good="back" label="Face-down cards" count={stock.hiddenCount} />}
         </div>
       </>}

@@ -53,9 +53,9 @@ Red borders identify legal exports. Black borders identify contraband smuggled i
 | Information | Who can see it during play |
 | --- | --- |
 | Silver | Everyone sees each player's current balance. Confirmed payments update both balances together. |
-| Bribe | Negotiate aloud. The app keeps no offers, receipt or public history. |
+| Bribe | Negotiate aloud. Offers stay private. The round report shows the settled payment. Only the parties see the identities of transferred contraband. |
 | Hand and packed crate | Only the owner sees the hand and packed cards. On inspection, the table watches the reveal on the merchant’s phone. |
-| Confirmed label | Merchants see only their own claim. Officials receive all labels and counts when everyone confirms. |
+| Confirmed label | Merchants see their own claim until their crate returns. Officials receive all labels and counts when everyone confirms. Completed labels appear in the round report. |
 | Warehouse | Show face-up goods and their value to everyone. Show the number of face-down cards to everyone, but only the owner sees their faces and value. In Trade Ledger list coins above goods value. Show the owner the exact total. For others append + to the face-up subtotal only when hidden cards exist. Lock the ledger during handoff. |
 | Voluntary discards | Once all merchants finish, the current officials see each merchant's batch by display name. Other merchants see only their own cards. |
 
@@ -125,13 +125,13 @@ When a merchant locks their crate, disable their Trade Ledger, keep silver visib
 
 Show the merchant’s name above the declared card and exact count on the left and three equal red, gold-beveled buttons on the right. Group illustrated discards underneath. Use Cormorant Garamond throughout. On each official’s phone show all names, claims, **Discards:** with a text list, red **Your inspection** labels on assigned merchants and a thin square per merchant. Only two visible states exist, empty or marked with a vermilion brush **可**. No action buttons appear on the official’s overview.
 
-When a crate completes, the **可** stamp fades in and shrinks into its box. On the assigned official’s phone only, type a **Result** line below the name if silver or goods changed hands. Show actual receipts with + and payments with −. Group goods by kind and exclude forgiven debt, confiscated cards and goods kept by the merchant. Pass and No Payment get only the stamp. Keep the results for that round’s review. Reduce Motion shows the stamp and line immediately.
+When a crate completes, the **可** stamp fades in and shrinks into its box. Both officials see the action and results below the declaration, followed by the discards. Show silver from the inspecting official’s perspective and omit Net Change on this screen. Reveal the report line by line. Reduce Motion shows everything immediately.
 
 ### Closing the round
 
 Finish every crate, debt and required acknowledgment. Record the round once. Credit one turn to each official who served, including both officials in a six-player game.
 
-If Gunboats triggered this round or everyone has served three times, score once and end the game. Otherwise show **Round Complete** and **Advance to next round**. Each player leaves the summary when ready. The first tap opens the next round once. Other players retain their own private summaries through reconnect until they tap. Merchants can discard immediately, and exchanges still wait for all merchant choices. Deal one card at a time in seat order, skipping full hands, until everyone has six. Keep silver, warehouse contents and unplayed cards. Clear the previous round’s decisions and highlights.
+If Gunboats triggered this round or everyone has served three times, score once and end the game. Otherwise show **Round Complete** and **Advance to next round**. Each player leaves the summary when ready. The first tap opens the next round once. Other players retain their own private summaries through reconnect until they tap. Merchants can discard immediately, and exchanges still wait for all merchant choices. Deal one card at a time in seat order, skipping full hands, until everyone has six. Keep silver, warehouse contents and unplayed cards. Clear the previous round’s decisions and reports.
 
 ### Host controls
 
@@ -183,11 +183,19 @@ Update **Total Bribe Value** as silver plus printed goods values. Show the total
 
 ### Return and completion
 
-When the merchant confirms their own fine, bribe or **No Payment**, the phone is already back. Confirmation completes the crate, releases its official and opens the warehouse immediately.
+When the merchant confirms their own fine, bribe or **No Payment**, the phone is already back. Confirmation completes the crate, releases its official and opens the report immediately.
 
-Otherwise, after Pass or final settlement, dim the background and show “Please hand the crate (phone) back to Andy!” with the actual merchant’s name. **Confirm** marks the crate complete, releases its official and displays the merchant’s warehouse with silver, Trade Ledger and the remaining inspection count.
+Otherwise, after Pass or final settlement, dim the background and show “Please hand the crate (phone) back to Andy!” with the actual merchant’s name. **Confirm** marks the crate complete, releases its official and opens the report with silver, Trade Ledger and the remaining inspection count.
 
-On the warehouse summary, show the fine or compensation on the second ruled line above the goods. Leave the first line and one line below the entry blank. Show actual silver paid or received and goods value. Put any forgiven amount on its own line in parentheses. Omit the entry from Trade Ledger. Keep each total count above the card. Below it, mark only the arrivals, including incoming payments, in white on shimmering gold for the full summary. Four Tea plus two more shows **×6** and **2 NEW**. Respect Reduce Motion.
+### Copy of the Magistrate’s Report
+
+Show the viewing merchant first, marked **You**, then every other completed merchant. Include each merchant’s name, declaration, action and accepted goods. Keep the header, report title, status and controls visible while the entries scroll. Leave a small gap above the first merchant. The Trade Ledger still shows full warehouse inventories.
+
+- List each kind of accepted or confiscated good on its own line, or show **None**. Group accepted contraband under **Contraband**.
+- For **Inspected**, show confiscations and their printed penalties. For an honest crate show compensation. If goods paid a fine, show what actually changed hands. Show any forgiven balance separately.
+- For **Bribed**, show **Paid Bribe** with settled silver and goods, or **None**. For **Passed**, omit payment and confiscation lines.
+- Show **Net Change** on the left and signed silver next to a text-sized coin on the right. Beneath, show small cards with signed counts. Count admissions and actual transfers together, omit zero card changes and combine other players’ hidden changes into one card back. Confiscated cards never entered the warehouse.
+- When the last crate closes, include each official’s net receipts and payments across their own assigned inspections. Each merchant keeps this filtered report until advancing or opening scores.
 
 ## 6. Gunboats and final scoring
 

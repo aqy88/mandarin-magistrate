@@ -3,7 +3,7 @@ import { createDeveloperRoom } from './developer'
 import { quotePayment } from '../src/payment'
 import { tableSizes, type TableSize } from '../src/tableSize'
 import type { InspectionSample } from '../src/developer'
-import type { GoodId } from '../src/goods'
+import { goods as catalog, type GoodId } from '../src/goods'
 import type { PhaseRequest } from '../src/phone'
 
 function setup(sample: InspectionSample, capacity: TableSize = 6) {
@@ -73,10 +73,13 @@ it.each(tableSizes)('settles goods and silver once in every debt sample at %i se
     if (compensation) confirm()
     expect(complete()).toBe(true)
     const returned = view(merchant)
+    expect(offer.reduce((sum, id) => sum + catalog.find(g => g.id === id)!.value, 0)).toBe(value)
+    const delta = compensation ? silver : -silver
+    const changes = compensation ? [{ good: 'tea', count: 3 }] : []
+    if (sample !== 'cleared') changes.push(...offer.map(good => ({ good, count: compensation ? 1 : -1 })))
     expect(returned.inspection).toMatchObject({
-      state: 'returned', payment: { kind: compensation ? 'compensation' : 'fine', silver, goodsValue: value, forgiven },
-      highlights: compensation ? { faceUp: ['tea', 'tea', 'tea', 'camphor'], faceDown: ['salt'] }
-        : { faceUp: [], faceDown: [] },
+      state: 'returned', merchants: [{ report: { action: 'inspect', payment: { silver, goods: offer }, forgiven },
+        net: { silver: delta || 0, goods: changes } }],
     })
     const received = view(recipient).warehouses[recipient]
     expect(received.ownHidden).toEqual(stock.ownHidden)

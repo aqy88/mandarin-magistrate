@@ -525,7 +525,8 @@ it('restores an accepted bribe and handles simultaneous confirmations once from 
   const summary = next(clients[payer])
   await clients[payer].timeout(2000).emitWithAck('resumeSeat', [a, b, c][payer].seat.token)
   const after = await summary
-  expect(after.inspection).toEqual({ state: 'returned', remaining: 1, highlights: { faceUp: [], faceDown: [] } })
+  expect(after.inspection).toMatchObject({ state: 'returned', remaining: 1,
+    merchants: [{ playerId: crate.merchantId, net: { silver: -50, goods: [] } }] })
   expect(after.balances).toEqual(result.balances)
 })
 

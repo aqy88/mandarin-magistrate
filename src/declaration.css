@@ -92,15 +92,8 @@
 .claim-line bdi { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .inspection-mark { flex: none; width: 30px; height: 30px; border: 1px solid #865332; }
 .inspection-mark img { width: 100%; height: 100%; object-fit: contain; }
-.inspection-result {
-  margin-top: 5px;
-  color: #872416;
-  font-size: var(--text-size);
-  line-height: 1.15;
-}
 @media (prefers-reduced-motion: no-preference) {
   .inspection-mark img { animation: approve-crate .42s ease-out both; }
-  .inspection-result span span { animation: report-letter .01s step-end both; }
 }
 @keyframes approve-crate {
   from { opacity: 0; transform: translateY(-12px) scale(3.8) rotate(-14deg); }
@@ -108,7 +101,6 @@
   84% { transform: scale(1.06); }
   to { opacity: 1; transform: none; }
 }
-@keyframes report-letter { from { opacity: 0; } to { opacity: 1; } }
 
 .crate-notice {
   display: grid;

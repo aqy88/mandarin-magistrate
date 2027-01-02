@@ -1,8 +1,8 @@
 import { inspectorBusy, readyForReturn } from './inspection.ts'
 import { isFinalRound } from './supply.ts'
 import type { Game } from './game'
-import type { Card } from './deck'
-import type { PhoneView, WarehouseSummary } from '../src/phone'
+import { actionReport, returnedReport } from './reports.ts'
+import type { PhoneView } from '../src/phone'
 
 // Construct the payload explicitly. No game, replay or player object crosses the wire.
 export function phoneView(game: Game, playerId: string): PhoneView {
@@ -34,24 +34,7 @@ export function phoneView(game: Game, playerId: string): PhoneView {
     if (!record) {
       inspection = { state: inspectorBusy(game, inspectorId) ? 'busy' : 'available' }
     } else if (record.returnedAt !== undefined) {
-      const completed = [...game.inspections.values()].filter(i => i.returnedAt !== undefined).length
-      // Only the owner's summary receives arrivals. Match card IDs so existing
-      // copies of the same good never contribute to the new count.
-      const arrivals = new Set(ownDeclaration.cardIds)
-      let payment: WarehouseSummary['payment']
-      if (record.decision === 'inspect' && record.payment?.state === 'paid') {
-        const { silver, goodsValue, cardIds } = record.payment
-        const { kind, amount } = record.result
-        if (kind === 'compensation') cardIds.forEach(id => arrivals.add(id))
-        payment = { kind, silver, goodsValue, forgiven: Math.max(0, amount - silver - goodsValue) }
-      }
-      const added = (cards: Card[]) => cards.filter(c => arrivals.has(c.id)).map(c => c.good)
-      inspection = {
-        state: 'returned', ...(payment && { payment }), remaining: game.declarations.size - completed,
-        highlights: game.scores
-          ? { faceUp: added([...player.warehouse.faceUp, ...player.warehouse.faceDown]), faceDown: [] }
-          : { faceUp: added(player.warehouse.faceUp), faceDown: added(player.warehouse.faceDown) },
-      }
+      inspection = returnedReport(game, playerId)
     } else if (readyForReturn(record)) {
       inspection = { state: 'returning' }
     } else if (record.decision === 'inspect') {
@@ -71,15 +54,14 @@ export function phoneView(game: Game, playerId: string): PhoneView {
       cards: [...stock.faceUp, ...stock.faceDown].map(c => c.good) }
     break
   }
-  // Only officials get the table's claims. Decisions stay on the individual crate.
+  // Both officials see the table's claims. Until return the decision stays private.
   const claims = official && game.phase === 'Inspection' ? game.players.flatMap(({ id }) => {
     const claim = game.declarations.get(id)
     const record = game.inspections.get(id)
     const complete = record?.returnedAt !== undefined
-    const transfer = complete && record?.inspectorId === playerId ? record.transfer : undefined
     return claim ? [{
       playerId: id, count: claim.cardIds.length, good: claim.good, complete,
-      ...(transfer && { transfer: { ...transfer, goods: [...transfer.goods] } }),
+      ...(complete && { report: actionReport(record, record.inspectorId === playerId ? 'inspector' : 'other') }),
     }] : []
   }) : undefined
   // Both officials see every merchant in seat order, including Keep All.

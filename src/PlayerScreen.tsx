@@ -11,7 +11,8 @@ import { FinalScores } from './FinalScores'
 import './endgame.css'
 import { GoodsValues } from './GoodsValues'
 import { TradeHonors } from './TradeHonors'
-import { ReturnCrate, ReturnedWarehouse } from './CrateReturn'
+import { ReportCopy } from './Reports'
+import { ReturnCrate } from './CrateReturn'
 import { Warehouses } from './Warehouses'
 import { WarehouseInspection } from './WarehouseInspection'
 import { BribeSettlement } from './BribeSettlement'
@@ -56,6 +57,8 @@ export function PlayerScreen({ room, host, waitingForHost, onTable, view, error,
     : view.roundEnd ? 'Round Complete' : phase + ' Phase'
   const [showScores, setShowScores] = useState(false)
 
+  const reporting = !showScores && (returned || (official && phase === 'Inspection' && !debt))
+
   function toggle(id: string) {
     setDraft(current => current.includes(id)
       ? current.filter(other => other !== id)
@@ -79,7 +82,7 @@ export function PlayerScreen({ room, host, waitingForHost, onTable, view, error,
   }, [detail, ledgerLocked])
 
   return (
-    <main className={returned || debt || bribe ? 'phone after-return' : 'phone'}>
+    <main className={reporting ? 'phone reporting' : debt || bribe ? 'phone after-return' : 'phone'}>
       {warehouseInspection && <WarehouseInspection merchant={name(warehouseInspection.merchantId)}
         cards={warehouseInspection.cards} blocked={blocked} error={error}
         close={() => onPhase({ type: 'warehouse', action: 'close', gameId: view.gameId, round: view.round,
@@ -149,8 +152,7 @@ export function PlayerScreen({ room, host, waitingForHost, onTable, view, error,
       ) : debt ? (
         <DebtSettlement key={debt.merchantId} debt={debt} view={view} name={name} blocked={blocked} onPhase={onPhase} />
       ) : returned ? (
-        <ReturnedWarehouse name={name(view.playerId)} summary={inspection}
-          stock={view.warehouses.find(w => w.playerId === view.playerId)!} />
+        <ReportCopy summary={inspection} name={name} />
       ) : phase !== 'Discard' && !awaiting ? (
         <Declaration room={room} view={view} error={error} onPhase={onPhase} blocked={blocked} enlarge={setDetail} />
       ) : <>
@@ -196,9 +198,9 @@ export function PlayerScreen({ room, host, waitingForHost, onTable, view, error,
         </div>
       </>}
       {/* Keep the inspection area steady as the round action replaces the status. */}
-      {!view.roundEnd && (returned || (official && phase === 'Inspection' && !debt)) &&
+      {!view.roundEnd && reporting && official &&
         <div className="round-action-space">
-          {official && <p className="phase-message" role="status">All merchants have declared their goods.</p>}
+          <p className="phase-message" role="status">All merchants have declared their goods.</p>
         </div>}
       {view.roundEnd && <button className="next-round" disabled={blocked && !view.scores}
         onClick={() => view.scores ? setShowScores(true)

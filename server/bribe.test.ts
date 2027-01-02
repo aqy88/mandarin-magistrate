@@ -97,9 +97,10 @@ it.each(tableSizes)('delivers a mixed bribe once and releases the assigned offic
   const discard = table.deal!.discard
   expect(send(pay)).not.toHaveProperty('error')
   const result = view()
-  expect(result.inspection).toEqual({
+  expect(result.inspection).toMatchObject({
     state: 'returned', remaining: capacity - before.officials.length - 1,
-    highlights: { faceUp: [], faceDown: [] },
+    merchants: [{ playerId: pay.merchantId, net: { silver: -3, goods: [{ good: 'silk', count: -1 }] },
+      report: { action: 'bribe', accepted: ['tea', 'tea', 'contraband'], payment: { silver: 3, goods: pay.goods } } }],
   })
   expect(result.balances.map(p => p.silver)).toEqual(before.balances.map((_, i) =>
     i === seat ? 47 : i === official ? 53 : 50))
@@ -114,6 +115,13 @@ it.each(tableSizes)('delivers a mixed bribe once and releases the assigned offic
   expect(recipient.warehouses[official].ownHidden).toEqual(['salt'])
   expect(recipient.claims?.filter(c => c.complete).map(c => c.playerId)).toEqual([pay.merchantId])
   expect(recipient.inspection).toBeUndefined()
+  for (const { id } of recipient.officials) {
+    const officialView = view(table.room.players.findIndex(p => p.id === id))
+    const claim = officialView.claims!.find(c => c.playerId === pay.merchantId)!
+    expect(claim.report).toEqual({ action: 'bribe', accepted: ['tea', 'tea', 'contraband'],
+      payment: { silver: 3, goods: id === pay.inspectorId ? pay.goods : ['tea', 'tea', 'silk', 'contraband'] } })
+    expect(claim).not.toHaveProperty('net')
+  }
   const next = recipient.merchantIds.find(id => id !== pay.merchantId)
   expect(view(table.room.players.findIndex(p => p.id === next)).inspection).toEqual({ state: 'available' })
   expect(table.deal!.discard).toBe(discard)
@@ -147,18 +155,19 @@ it('explicit No Payment completes once with no transfer or later charge', () => 
     const result = view()
     expect(result.warehouses).toEqual(before.warehouses)
     expect(result.balances).toEqual(before.balances)
-    expect(result.inspection).toEqual({ state: 'returned', remaining: 3,
-      highlights: { faceUp: ['tea', 'tea'], faceDown: ['salt'] } })
+    expect(result.inspection).toMatchObject({ state: 'returned', remaining: 3,
+      merchants: [{ report: { action: 'bribe', payment: { silver: 0, goods: [] } },
+        net: { silver: 0, goods: [{ good: 'tea', count: 2 }, { good: 'salt', count: 1 }] } }] })
   }
 })
 
-it('can pay with hidden goods alone while keeping legal goods and their NEW counts', () => {
+it('can pay with hidden goods alone while keeping legal goods in the report', () => {
   const { view, send, pay, official } = acceptedBribe()
   const before = view()
   expect(send({ ...pay, amount: '', goods: ['salt'] })).not.toHaveProperty('error')
   const after = view()
   expect(after.balances).toEqual(before.balances)
-  expect(after.inspection).toMatchObject({ highlights: { faceUp: ['tea', 'tea'], faceDown: [] } })
+  expect(after.inspection).toMatchObject({ merchants: [{ net: { silver: 0, goods: [{ good: 'tea', count: 2 }] } }] })
   expect(view(official).warehouses[official].ownHidden).toEqual(['salt'])
 })
 

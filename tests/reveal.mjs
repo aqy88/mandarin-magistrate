@@ -152,22 +152,22 @@ try {
     assert.equal(await page.locator('.purse strong').textContent(), (50 + delta) + ' silver')
     await tap('Confirm')
     await page.getByText('3 inspections remaining').waitFor()
-    assert.deepEqual(await page.locator('.warehouse-summary .stock-new').allTextContents(),
-      id === 'none' ? [] : [id === 'honest' ? '3 NEW' : '2 NEW'])
+    assert.deepEqual(await page.locator('.report-copy .net-goods b').allTextContents(),
+      id === 'none' ? [] : [id === 'honest' ? '+3' : '+2'])
     await tap('Trade Ledger')
-    const line = page.locator('.warehouse-summary .ledger-page > .payment-line:first-child span')
-    const label = id === 'honest' ? ['Compensation', '+6 silver'] : ['Fine', '−' + amount + ' silver']
+    const line = page.locator('.net-silver')
+    const label = id === 'honest' ? ['+6 silver'] : ['−' + amount + ' silver']
     assert.deepEqual(await line.allTextContents(), label)
     const coins = await page.locator('.ledger-list strong span:first-child').allTextContents()
     assert.deepEqual(coins, [50 + delta, 50, 50, 50 - delta, 50, 50].map(n => n + ' silver (coins)'))
     await tap('Open warehouse for Andy')
     await page.locator('dialog .ledger-nav').waitFor()
-    assert.equal(await page.locator('dialog .payment-line').count(), 0)
+    assert.equal(await page.locator('dialog .net-silver').count(), 0)
     await tap('Close')
     assert.deepEqual(await line.allTextContents(), label)
     await tap('Back to developer room')
   }
-  console.log('Passed: timing, layout, verdicts, review, Reduce Motion, payment in both directions and warehouse return.')
+  console.log('Passed: timing, layout, verdicts, review, Reduce Motion, payment in both directions and completed reports.')
 } finally {
   await browser?.close()
   await server.close()

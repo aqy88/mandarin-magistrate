@@ -8,12 +8,6 @@ export type WarehouseView = {
   ownHidden?: GoodId[]
 }
 
-export type InspectionTransfer = {
-  direction: 'received' | 'paid'
-  silver: number
-  goods: GoodId[]
-}
-
 export type Score = {
   playerId: string
   rank: number
@@ -37,8 +31,8 @@ export type PhoneView = {
   scores?: Score[]
   phase: 'Discard' | 'Declaration' | 'Inspection'
   ownDeclaration?: { cardIds: string[]; good: GoodId }
-  inspection?: InspectionChoice | { state: 'bribe'; disclosure?: { version: number; open: boolean } } | DebtView | { state: 'revealed'; cards: GoodId[]; result: InspectionResult } | { state: 'returning' } | WarehouseSummary
-  claims?: { playerId: string; count: number; good: GoodId; complete: boolean; transfer?: InspectionTransfer }[]
+  inspection?: InspectionChoice | { state: 'bribe'; disclosure?: { version: number; open: boolean } } | DebtView | { state: 'revealed'; cards: GoodId[]; result: InspectionResult } | { state: 'returning' } | ReturnedReport
+  claims?: { playerId: string; count: number; good: GoodId; complete: boolean; report?: ActionReport }[]
   ownDiscard?: { good: GoodId; slot: number }[]
   waiting: number
   redrawing: boolean
@@ -75,11 +69,19 @@ export type DebtView = {
   silver: number
 }
 
-export type WarehouseSummary = {
-  payment?: { kind: InspectionResult['kind']; silver: number; goodsValue: number; forgiven: number }
+export type ReportGood = GoodId | 'contraband'
+type ReportPayment = { silver: number; goods: ReportGood[] }
+export type ActionReport = { accepted: ReportGood[] } & (
+  | { action: 'pass' }
+  | { action: 'bribe'; payment: ReportPayment }
+  | { action: 'inspect'; confiscated: GoodId[]; payment: ReportPayment; forgiven: number }
+)
+export type NetChange = { silver: number; goods: { good: ReportGood; count: number }[] }
+export type ReturnedReport = {
   state: 'returned'
   remaining: number
-  highlights: { faceUp: GoodId[]; faceDown: GoodId[] }
+  merchants: { playerId: string; good: GoodId; count: number; report: ActionReport; net: NetChange }[]
+  officials: { playerId: string; role: Assignment['role']; net: NetChange }[]
 }
 
 type CrateRequest = RoundRequest & { merchantId: string; inspectorId: string }

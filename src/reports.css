@@ -1,0 +1,118 @@
+/* Only the central ledger or stack of inspection slips scrolls. */
+main.phone.reporting {
+  height: 100svh;
+  height: 100dvh;
+  gap: clamp(7px, 1.35dvh, 13px);
+  justify-content: flex-start;
+}
+.reporting > :is(.round-info, .round-action-space, .next-round, .reference-buttons, .phone-footer) { flex: none; }
+.reporting > .declarations, .report-scroll {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.reporting > .declarations { margin: 0; padding: 2px; scrollbar-color: #d7a26d #092031; }
+.reporting .manifest { padding: 10px 12px; margin: 0 0 12px; }
+.reporting .manifest > p { font-size: clamp(16px, 4.6vw, 18px); color: #633b25; }
+.reporting .official:only-child { grid-template-columns: 70px fit-content(65%); padding-block: 5px; }
+.reporting .phase-message { font-size: clamp(17px, 5vw, 20px); }
+.reporting .officials { margin-top: 10px; }
+.reporting .report-copy.ledger {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  gap: 9px;
+  padding: 17px 14px 13px;
+  color: #3b1c10;
+  border-radius: 6px;
+}
+.report-copy .ledger-brand { font-size: 16px; }
+.report-copy #report-title { font-size: clamp(23px, 7.3vw, 29px); line-height: 1.01; margin-bottom: 3px; }
+.report-copy [role=status] { color: #90281c; font-size: 18px; }
+.report-scroll {
+  border-block: 1px solid #975d3480;
+  box-shadow: inset 0 3px 8px #5b321220;
+  background: linear-gradient(90deg, transparent 6px, #b4784855 6px 7px, transparent 7px);
+  scrollbar-color: #a97442 #eed2a3;
+  padding: 0 7px 0 13px;
+}
+.report-entry { padding: 7px 0 9px; }
+.report-entry + .report-entry { border-top: 3px double #996137; }
+.report-line {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 7px;
+  font-size: clamp(16px, 5.1vw, 18px);
+  text-align: left;
+}
+.report-line > span { color: #814127; }
+.report-line > div { text-align: right; }
+.report-line .gain { color: #205344; }
+.report-line .loss { color: #90281c; }
+.report-line :is(.gain, .loss) { white-space: nowrap; }
+.report-entry .report-line {
+  line-height: 25px;
+  background: repeating-linear-gradient(transparent 0 24px, #8355282b 24px 25px);
+}
+.report-entry > .report-line:first-child > div { font-size: 20px; color: #862218; }
+.report-you {
+  display: inline-block;
+  font-size: 15px;
+  line-height: 1.25;
+  margin-left: 5px;
+  padding: 2px 8px;
+  color: #fff5db;
+  background: #8b2a19;
+  border-radius: 3px;
+}
+.net-silver { display: inline-flex; align-items: center; gap: 5px; }
+.report-coin {
+  display: inline-grid;
+  place-items: center;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  border: 1px solid #6f6c66;
+  box-shadow: inset 0 0 0 1px #f8f6f1, inset 0 0 0 2px #99968d, 0 1px 1px #3b291b40;
+  background: linear-gradient(135deg, #a6a6a1, #fdfdfb 45%, #a6a6a4 84%);
+}
+.report-coin::before { content: '銀'; color: #484847; font: 700 .62em/1 serif; text-shadow: 0 1px #fff; }
+.net-goods {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px 8px;
+  padding: 11px 1px 1px;
+}
+.net-goods .stock-card { width: clamp(39px, 12vw, 49px); }
+.net-goods .stock-card b {
+  top: -7px;
+  min-width: 25px;
+  padding: 0 4px 1px;
+  font-size: 15px;
+  line-height: 1.06;
+}
+.net-goods b.negative { background: #8b2619; }
+.manifest .action-details { border-top: 1px solid #ab744c80; margin-top: 5px; padding-top: 5px; }
+.manifest .report-line { padding: 1px 0; line-height: 1.18; }
+@media (prefers-reduced-motion: no-preference) {
+  .manifest .report-line { animation: write-line .32s steps(28) .25s both; }
+  .manifest .report-line:nth-child(2) { animation-delay: .57s; }
+  .manifest .report-line:nth-child(3) { animation-delay: .89s; }
+  .manifest .report-line:nth-child(4) { animation-delay: 1.21s; }
+  .manifest .report-line:nth-child(5) { animation-delay: 1.53s; }
+}
+@keyframes write-line { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.reporting .phone-footer { display: flex; gap: 8px; justify-content: center; }
+.reporting .phone-footer button { font-size: 16px; padding: 4px 10px; margin: 0; width: auto; min-height: 44px; }
+@media (max-height: 680px) {
+  .report-copy .ledger-brand { display: none; }
+  .report-copy #report-title { font-size: 22px; margin-bottom: 0; }
+  .reporting .report-copy.ledger { padding-block: 13px; gap: 6px; }
+  .reporting .official img, .reporting .official:only-child img { max-height: 54px; object-fit: contain; }
+  .reporting .official strong { font-size: 18px; }
+  .reporting .officials, .reporting .round-info .phase-message { margin-top: 7px; }
+  .reporting .next-round { padding-block: 4px; min-height: 44px; }
+}

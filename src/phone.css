@@ -16,8 +16,7 @@ main.phone {
 /* Auto margins center short panels and collapse when the page needs to scroll. */
 .phone > .crate-reveal,
 .phone > .payment-panel,
-.phone > .declarations,
-.phone > .warehouse-summary:not(.standings) { margin-block: auto; }
+.phone > .declarations { margin-block: auto; }
 .phone .phase, .hand-title {
   display: flex;
   align-items: center;

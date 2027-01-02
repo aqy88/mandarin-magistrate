@@ -2,21 +2,28 @@ import { goods, type GoodId } from '../src/goods.ts'
 import { markReturned } from './rounds.ts'
 import { quoteBribe } from '../src/bribe.ts'
 import { quotePayment } from '../src/payment.ts'
-import { decisions, type WarehouseRequest, type BribeRequest, type PaymentRequest, type InspectionRequest, type InspectionResult, type InspectionTransfer, type ReturnRequest, type SettlementRequest } from '../src/phone.ts'
+import { decisions, type WarehouseRequest, type BribeRequest, type PaymentRequest, type InspectionRequest, type InspectionResult, type ReturnRequest, type SettlementRequest } from '../src/phone.ts'
 import type { Card } from './deck'
 import type { Game } from './game'
 
+type InspectionTransfer = {
+  direction: 'received' | 'paid'
+  silver: number
+  goods: GoodId[]
+}
+
 type Payment =
   | { state: 'pending'; silver: number; payerId: string }
-  | { state: 'paid'; silver: number; payerId: string; goodsValue: number; cardIds: string[] }
+  | { state: 'paid'; silver: number; payerId: string; goodsValue: number }
 
 // Keyed by the merchant's seat for this round. A decision alone never returns a crate.
 export type Inspection = {
   inspectorId: string
+  cards: readonly GoodId[]
   returnedAt?: number
   transfer?: InspectionTransfer
 } & (
-  | { decision: 'inspect'; cards: readonly GoodId[]; result: InspectionResult; payment?: Payment }
+  | { decision: 'inspect'; result: InspectionResult; payment?: Payment }
   | { decision: 'pass' }
   | { decision: 'bribe'; disclosure?: { version: number; open: boolean } }
 )
@@ -81,7 +88,7 @@ export function decideInspection(game: Game, seatId: string, request: Inspection
   } else {
     // An accepted bribe admits the entire crate before the merchant picks goods.
     admitCrate(player, packed)
-    game.inspections.set(seatId, { inspectorId, decision: request.decision })
+    game.inspections.set(seatId, { inspectorId, decision: request.decision, cards: packed.map(c => c.good) })
   }
   return { changed: true }
 }
@@ -121,7 +128,7 @@ export function settleInspection(game: Game, seatId: string, request: Settlement
   recipient.silver += silver
   if (silver === amount) record.transfer = { direction: kind === 'fine' ? 'received' : 'paid', silver, goods: [] }
   record.payment = silver === amount
-    ? { state: 'paid', silver, payerId: payer.id, goodsValue: 0, cardIds: [] }
+    ? { state: 'paid', silver, payerId: payer.id, goodsValue: 0 }
     : { state: 'pending', silver, payerId: payer.id }
   return { changed: true }
 }
@@ -146,7 +153,7 @@ export function confirmPayment(game: Game, seatId: string, request: PaymentReque
   if (!quote?.canPay) return { error: 'Choose legal goods first and cover the balance or surrender all goods.' }
 
   const moved = transferGoods(payer, recipient, stock, request.goods)
-  record.payment = { ...payment, state: 'paid', goodsValue: quote.value, cardIds: moved.map(c => c.id) }
+  record.payment = { ...payment, state: 'paid', goodsValue: quote.value }
   if (payment.silver || moved.length) {
     record.transfer = { direction: seatId === record.inspectorId ? 'paid' : 'received',
       silver: payment.silver, goods: moved.map(c => c.good) }

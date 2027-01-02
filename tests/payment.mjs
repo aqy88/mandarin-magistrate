@@ -22,12 +22,12 @@ try {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.getByLabel('Seats', { exact: true }).selectOption('6')
   await page.getByText('6/6 seats filled').waitFor()
-  for (const [sample, line] of [
-    ['cleared', 'Fine · −4 in goods'],
-    ['mixed', 'Fine · −2 silver · −10 in goods'],
-    ['short', 'Fine · −2 silver · −4 in goods · (6 silver forgiven)'],
-    ['empty', 'Fine · 0 silver · (12 silver forgiven)'],
-    ['official', 'Compensation · +1 silver · +9 in goods'],
+  for (const [sample, coins, changes, forgiven] of [
+    ['cleared', '0 silver', [], 0],
+    ['mixed', '−2 silver', ['−1', '−1'], 0],
+    ['short', '−2 silver', ['−1'], 6],
+    ['empty', '0 silver', [], 12],
+    ['official', '+1 silver', ['+3', '+1', '+1'], 0],
   ]) {
     await tap('Reset')
     await page.getByLabel('Inspection sample', { exact: true }).selectOption(sample)
@@ -99,21 +99,20 @@ try {
       await page.locator('.crate-return[open]').waitFor()
       await tap('Confirm')
     }
-    const summary = page.locator('.warehouse-summary')
+    const summary = page.locator('.report-copy')
     await summary.waitFor()
     assert.equal(await page.locator('.crate-return').count(), 0)
-    assert.ok(await summary.locator('.payment-line').evaluate(line => {
-      const css = getComputedStyle(line)
-      return line.offsetHeight >= 30 && css.marginTop === '30px' &&
-        css.marginBottom === '30px' && css.borderBottomStyle === 'none'
-    }))
-    assert.equal((await summary.locator('.ledger-page .payment-line span').allTextContents()).join(' · '), line)
-    assert.deepEqual(await summary.locator('.stock-new').allTextContents(), official ? ['3 NEW', '1 NEW', '1 NEW'] : [])
+    assert.equal(await summary.locator('.net-silver').textContent(), coins)
+    assert.deepEqual(await summary.locator('.net-goods b').allTextContents(), changes)
+    assert.deepEqual(await summary.locator('.report-line').filter({ hasText: 'Forgiven' }).locator('div').allTextContents(),
+      forgiven ? [forgiven + ' silver'] : [])
+    assert.equal(await summary.locator('.report-line').filter({ hasText: 'Compensation' }).count(), Number(official))
+    assert.ok(await summary.locator('.report-scroll').evaluate(el => el.scrollWidth === el.clientWidth))
     assert.equal(await page.locator('.purse strong').textContent(), official ? '51 silver' : '0 silver')
     await tap('Trade Ledger')
     await tap('Open warehouse for Andy')
     await page.locator('dialog .ledger-nav').waitFor()
-    assert.equal(await page.locator('dialog .payment-line').count(), 0)
+    assert.equal(await page.locator('dialog .report-line').count(), 0)
     await tap('Close')
     await tap('Back to developer room')
     await page.setViewportSize({ width: 390, height: 844 })

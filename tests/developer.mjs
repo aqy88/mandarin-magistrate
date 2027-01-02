@@ -387,7 +387,7 @@ try {
   await handBack.waitFor()
   await page.keyboard.press('Escape')
   assert.ok(await handBack.isVisible())
-  assert.equal(await page.locator('.warehouse-summary, .inspection-actions').count(), 0)
+  assert.equal(await page.locator('.report-copy, .inspection-actions').count(), 0)
   assert.ok(await page.locator('.ledger-trigger').isDisabled())
   await button('Back to developer room').tap()
   await view.selectOption('4')
@@ -420,29 +420,29 @@ try {
   await handBack.waitFor()
   await page.setViewportSize({ width: 320, height: 568 })
   await button('Confirm').tap()
-  const summary = page.locator('.warehouse-summary')
+  const summary = page.locator('.report-copy')
   await summary.waitFor()
   assert.equal(await summary.locator('[role=status]').innerText(), '3 inspections remaining')
-  const arrivals = ['2 NEW', '1 NEW', '2 NEW', '1 NEW']
-  assert.deepEqual(await summary.locator('.stock-new').allTextContents(), arrivals)
-  assert.deepEqual(await summary.locator('h3').allTextContents(), ['Face up (15 silver)', 'Face down (7 silver)'])
-  assert.ok(await summary.locator('.stock-new').evaluateAll(nodes => nodes.every(n =>
-    n.offsetHeight < 32 && n.offsetWidth <= n.parentElement.offsetWidth &&
-    n.getBoundingClientRect().top >= n.parentElement.querySelector('img').getBoundingClientRect().bottom)))
+  const arrivals = ['+2', '+1', '+2', '+1']
+  assert.deepEqual(await summary.locator('.net-goods b').allTextContents(), arrivals)
+  assert.deepEqual(await summary.locator('.action-details .report-line').last().locator('div > div').allTextContents(),
+    ['2 Tea', '1 Camphor', '2 Silk', '1 Contraband'])
+  assert.equal(await summary.locator('.report-you').textContent(), 'You')
   assert.ok(await summary.evaluate(el => {
     const box = el.getBoundingClientRect()
     return box.left >= 0 && box.right <= innerWidth && box.bottom <= document.querySelector('.phone-footer').getBoundingClientRect().top
   }))
   const inventoryImages = () => page.locator('.ledger-page img').evaluateAll(nodes => nodes.map(img => img.alt))
-  assert.deepEqual(await inventoryImages(), ['Tea', 'Camphor', 'Silk', 'Opium'])
-  assert.deepEqual(await summary.locator('.stock-card b').allTextContents(), ['×2', '×1', '×2', '×1'])
+  assert.deepEqual(await summary.locator('img').evaluateAll(nodes => nodes.map(n => n.alt)), ['Tea', 'Camphor', 'Silk', 'Opium'])
   assert.ok(await button('Trade Ledger').isEnabled())
   await button('Trade Ledger').tap()
   assert.equal(await page.locator('.ledger-list strong span:last-child').first().textContent(), '22 silver (goods)')
   await button('Open warehouse for Andy').tap()
-  assert.equal(await page.locator('dialog .stock-new').count(), 0)
+  assert.equal(await page.locator('dialog .net-goods').count(), 0)
+  assert.deepEqual(await inventoryImages(), ['Tea', 'Camphor', 'Silk', 'Opium'])
+  assert.deepEqual(await page.locator('dialog .stock-card b').allTextContents(), ['×2', '×1', '×2', '×1'])
   await button('Close').tap()
-  assert.deepEqual(await summary.locator('.stock-new').allTextContents(), arrivals)
+  assert.deepEqual(await summary.locator('.net-goods b').allTextContents(), arrivals)
   await button('Back to developer room').tap()
   await page.setViewportSize({ width: 390, height: 844 })
   await view.selectOption('4')
@@ -472,13 +472,15 @@ try {
   await button('Yes').tap()
   await button('Confirm').tap()
   await summary.waitFor()
-  // Increasing an existing stack counts only this shipment, separately on each side.
-  assert.deepEqual(await summary.locator('.stock-card b').allTextContents(),
+  // Earlier stock belongs in the Trade Ledger, never in this round's change.
+  assert.deepEqual(await summary.locator('.net-goods b').allTextContents(), arrivals)
+  await button('Trade Ledger').tap()
+  await button('Open warehouse for Andy').tap()
+  await page.locator('dialog .ledger-nav').waitFor()
+  assert.deepEqual(await page.locator('dialog .stock-card b').allTextContents(),
     ['×14', '×5', '×2', '×5', '×1', '×3', '×3', '×1', '×1'])
-  assert.deepEqual(await summary.locator('.stock-card').evaluateAll(nodes =>
-    nodes.map(n => n.querySelector('.stock-new')?.textContent ?? '')),
-    ['2 NEW', '1 NEW', '', '2 NEW', '', '', '1 NEW', '', ''])
-  assert.deepEqual(await summary.locator('h3').allTextContents(), ['Face up (69 silver)', 'Face down (58 silver)'])
+  assert.deepEqual(await page.locator('dialog h3').allTextContents(), ['Face up (69 silver)', 'Face down (58 silver)'])
+  await button('Close').tap()
   assert.deepEqual(await live.timeout(3000).emitWithAck('createRoom', request), original)
   console.log('Passed: all sizes, perspective, pause, start, reset and live room isolation.')
 } finally {

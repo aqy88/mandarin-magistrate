@@ -5,7 +5,8 @@ import { image, countGoods } from './cardArt'
 import { copiesFor, goods, type GoodId } from './goods'
 import { Stack, Stock } from './StockCards'
 import { HandCard } from './HandCard'
-import type { InspectionTransfer, PhoneView, PhaseRequest } from './phone'
+import { ActionDetails } from './Reports'
+import type { PhoneView, PhaseRequest } from './phone'
 import type { RoomView } from './room'
 import { InspectionActions } from './InspectionActions'
 import './declaration.css'
@@ -26,21 +27,6 @@ function describeBatch(batch: GoodId[]) {
     const count = counts.get(id)
     return count ? [count === 1 ? name : name + ' × ' + count] : []
   }).join(' · ')
-}
-
-function TransferLine({ transfer }: { transfer: InspectionTransfer }) {
-  const counts = countGoods(transfer.goods)
-  const sign = transfer.direction === 'received' ? '+' : '−'
-  const items = transfer.silver ? [sign + transfer.silver + ' silver'] : []
-  for (const { id, name } of goods) {
-    const count = counts.get(id)
-    if (count) items.push(sign + count + ' ' + name)
-  }
-  const report = 'Result: ' + items.join(', ')
-  return <div className="inspection-result" role="status" aria-label={report}>
-    <span aria-hidden="true">{Array.from(report, (letter, i) =>
-      <span key={i} style={{ animationDelay: 300 + i * 29 + 'ms' }}>{letter}</span>)}</span>
-  </div>
 }
 
 const goodName = (id: GoodId) => goods.find(g => g.id === id)!.name
@@ -112,7 +98,8 @@ export function Declaration({ room, view, blocked, error, onPhase, enlarge }: Pr
   }
 
   return (
-    <div className="declarations">
+    <div className="declarations" role={official ? 'region' : undefined}
+      aria-label={official ? 'Inspection reports' : undefined} tabIndex={official ? 0 : undefined}>
       {ownDeclaration && waitingForDecision && <p className="crate-notice">
         Place your crate (phone) down <span>for potential inspection!</span>
       </p>}
@@ -140,7 +127,7 @@ export function Declaration({ room, view, blocked, error, onPhase, enlarge }: Pr
         const batch = discardReport?.find(b => b.playerId === claim.playerId)
         return (
           <div className="manifest" key={claim.playerId}>
-            {view.merchantIds.includes(claim.playerId) && <small>Your inspection</small>}
+            {(!claim.complete || view.officials.length > 1) && view.merchantIds.includes(claim.playerId) && <small>Your inspection</small>}
             <div className="claim-line">
               <bdi>{name(claim.playerId)}</bdi>
               <strong>{claim.count} {goodName(claim.good)}</strong>
@@ -148,7 +135,7 @@ export function Declaration({ room, view, blocked, error, onPhase, enlarge }: Pr
                 {claim.complete && <img src={image('approved')} alt="" />}
               </span>}
             </div>
-            {claim.transfer && <TransferLine transfer={claim.transfer} />}
+            {claim.report && <ActionDetails report={claim.report} official />}
             {batch && <p>Discards: {describeBatch(batch.goods)}</p>}
           </div>
         )

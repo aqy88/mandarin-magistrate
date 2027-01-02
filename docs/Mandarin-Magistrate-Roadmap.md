@@ -36,11 +36,11 @@ M01–M23 are complete. The M23 update also delivers the planned M24 scoring and
 | --- | --- | --- | --- |
 | M13 | Handoff and decision UI | Lock the merchant ledger, show the handoff scroll, keep Canton Trade Honors available, preview three confirmations and both box states with 可. No outcome writes. | High |
 | M14 | Authoritative decisions | Keep other claims on official phones only. Validate seat, assignment and round. Race two merchants for one official. Accept one, allow a second official concurrently and restore on reconnect. | High |
-| M15 | Pass and return | Deposit by category once. Confirm return, mark complete, show NEW on increased stacks, no receipt. | High |
+| M15 | Pass and return | Deposit by category once. Confirm return, stamp the claim and show the round report with net changes. | High |
 | M16 | Reveal sequence | Show 1–6 backs, sequential flips, pause and reduced motion. Refresh skips replay. | High |
 | M17 | Inspection results | Test three honest Tea versus one Salt substitution. Show 6 compensation or 4 fine and separate admitted and confiscated goods. | High |
 | M18 | Automatic silver | Next transfers sufficient silver in either direction exactly once. | Medium |
-| M19 | Insufficient funds | Debtor selects cleared legal goods first, then revealed contraband. Test overpayment, forgiveness, a magistrate debtor and the temporary payment line. | High |
+| M19 | Insufficient funds | Debtor selects cleared legal goods first, then revealed contraband. Test overpayment, forgiveness, a magistrate debtor and the payment shown in the report. | High |
 | M20 | Bribe interface | Admit first, select goods and silver, validate input and itemize the 17-value example. | Medium |
 | M21 | Bribe settlement | Transfer once or explicitly confirm No Payment. Test private warehouse disclosure to the assigned official and hidden contraband. | High |
 

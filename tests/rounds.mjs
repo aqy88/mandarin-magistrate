@@ -25,13 +25,33 @@ try {
   await p.getByText('6/6 seats filled').waitFor()
   await finish('Last crate · Round 1')
   await heading('Round Complete')
-  assert.equal(await p.locator('.stock-new').textContent(), '1 NEW')
+  await heading('Copy of the Magistrate’s Report')
+  assert.equal(await p.locator('.report-entry .net-silver').count(), 6)
+  assert.deepEqual(await p.locator('.net-goods b').allTextContents(), Array(4).fill('+1'))
+  for (const [width, height] of [[390, 844], [320, 568]]) {
+    await p.setViewportSize({ width, height })
+    assert.ok(await p.locator('.report-scroll').evaluate(el => {
+      const positions = () => [...document.querySelectorAll('.phase, #report-title, .next-round, .reference-buttons, .phone-footer')]
+        .map(n => n.getBoundingClientRect().top)
+      el.scrollTop = 0
+      const top = positions()
+      const start = el.querySelector('.report-line').getBoundingClientRect().top - el.getBoundingClientRect().top
+      const coin = el.querySelector('.report-coin')
+      const size = parseFloat(getComputedStyle(coin).fontSize)
+      el.scrollTop = el.scrollHeight
+      return start >= 7 && start <= 10 && Math.abs(coin.getBoundingClientRect().height - size) < 1 &&
+        el.scrollTop > 0 && el.scrollWidth === el.clientWidth && positions().every((n, i) => n === top[i]) &&
+        el.lastElementChild.getBoundingClientRect().bottom <= el.getBoundingClientRect().bottom + 1 &&
+        document.querySelector('.phone-footer').getBoundingClientRect().bottom <= innerHeight
+    }))
+  }
+  await p.setViewportSize({ width: 390, height: 844 })
   await tap('Advance to next round')
   await heading('Discard Phase')
   assert.equal(await p.locator('.round').textContent(), 'Round 2 / 9')
   assert.equal(await p.locator('.goods-card').count(), 6)
   assert.deepEqual(await p.locator('.official bdi').allTextContents(), ['Lily', 'Mei'])
-  assert.equal(await p.locator('.warehouse-summary, .stock-new, .personal').count(), 0)
+  assert.equal(await p.locator('.report-copy, .net-goods, .personal').count(), 0)
   await tap('Back to developer room')
   await p.locator('.deal summary').tap()
   assert.equal(await p.locator('.deal .turns').textContent(), 'Andy 0 · Lin 0 · Mei 0 · Sam 1 · Lily 0 · Alex 1')

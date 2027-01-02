@@ -42,10 +42,18 @@ function verifyViews(g, r, final) {
     assert.deepEqual(view.balances.map(p => p.silver), r.end.map(p => p.coins))
     assert.equal(view.claims !== undefined, !!view.merchantIds.length)
     assert.equal(view.discardReport !== undefined, !!view.merchantIds.length)
-    if (view.claims) assert.deepEqual(view.claims.map(c => c.transfer), r.moves.map(m =>
-      m.inspector === seat && (m.silver || m.payment?.length)
-        ? { direction: m.compensation ? 'paid' : 'received', silver: m.silver, goods: m.payment }
-        : undefined))
+    const masked = good => legal(good) ? good : 'contraband'
+    const entries = view.claims ?? view.inspection.merchants
+    assert.equal(entries.length, r.moves.length)
+    for (const m of r.moves) {
+      const row = entries.find(c => c.playerId === id(m.seat))
+      const report = { action: m.decision, accepted: m.admitted.map(masked) }
+      if (m.decision !== 'pass') report.payment = { silver: m.silver,
+        goods: m.seat === seat || m.inspector === seat ? m.payment : m.payment.map(masked) }
+      if (m.decision === 'inspect') Object.assign(report, { confiscated: m.lost, forgiven: Math.max(0, m.remainder) })
+      assert.deepEqual(row.report, report)
+      assert.equal('net' in row, !view.claims)
+    }
     for (const [other, w] of view.warehouses.entries()) {
       const stock = r.end[other].stock
       const hidden = stock.filter(good => !legal(good))
